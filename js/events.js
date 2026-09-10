@@ -1,0 +1,209 @@
+import { $, $$, clamp } from './utils.js';
+import { S, baseFor, scenFor, irmFor, nav, openCo, setTab, setSelStat } from './state.js';
+import { byTicker, RAW, marketStatus } from './data.js';
+import { runScen } from './engines.js';
+import { render } from './views/shell.js';
+import { drawPx, doMC } from './views/charts.js';
+import { exportCSV } from './views/report.js';
+import { toastMsg, showModal, closeModal, settingsHTML, WHY } from './settings.js';
+import { refreshLiveRates } from './loader.js';
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+document.addEventListener('click',e=>{
+  if(e.target.id==='ovl'){closeModal();return}
+  const t=e.target.closest('[data-act],[data-tab],[data-open],[data-why],[data-peer],[data-stat],[data-tf],[data-mc],[data-sc],[data-dcf],[data-lbo],[data-ma],[data-cmd],[data-acitem]');
+  if(!t)return;
+  const d=t.dataset;
+  if(d.act==='home')nav('home');
+  if(d.act==='settings')showModal('DATA PROVIDERS',settingsHTML());
+  if(d.act==='refreshrates')refreshLiveRates();
+  if(d.act==='closemodal')closeModal();
+  if(d.act==='palette')openPalette();
+  if(d.act==='openreport')setTab('report');
+  if(d.act==='print'){window.print()}
+  if(d.act==='exportcsv')exportCSV();
+  if(d.act==='runmc')doMC(S.mc.runs||5000);
+  if(d.act==='toast')toastMsg(d.msg);
+  if(d.tab)setTab(d.tab);
+  if(d.open)openCo(d.open);
+  if(d.why)WHY[d.why]?.();
+  if(d.peer){S.excl.has(d.peer)?S.excl.delete(d.peer):S.excl.add(d.peer);render()}
+  if(d.stat){setSelStat(d.stat);render()}
+  if(d.tf){$$('[data-tf]').forEach(b=>b.classList.toggle('on',b===t));drawPx(d.tf)}
+  if(d.mc)doMC(+d.mc);
+  if(d.acitem)openCo(d.acitem);
+  if(d.cmd)runCmd(d.cmd);
+});
+
+document.addEventListener('input',e=>{
+  const d=e.target.dataset;
+  const co=S.t?byTicker(S.t):null;
+  if(d.irm&&co){
+    const irm=irmFor(S.t);
+    const v=parseFloat(e.target.value);
+    if(d.irm==='Q')irm.Q=Math.max(0.001,v);
+    else if(d.irm==='X0')irm.X0=Math.max(0.001,v);
+    else if(d.irm==='m')irm.m=clamp(v/100,0.02,0.85);
+    else if(d.irm==='C')irm.C=Math.max(0,v);
+    else if(d.irm==='K')irm.K=Math.max(0,v);
+    else if(d.irm==='bMax')irm.bMax=clamp(v/100,0.001,0.20);
+    else if(d.irm==='sigmaTarget')irm.sigmaTarget=clamp(v/100,0.01,0.50);
+    else if(d.irm==='nav')irm.nav=Math.max(1000,v);
+    else if(d.irm==='buffer')irm.buffer=clamp(v/100,0,0.40);
+    else if(d.irm==='lambda')irm.lambda=clamp(v,0.01,0.50);
+    else if(d.irm==='flag_B')irm.B=Boolean(e.target.checked);
+    else if(d.irm==='flag_L')irm.L=Boolean(e.target.checked);
+    else if(d.irm.startsWith('conf_')){
+      const method=d.irm.replace('conf_','');
+      if(irm.conf)irm.conf[method]=e.target.value;
+    }
+    else if(d.irm.startsWith('risk_p_')){
+      const idx=parseInt(d.irm.replace('risk_p_',''),10);
+      if(irm.riskRows?.[idx])irm.riskRows[idx].p=clamp(parseInt(e.target.value,10)||1,1,3);
+    }
+    else if(d.irm.startsWith('risk_i_')){
+      const idx=parseInt(d.irm.replace('risk_i_',''),10);
+      if(irm.riskRows?.[idx])irm.riskRows[idx].i=clamp(parseInt(e.target.value,10)||1,1,3);
+    }
+    else if(d.irm.startsWith('adj_')){
+      const parts=d.irm.split('_');
+      const leg=parts[1];
+      const idx=parseInt(parts[2],10);
+      if(irm.adjustments[idx])irm.adjustments[idx][leg]=v;
+    }
+    render();return;
+  }
+  if(d.dcf&&co){const b=baseFor(S.t);const v=parseFloat(e.target.value);
+    const map={g13:()=>{const g=clamp(v/100,-0.2,0.4);b.growth=[g,g,g,b.growth[3],b.growth[4]]},
+      g45:()=>{const g=clamp(v/100,-0.2,0.4);b.growth=[b.growth[0],b.growth[1],b.growth[2],g,g]},
+      m:()=>{const m=clamp(v/100,0.02,0.85);b.margin=b.margin.map(()=>m)},
+      da:()=>b.daPct=clamp(v/100,0,0.4),cx:()=>b.capexPct=clamp(v/100,0,0.5),
+      nwc:()=>b.nwcPct=clamp(v/100,0,0.3),tax:()=>b.tax=clamp(v/100,0,0.5),
+      rf:()=>{b.rf=v/100;b.rfProv='ASSUM (user)';b.rfIsLive=false;b.rfUserModified=true;b.wacc=null;},
+      erp:()=>b.erp=v/100,kd:()=>b.preTaxDebt=v/100,
+      tgr:()=>b.tgr=clamp(v/100,0,0.1),xmult:()=>b.exitMult=v||1,
+      tvm:()=>b.tvMethod=e.target.value,nd:()=>b.netDebt=v,sh:()=>b.shares=v,beta:()=>{}};
+    if(d.dcf==='beta'){co.beta=parseFloat(e.target.value)||co.beta}else map[d.dcf]?.();
+    S.mc.res=null;render();return}
+  if(d.sc&&co){const i=+d.sc,f=d.f,sc=scenFor(S.t);let v=parseFloat(e.target.value);
+    if(f==='prob'){sc[i].prob=clamp(v,0,100)/100}else if(f==='gD')sc[i].ov.gD=clamp(v,-20,20)/100;
+    else if(f==='mD')sc[i].ov.mD=clamp(v,-30,30)/100;
+    const sc2=runScen(co,baseFor(S.t),sc);S.mc.res=null;render();return}
+  if(d.lbo&&co){const L=S.lbo[S.t];const v=parseFloat(e.target.value);
+    const map={debtPct:()=>L.debtPct=clamp(v,0,90)/100,rate:()=>L.rate=clamp(v,0,30)/100,
+      amort:()=>L.amort=clamp(v,0,30)/100,sweep:()=>L.sweep=clamp(v,0,100)/100,
+      years:()=>L.years=clamp(Math.round(v),1,10),exitMult:()=>L.exitMult=v||8,
+      growth:()=>L.growth=clamp(v,-20,30)/100,margin:()=>L.margin=clamp(v,2,85)/100};
+    map[d.lbo]?.();render();return}
+  if(d.ma&&co){const v=e.target.value;
+    if(d.ma==='acq')S.ma.acq=v;else S.ma[d.ma]=parseFloat(v)||S.ma[d.ma];
+    if(d.ma==='prem')S.ma.prem=clamp(S.ma.prem,0,100)/100;
+    if(d.ma==='stock')S.ma.stock=clamp(S.ma.stock,0,100)/100;
+    render();return}
+});
+
+document.addEventListener('change', e => {
+  if (e.target?.dataset?.irm) {
+    e.target.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+});
+
+/* search */
+export function doSearch(q){
+  q=q.trim().toLowerCase();
+  const ac = $('#ac');
+  if(!ac) return;
+  if(!q){ac.style.display='none';return}
+  const hits=RAW.filter(r=>r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q)||r[4].toLowerCase().includes(q)).slice(0,8);
+  ac.innerHTML=hits.map(r=>`<div class="item" data-acitem="${r[0]}"><span><span class="t">${r[0]}</span> · ${r[4]}</span><span class="faint" style="font-size:10px">${r[1]} · ${r[2]} ${r[3]}</span></div>`).join('')||'<div class="item faint">No match — demo universe covers 14 tickers</div>';
+  ac.style.display='block';
+}
+
+const searchEl=$('#search');
+if(searchEl){
+  searchEl.addEventListener('input',e=>doSearch(e.target.value));
+  searchEl.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#ac .item');if(f)openCo(f.dataset.acitem);const ac=$('#ac');if(ac)ac.style.display='none';e.target.blur()}});
+}
+
+document.addEventListener('click',e=>{
+  const ac = $('#ac');
+  if(ac && !e.target.closest('#searchwrap'))ac.style.display='none';
+  if(!e.target.closest('#homesearch'))$('#homesearch #ac')&&($('#homesearch #ac').style.display='none');
+});
+
+document.addEventListener('input',e=>{
+  if(e.target.id==='hsearch'){
+    const q=e.target.value.trim().toLowerCase();const box=$('#homesearch #ac');
+    if(!box) return;
+    if(!q){box.style.display='none';return}
+    const hits=RAW.filter(r=>r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q)||r[4].toLowerCase().includes(q)).slice(0,8);
+    box.innerHTML=hits.map(r=>`<div class="item" data-acitem="${r[0]}"><span><span class="t">${r[0]}</span> · ${r[4]}</span><span class="faint" style="font-size:10px">${r[1]}</span></div>`).join('')||'<div class="item faint">No match</div>';
+    box.style.display='block';
+  }
+});
+
+/* palette */
+export const CMDS=[['Search company','/'],['Open overview','C'],['Open DCF','D'],['Run comps','—'],['Open LBO','L'],['Open M&A','M'],['Open valuation hub','V'],['Generate report','R'],['IRM rating & pipeline','I'],['Model checks & lineage','F10-style: MODEL tab'],['Data providers','⚙'],['Back to dashboard','G'],['Refresh data','demo: re-seeds nothing (deterministic)']];
+
+export function openPalette(){
+  $('#ovl').style.display='block';
+  $('#pal').style.display='block';
+  $('#palin').value='';
+  palList('');
+  $('#palin').focus();
+}
+
+export function palList(q){
+  q=q.toLowerCase();
+  const cos=RAW.filter(r=>!q||r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q)).slice(0,6)
+   .map(r=>[`<span class="cmd">▲ ${r[1]}</span>`,r[0],`open:${r[0]}`]);
+  const cmds=CMDS.filter(c=>!q||c[0].toLowerCase().includes(q)).slice(0,8)
+   .map(c=>[`<span class="cmd">${c[0]}</span>`,c[1],`cmd:${c[0]}`]);
+  $('#pallist').innerHTML=cos.concat(cmds).map((c,i)=>`<div class="item ${i===0?'acsel':''}" data-cmd="${c[2]}">${c[0]}<span class="hint">${c[1]}</span></div>`).join('')||'<div class="item faint">No results</div>';
+}
+
+export function runCmd(id){
+  closeModal();
+  if(id.startsWith('open:'))return openCo(id.slice(5));
+  const c=id.slice(4);
+  if(!S.t&&['Open overview','Open DCF','Open LBO','Open M&A','Open valuation hub','Generate report','IRM rating & pipeline','Model checks & lineage'].includes(c))return toastMsg('Open a company first (press / to search)','err');
+  if(c==='Open overview')setTab('overview');if(c==='Open DCF')setTab('dcf');
+  if(c==='Run comps')setTab('comps');if(c==='Open LBO')setTab('lbo');
+  if(c==='Open M&A')setTab('ma');if(c==='Open valuation hub')setTab('valuation');
+  if(c==='Generate report'){if(S.view!=='co')openCo('IDEA','report');else setTab('report')}
+  if(c==='IRM rating & pipeline')setTab('irm');
+  if(c==='Model checks & lineage')setTab('model');
+  if(c==='Data providers')showModal('DATA PROVIDERS',settingsHTML());
+  if(c==='Back to dashboard')nav('home');
+  if(c==='Search company'){$('#search')?.focus()}
+  if(c==='Refresh data')toastMsg('Demo provider is deterministic — data identical by design. Live mode re-fetches via provider registry.','ok');
+}
+
+const palin = $('#palin');
+if(palin){
+  palin.addEventListener('input',e=>palList(e.target.value));
+  palin.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#pallist .item');if(f)runCmd(f.dataset.cmd)}});
+}
+
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette();return}
+  if(e.key==='Escape'){closeModal();return}
+  if(typing)return;
+  if(e.key==='/'){e.preventDefault();(S.view==='home'?$('#hsearch'):$('#search'))?.focus();return}
+  if(S.view!=='co')return;
+  const map={c:'overview',d:'dcf',l:'lbo',m:'ma',r:'report',i:'irm',v:'valuation',f:'financials',p:'comps',k:'risks',g:null};
+  const k=e.key.toLowerCase();
+  if(k==='g')nav('home');else if(map[k])setTab(map[k]);
+});
+
+/* clock */
+setInterval(()=>{
+  const topclock = $('#topclock');
+  if(!topclock) return;
+  const d=new Date();
+  topclock.textContent=d.toISOString().slice(0,10)+' '+d.toTimeString().slice(0,8)+' UTC · '+marketStatus();
+},1000);

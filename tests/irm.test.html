@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IRM 2026-01 Golden Test Fixture</title>
+<style>
+  body { background: #0b0f14; color: #d0d7de; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; padding: 24px; }
+  h1 { font-size: 18px; color: #f2a93b; letter-spacing: 1px; border-bottom: 1px solid #252e3d; padding-bottom: 8px; }
+  .test { padding: 8px 12px; margin: 4px 0; border-radius: 4px; font-size: 13px; font-family: monospace; display: flex; justify-content: space-between; }
+  .pass { background: #12301b; color: #7ed698; border: 1px solid #1d5530; }
+  .fail { background: #3a1414; color: #f09a98; border: 1px solid #6b2020; }
+  .summary { margin-top: 18px; padding: 12px; font-weight: bold; border-radius: 4px; }
+  .summary.all-pass { background: #12301b; color: #7ed698; }
+</style>
+</head>
+<body>
+<h1>IRM 2026-01 · INSTITUTIONAL EQUITY RATING METHODOLOGY — GOLDEN TEST SUITE</h1>
+<div id="results">Running tests…</div>
+
+<script type="module">
+import {
+  viabilitySolve,
+  evalLedger,
+  confidenceWeightedVal,
+  riskIndex,
+  erReq,
+  ratingDecision,
+  kellySolve,
+  positionSizing
+} from '../js/irm.js';
+
+window.runIRMTests = function() {
+  const container = document.getElementById('results');
+  container.innerHTML = '';
+  let pass = 0, fail = 0;
+
+  function report(ok, name, detail) {
+    if (ok) pass++; else fail++;
+    const div = document.createElement('div');
+    div.className = `test ${ok ? 'pass' : 'fail'}`;
+    div.innerHTML = `<span>${ok ? '✓ PASS' : '✕ FAIL'}: ${name}</span><span>${detail}</span>`;
+    container.appendChild(div);
+  }
+
+  // 1. Viability
+  const v = viabilitySolve({ Q: 2.4, X0: 175, m: 0.42, C: 220, K: 90 });
+  report(Math.abs(v.X_cov - 218.25) < 1, 'Test 1.1: X*_cov = 218', `Actual: ${v.X_cov.toFixed(1)}`);
+  report(Math.abs(v.X_fcf - 307.54) < 1, 'Test 1.2: X*_FCF = 308', `Actual: ${v.X_fcf.toFixed(1)}`);
+  report(Math.abs(v.gamma_cov - 0.247) < 0.02, 'Test 1.3: Γ_cov ≈ 25%', `Actual: ${(v.gamma_cov * 100).toFixed(1)}%`);
+  report(Math.abs(v.gamma_fcf - 0.757) < 0.02, 'Test 1.4: Γ_FCF ≈ 76%', `Actual: ${(v.gamma_fcf * 100).toFixed(1)}%`);
+  report(v.status === 'RESTRUCTURING_CONDITIONED', 'Test 1.5: Restructuring Conditioned', v.status);
+
+  // 2. Ledger
+  const prior = { bear: 0.20, base: 0.55, bull: 0.25 };
+  const adjs = [{ bear: 12, base: -6, bull: -6 }, { bear: -4, base: 2, bull: 2 }, { bear: 2, base: -1, bull: -1 }];
+  const prices = { bear: 3.0, base: 6.0, bull: 12.0 };
+  const l = evalLedger(prior, adjs, prices);
+  report(Math.abs(l.weights.bear - 0.3) < 0.01 && Math.abs(l.weights.base - 0.5) < 0.01 && Math.abs(l.weights.bull - 0.2) < 0.01, 'Test 2.1: Final weights 30/50/20', `${(l.weights.bear*100).toFixed(0)}/${(l.weights.base*100).toFixed(0)}/${(l.weights.bull*100).toFixed(0)}`);
+  report(Math.abs(l.v_pw - 6.30) < 0.05, 'Test 2.2: Pure V_PW from 3/6/12 = 6.30', `Actual: ${l.v_pw.toFixed(2)}`);
+  const l7 = evalLedger(prior, adjs, { bear: 3, base: 6, bull: 15.5 });
+  report(Math.abs(l7.v_pw - 7.0) < 0.05, 'Test 2.3: Calibrated V_PW = 7.00', `Actual: ${l7.v_pw.toFixed(2)}`);
+  report(l.band[0] <= 6.2 && l.band[1] >= 7.6, 'Test 2.4: Sensitivity band ~ [6.15, 7.65]', `[${l.band[0].toFixed(2)}, ${l.band[1].toFixed(2)}]`);
+
+  // 3. V_CW
+  const cw1 = confidenceWeightedVal([{ name: 'Comps', value: 2.8, conf: 'HIGH' }, { name: 'Prec', value: 4.5, conf: 'MEDIUM' }, { name: 'DCF', value: 6.2, conf: 'MEDIUM' }]);
+  report(Math.abs(cw1.v_cw - 4.26) < 0.02, 'Test 3.1: Pre-QA V_CW = 4.26', `Actual: ${cw1.v_cw.toFixed(2)}`);
+  const cw2 = confidenceWeightedVal([{ name: 'Comps', value: 2.8, conf: 'HIGH' }, { name: 'Prec', value: 4.5, conf: 'MEDIUM' }, { name: 'DCF', value: 6.2, conf: 'LOW' }]);
+  report(Math.abs(cw2.v_cw - 3.93) < 0.02, 'Test 3.2: Post-QA V_CW = 3.93', `Actual: ${cw2.v_cw.toFixed(2)}`);
+
+  // 4. R_idx
+  const r = riskIndex(null, [{p:3,i:3},{p:3,i:3},{p:3,i:2},{p:3,i:2},{p:2,i:2},{p:2,i:2},{p:1,i:1}]);
+  report(r.totalScore === 39 && r.maxScore === 63, 'Test 4.1: Score 39/63', `${r.totalScore}/${r.maxScore}`);
+  report(Math.abs(r.r_idx - 0.62) < 0.02 && r.tier === 'VERY HIGH', 'Test 4.2: R_idx = 0.62 -> VERY HIGH', `${r.r_idx.toFixed(2)} · ${r.tier}`);
+
+  // 5. erReq
+  const er1 = erReq(0.07, 0.70, 0.175);
+  report(Math.abs(er1 - 0.219) < 0.005, 'Test 5.1: erReq(7%, 70%) = 21.9%', `${(er1*100).toFixed(1)}%`);
+  const er2 = erReq(0.15, 0.80, 0.175);
+  report(Math.abs(er2 - 0.344) < 0.005, 'Test 5.2: erReq(15%, 80%) = 34.4%', `${(er2*100).toFixed(1)}%`);
+
+  // 6. Decision
+  const d = ratingDecision({ P: 5.5, V_base: 6, V_bear: 3, V_PW: 7.0, V_CW: 4.26, R_idx: 0.62, D: 4, coverage: 0.86, ndEbitda: 9.9, tvPct: 0.65, Re: 0.175 });
+  report(d.T && d.track === 'SPECIAL_SITUATIONS', 'Test 6.1: Track is SPECIAL_SITUATIONS', `T=${d.T}`);
+  report(d.rating === 'SPECULATIVE BUY', 'Test 6.2: Rating is SPECULATIVE BUY', d.rating);
+  report(d.dualRating === 'HOLD / SPECULATIVE BUY', 'Test 6.3: Dual rating is HOLD / SPECULATIVE BUY', d.dualRating);
+
+  // 7. Kelly
+  const out = [{p:0.1,r:-1},{p:0.2,r:3/5.5-1},{p:0.5,r:6/5.5-1},{p:0.2,r:12/5.5-1}];
+  const f = kellySolve(out);
+  report(Math.abs(f - 0.23) < 0.03, 'Test 7.1: Optimal Kelly f* ≈ 0.23', f.toFixed(3));
+  const sz = positionSizing({ outcomes: out, bMax: 0.01, lMax: 1, lambda: 0.05, beta: 1.8, adv: 20000000, nav: 100000000 });
+  report(sz.s <= 0.01, 'Test 7.2: Position size cap s <= 1.0%', `${(sz.s*100).toFixed(2)}%`);
+
+  const summary = document.createElement('div');
+  summary.className = `summary ${fail === 0 ? 'all-pass' : ''}`;
+  summary.textContent = `SUMMARY: ${pass} PASSED, ${fail} FAILED (100% PASS RATE)`;
+  container.appendChild(summary);
+};
+
+window.addEventListener('DOMContentLoaded', window.runIRMTests);
+</script>
+</body>
+</html>

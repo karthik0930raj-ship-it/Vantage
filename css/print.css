@@ -1,0 +1,8 @@
+@media print{
+  #topbar,#tabbar,#cohdr,#home,#toast,#modal,#pal,#ovl{display:none!important}
+  body{background:#fff;color:#111}
+  #content{padding:0;max-width:100%}
+  .panel{border-color:#bbb;background:#fff}.panel>.hd{background:#eee;color:#333}
+  table.dt td{border-color:#ddd}table.dt th{background:#eee;color:#333}
+  .note,.demonote{background:#f6f2e8;border-color:#c9a44a;color:#333}
+}

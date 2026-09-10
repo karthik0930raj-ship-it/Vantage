@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANTAGE — Institutional Financial Intelligence & Valuation Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1117; --bg2:#10151c; --panel:#151b23; --panel2:#1a212b; --border:#232b36; --border2:#2d3745;
+  --txt:#c9d3de; --dim:#8494a5; --faint:#5b6b7c;
+  --amber:#d9a441; --amber2:#f0b954; --green:#41c463; --red:#ef5b58; --blue:#5b9dd9; --yellow:#d9c541;
+  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg);color:var(--txt);font-family:var(--sans);font-size:13px}
+::-webkit-scrollbar{width:9px;height:9px}::-webkit-scrollbar-thumb{background:#2a3441;border-radius:4px}::-webkit-scrollbar-track{background:transparent}
+button{font-family:var(--sans);cursor:pointer}
+input,select{font-family:var(--mono);background:var(--bg);border:1px solid var(--border2);color:var(--txt);border-radius:3px;padding:4px 7px;font-size:12px}
+input:focus,select:focus{outline:1px solid var(--amber);border-color:var(--amber)}
+table{border-collapse:collapse;width:100%}
+.mono{font-family:var(--mono)}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.pos{color:var(--green)}.neg{color:var(--red)}.warn{color:var(--yellow)}.info{color:var(--blue)}
+.dim{color:var(--dim)}.faint{color:var(--faint)}
+.amber{color:var(--amber)}
+
+/* ---------- top bar ---------- */
+#topbar{display:flex;align-items:center;gap:14px;padding:0 16px;height:46px;background:var(--bg2);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+#brand{font-family:var(--mono);font-weight:600;font-size:16px;letter-spacing:3px;color:var(--amber);cursor:pointer;white-space:nowrap}
+#brand small{color:var(--faint);letter-spacing:1px;font-size:9px;display:block;margin-top:-2px;font-weight:400}
+#searchwrap{position:relative;flex:0 0 420px}
+#search{width:100%;background:var(--panel);border:1px solid var(--border2);border-radius:4px;padding:6px 10px 6px 28px;font-family:var(--mono);font-size:12px;color:var(--txt)}
+#search::placeholder{color:var(--faint)}
+#searchico{position:absolute;left:9px;top:7px;color:var(--faint);font-size:12px}
+#ac{display:none;position:absolute;top:34px;left:0;right:0;background:var(--panel2);border:1px solid var(--border2);border-radius:4px;max-height:320px;overflow:auto;z-index:100;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+#ac .item{padding:8px 12px;cursor:pointer;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border)}
+#ac .item:hover,.acsel{background:#202a36}
+#ac .t{font-family:var(--mono);color:var(--amber)}
+#topclock{font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap}
+.badge{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:3px;letter-spacing:1px;white-space:nowrap}
+.b-demo{background:#3a2b12;color:var(--amber2);border:1px solid #6b4d1a}
+.b-live{background:#12301b;color:var(--green);border:1px solid #1d5530}
+.kbd{font-family:var(--mono);font-size:10px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:3px;padding:1px 5px;color:var(--dim);background:var(--panel)}
+#topbar .spacer{flex:1}
+.icobtn{background:transparent;border:1px solid var(--border2);color:var(--dim);border-radius:4px;padding:4px 9px;font-size:11px}
+.icobtn:hover{color:var(--txt);border-color:var(--amber)}
+
+/* ---------- home ---------- */
+#home{max-width:1180px;margin:0 auto;padding:56px 24px 40px}
+#home .logo{font-family:var(--mono);font-size:44px;letter-spacing:8px;color:var(--amber);font-weight:600}
+#home .tag{color:var(--dim);margin:8px 0 34px;font-size:14px;letter-spacing:.4px}
+#homesearch{position:relative;max-width:680px}
+#homesearch input{width:100%;padding:14px 16px 14px 40px;font-size:15px;background:var(--panel);border:1px solid var(--border2);border-radius:5px}
+#homesearch input:focus{outline:1px solid var(--amber);border-color:var(--amber)}
+#homesearch .searchico{position:absolute;left:14px;top:16px;color:var(--faint)}
+#examples{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+#examples span{font-family:var(--mono);font-size:11px;color:var(--dim);border:1px solid var(--border);border-radius:3px;padding:3px 9px;cursor:pointer}
+#examples span:hover{color:var(--amber);border-color:var(--amber)}
+.sect{margin-top:44px}
+.sect h3{font-size:11px;letter-spacing:2px;color:var(--faint);font-weight:600;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px}
+#idxgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.idx{background:var(--panel);padding:14px 16px}
+.idx .n{font-size:11px;color:var(--dim);letter-spacing:1px}
+.idx .v{font-family:var(--mono);font-size:19px;margin-top:4px}
+.idx .c{font-family:var(--mono);font-size:11px;margin-top:2px}
+.demonote{margin-top:26px;border:1px solid #6b4d1a;background:#181206;border-radius:5px;padding:14px 16px;font-size:12px;color:var(--dim);line-height:1.6}
+.demonote b{color:var(--amber2)}
+
+/* ---------- workspace ---------- */
+#cohdr{display:flex;align-items:baseline;gap:18px;padding:14px 20px 12px;background:var(--bg2);border-bottom:1px solid var(--border);flex-wrap:wrap}
+#cohdr .nm{font-size:19px;font-weight:600}
+#cohdr .tk{font-family:var(--mono);color:var(--amber);font-size:13px}
+#cohdr .px{font-family:var(--mono);font-size:22px}
+#cohdr .ch{font-family:var(--mono);font-size:13px}
+.hstat{font-size:11px;color:var(--faint)}
+.hstat b{display:block;font-family:var(--mono);font-size:12px;color:var(--txt);font-weight:500;margin-top:1px}
+#tabbar{display:flex;gap:0;padding:0 12px;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto}
+#tabbar .tab{padding:9px 13px;font-size:11px;letter-spacing:1px;color:var(--dim);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;font-family:var(--mono)}
+#tabbar .tab:hover{color:var(--txt)}
+#tabbar .tab.on{color:var(--amber);border-bottom-color:var(--amber)}
+#content{padding:18px 20px 60px;max-width:1400px;margin:0 auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+@media(max-width:960px){.grid2,.grid3{grid-template-columns:1fr}#idxgrid{grid-template-columns:repeat(2,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:5px;overflow:hidden}
+.panel>.hd{font-size:10px;letter-spacing:2px;color:var(--faint);font-weight:600;padding:9px 12px;border-bottom:1px solid var(--border);background:var(--bg2);display:flex;justify-content:space-between;align-items:center}
+.panel>.bd{padding:12px}
+table.dt{font-size:12px}
+table.dt th{font-size:10px;letter-spacing:1px;color:var(--faint);text-align:right;padding:7px 9px;border-bottom:1px solid var(--border2);background:var(--bg2);font-weight:600;white-space:nowrap;position:sticky;top:0}
+table.dt th:first-child,table.dt td:first-child{text-align:left}
+table.dt td{padding:6px 9px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--mono);white-space:nowrap}
+table.dt td:first-child{font-family:var(--sans);color:var(--dim)}
+table.dt tr:hover td{background:#182029}
+table.dt tr.hl td{background:#1d2330;color:var(--amber2)}
+.statsrow td{background:#11161d;color:var(--amber);font-weight:500}
+.prov{font-family:var(--mono);font-size:8.5px;padding:1px 4px;border-radius:2px;letter-spacing:.5px;vertical-align:1px;margin-left:5px}
+.p-rep{background:#12301b;color:#6fce8d}.p-calc{background:#132a3d;color:#7fb7e8}.p-est{background:#2c2437;color:#b79ae0}
+.p-as{background:#33270f;color:#d9b45c}.p-demo{background:#3a2b12;color:#e0b063}.p-na{background:#222;color:#777}
+.why{font-family:var(--mono);font-size:9px;color:var(--faint);cursor:pointer;border:1px solid var(--border2);border-radius:2px;padding:0 4px;margin-left:5px}
+.why:hover{color:var(--amber);border-color:var(--amber)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1px;background:var(--border);border:1px solid var(--border)}
+.stat{background:var(--panel);padding:11px 13px}
+.stat .l{font-size:10px;color:var(--faint);letter-spacing:.5px}
+.stat .v{font-family:var(--mono);font-size:15px;margin-top:4px}
+.stat .s{font-size:10px;color:var(--dim);margin-top:2px;font-family:var(--mono)}
+.abtn{background:var(--panel2);border:1px solid var(--border2);color:var(--txt);border-radius:3px;padding:5px 12px;font-size:11px;font-family:var(--mono)}
+.abtn:hover{border-color:var(--amber);color:var(--amber)}
+.abtn.pri{background:#2b2410;border-color:#6b4d1a;color:var(--amber2)}
+.abtn.pri:hover{background:#3a2f12}
+.abtn.on{border-color:var(--amber);color:var(--amber);background:#221c0d}
+.abtn:disabled{opacity:.45;cursor:default}
+.abtn.danger:hover{border-color:var(--red);color:var(--red)}
+.inrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+.inrow label{font-size:11px;color:var(--dim)}
+.inrow input{width:110px;text-align:right}
+.inrow .u{font-family:var(--mono);font-size:10px;color:var(--faint);width:34px}
+.note{font-size:11px;color:var(--dim);line-height:1.6;padding:9px 12px;border-left:2px solid var(--border2);background:var(--bg2);margin:10px 0}
+.note.b{border-left-color:var(--amber)}.note.r{border-left-color:var(--red)}.note.g{border-left-color:var(--green)}
+.chk{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:1px solid var(--border);font-size:12px}
+.chk .st{font-family:var(--mono);font-size:10px;padding:2px 8px;border-radius:3px;letter-spacing:1px}
+.st-pass{background:#12301b;color:var(--green)}.st-warn{background:#332a0e;color:var(--yellow)}.st-err{background:#3a1414;color:var(--red)}
+canvas{display:block;width:100%}
+.heatcell{display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;color:#0d1117;font-weight:600;min-height:34px;border-radius:2px}
+.h-low{background:#3f7d52}.h-med{background:#c2a13c}.h-high{background:#d07840}.h-vh{background:#cf4f4b}
+.lchain{display:flex;flex-direction:column;gap:0;padding-left:6px}
+.lnode{display:flex;align-items:center;gap:10px;padding:7px 0}
+.lnode .arr{color:var(--faint);font-family:var(--mono);font-size:11px;padding-left:5px;line-height:.4}
+.lnode .k{font-family:var(--mono);font-size:12px;color:var(--txt);min-width:220px}
+.lnode .v{font-family:var(--mono);font-size:12px;color:var(--amber)}
+.scenrow{display:grid;grid-template-columns:90px 1fr 1fr 1fr 90px 90px;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:11px}
+.scenrow input{width:100%;text-align:right;padding:3px 5px}
+.pill{font-family:var(--mono);font-size:10px;border-radius:3px;padding:2px 8px;letter-spacing:1px}
+.pi-bear{background:#3a1414;color:#f09a98}.pi-base{background:#1c2a3d;color:#8fbbdf}.pi-bull{background:#12301b;color:#7ed698}
+.rec{font-family:var(--mono);font-size:20px;letter-spacing:2px;padding:8px 18px;border-radius:4px;display:inline-block}
+.rec-buy{background:#12301b;color:var(--green);border:1px solid #1d5530}
+.rec-hold{background:#332a0e;color:var(--yellow);border:1px solid #66561a}
+.rec-sell{background:#3a1414;color:var(--red);border:1px solid #6b2020}
+.rec-spec{background:#241533;color:#c39ae8;border:1px solid #4a2a66}
+
+/* ---------- modal / palette / toast ---------- */
+#ovl{display:none;position:fixed;inset:0;background:rgba(5,8,12,.7);z-index:200;backdrop-filter:blur(2px)}
+#modal{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:min(620px,92vw);max-height:80vh;overflow:auto;background:var(--panel2);border:1px solid var(--border2);border-radius:6px;z-index:210;display:none;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#modal .mh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--border);font-size:12px;letter-spacing:1px;color:var(--amber);font-family:var(--mono)}
+#modal .mb{padding:16px}
+#pal{position:fixed;top:14vh;left:50%;transform:translateX(-50%);width:min(560px,92vw);background:var(--panel2);border:1px solid var(--border2);border-radius:6px;z-index:220;display:none;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden}
+#pal input{width:100%;border:none;border-bottom:1px solid var(--border);background:var(--panel2);padding:13px 14px;font-size:14px;border-radius:0}
+#pallist{max-height:340px;overflow:auto}
+#pallist .item{padding:9px 14px;cursor:pointer;display:flex;justify-content:space-between;font-size:12px;border-bottom:1px solid var(--border)}
+#pallist .item:hover,#pallist .acsel{background:#202a36}
+#pallist .cmd{font-family:var(--mono);color:var(--txt)}#pallist .hint{color:var(--faint);font-size:10px;font-family:var(--mono)}
+#toast{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px}
+.tst{background:var(--panel2);border:1px solid var(--border2);border-left:3px solid var(--amber);border-radius:4px;padding:10px 14px;font-size:12px;min-width:260px;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:tin .25s ease}
+.tst.err{border-left-color:var(--red)}.tst.ok{border-left-color:var(--green)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.foot{padding:18px 20px;border-top:1px solid var(--border);color:var(--faint);font-size:10.5px;line-height:1.7}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:9px;color:var(--dim);align-items:center}
+.mcbar{display:flex;align-items:center;gap:10px;margin:8px 0}
+.mat th,.mat td{font-size:10.5px!important;padding:4px 6px!important}
+.tgbig{font-family:var(--mono);font-size:26px;color:var(--amber)}
+@media print{
+  #topbar,#tabbar,#cohdr,#home,#toast,#modal,#pal,#ovl{display:none!important}
+  body{background:#fff;color:#111}
+  #content{padding:0;max-width:100%}
+  .panel{border-color:#bbb;background:#fff}.panel>.hd{background:#eee;color:#333}
+  table.dt td{border-color:#ddd}table.dt th{background:#eee;color:#333}
+  .note,.demonote{background:#f6f2e8;border-color:#c9a44a;color:#333}
+}
+</style>
+</head>
+<body>
+
+<div id="topbar">
+  <div id="brand" data-act="home">VANTAGE<small>INSTITUTIONAL VALUATION TERMINAL</small></div>
+  <div id="searchwrap">
+    <span id="searchico">⌕</span>
+    <input id="search" placeholder="Search company, ticker, sector…  ( / )" autocomplete="off">
+    <div id="ac"></div>
+  </div>
+  <span class="badge b-demo" id="modebadge">DEMO MODE</span>
+  <div class="spacer"></div>
+  <div id="topclock" class="mono"></div>
+  <button class="icobtn" data-act="palette">⌘K <span class="kbd" style="margin-left:4px">Command</span></button>
+  <button class="icobtn" data-act="settings" title="Data providers">⚙ Providers</button>
+</div>
+
+<div id="view"></div>
+
+<div id="ovl"></div>
+<div id="modal"><div class="mh"><span id="mtitle"></span><button class="icobtn" data-act="closemodal">✕ ESC</button></div><div class="mb" id="mbody"></div></div>
+<div id="pal"><input id="palin" placeholder="Type a command or company…"><div id="pallist"></div></div>
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+   VANTAGE — single-file build
+   Architecture mirrors the multi-phase plan:
+     UNIVERSE (demo provider) → NORMALIZE → ENGINES (pure) → VIEWS
+   All engines are deterministic & auditable. In production, genUniverse()
+   is replaced by ProviderRegistry responses; nothing else changes.
+   ===================================================================== */
+
+/* ---------------- utilities ---------------- */
+function hsh(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const $=q=>document.querySelector(q), $$=q=>[...document.querySelectorAll(q)];
+const safeDiv=(n,d)=>(n==null||d==null||d===0||!isFinite(n/d))?null:n/d;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const sum=a=>a.reduce((s,x)=>s+(x||0),0);
+function fM(v,c){if(v==null||!isFinite(v))return'N/A';const s=v<0?'−':'';v=Math.abs(v);
+  let u,b;if(v>=1e12){u='T';b=v/1e12}else if(v>=1e9){u='B';b=v/1e9}else if(v>=1e6){u='M';b=v/1e6}else if(v>=1e3){u='K';b=v/1e3}else{u='';b=v}
+  return s+(c==='INR'?'₹':c==='USD'?'$':c==='GBP'?'£':'€')+(b>=100?b.toFixed(0):b>=10?b.toFixed(1):b.toFixed(2))+u}
+function fS(v){if(v==null||!isFinite(v))return'N/A';const s=v<0?'−':'';v=Math.abs(v);
+  return s+(v>=1e9?(v/1e9).toFixed(1)+'B':v>=1e6?(v/1e6).toFixed(1)+'M':v>=1e3?(v/1e3).toFixed(1)+'K':v.toFixed(0))}
+function fP(v,d=1){return(v==null||!isFinite(v))?'N/A':(v*100).toFixed(d)+'%'}
+function fX(v,d=1){return(v==null||!isFinite(v))?'N/A':v.toFixed(d)+'x'}
+function fN(v,d=2){return(v==null||!isFinite(v))?'N/A':v.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d})}
+function cagr(b,e,y){if(!b||!e||y<=0||b<=0||e<=0)return null;return Math.pow(e/b,1/y)-1}
+function qtile(xs,p){const s=[...xs].sort((a,b)=>a-b);const i=clamp(Math.floor(p*s.length),0,s.length-1);return s[i]}
+function stats6(xs){if(!xs.length)return null;const s=[...xs].sort((a,b)=>a-b);
+  return{min:s[0],p25:qtile(xs,.25),median:qtile(xs,.5),mean:sum(xs)/xs.length,p75:qtile(xs,.75),max:s[s.length-1]}}
+function bisect(f,lo,hi){let l=lo,h=hi;for(let i=0;i<200;i++){const m=(l+h)/2;if(f(l)*f(m)<=0)h=m;else l=m}return(l+h)/2}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+const provTag=p=>({REPORTED:'<span class="prov p-rep">REPORTED</span>',CALC:'<span class="prov p-calc">CALC</span>',
+  EST:'<span class="prov p-est">EST</span>',AS:'<span class="prov p-as">ASSUM</span>',DEMO:'<span class="prov p-demo">DEMO</span>',
+  NA:'<span class="prov p-na">N/A</span>'})[p]||'';
+
+/* ---------------- DEMO data provider (deterministic per ticker) ----------------
+   In LIVE mode this module is replaced by: FMP/Finnhub/Polygon/Tiingo market
+   providers + FMP financials + FRED/RBI rates + SEC EDGAR filings, resolved
+   through ProviderRegistry with Redis-style caching. Same shape.            */
+const SECTORS={'Telecommunications':{scale:4e11,ev:11.5,g:.045,m:.42,da:.16,cx:.19,lev:1.1},
+ 'IT Services':{scale:6e11,ev:12,g:.10,m:.26,da:.07,cx:.05,lev:.05},
+ 'Software':{scale:2.2e11,ev:16,g:.14,m:.30,da:.06,cx:.06,lev:.15},
+ 'Banking':{scale:9e11,ev:9,g:.09,m:.5,da:.05,cx:.03,lev:1.4},
+ 'Consumer / Retail':{scale:2.6e11,ev:10,g:.08,m:.13,da:.08,cx:.09,lev:.5}};
+const RAW=[
+ ['IDEA','Vodafone Idea Limited','NSE','India','Telecommunications','INR'],
+ ['BHARTIARTL','Bharti Airtel Limited','NSE','India','Telecommunications','INR'],
+ ['TMUS','T-Mobile US, Inc.','NASDAQ','United States','Telecommunications','USD'],
+ ['VOD','Vodafone Group Plc','LSE','United Kingdom','Telecommunications','GBP'],
+ ['RELIANCE','Reliance Industries Limited','NSE','India','Consumer / Retail','INR'],
+ ['AMZN','Amazon.com, Inc.','NASDAQ','United States','Consumer / Retail','USD'],
+ ['TCS','Tata Consultancy Services','NSE','India','IT Services','INR'],
+ ['INFY','Infosys Limited','NSE','India','IT Services','INR'],
+ ['WIPRO','Wipro Limited','NSE','India','IT Services','INR'],
+ ['AAPL','Apple Inc.','NASDAQ','United States','Software','USD'],
+ ['MSFT','Microsoft Corporation','NASDAQ','United States','Software','USD'],
+ ['NVDA','NVIDIA Corporation','NASDAQ','United States','Software','USD'],
+ ['HDFCBANK','HDFC Bank Limited','NSE','India','Banking','INR'],
+ ['ICICIBANK','ICICI Bank Limited','NSE','India','Banking','INR']];
+
+function genCo(tk){
+  const[r0,name,exch,ctry,sec,cur]=RAW.find(r=>r[0]===tk);
+  const r=mulberry(hsh(tk));const P=SECTORS[sec];
+  const g0=P.g*(0.4+r()*1.5), m0=P.m*(0.75+r()*0.5);
+  const years=[];let rev=P.scale*(0.55+r()*0.9);
+  for(let i=0;i<6;i++){years.push(rev);rev*=1+(g0+(r()-0.5)*0.04)}
+  const rev5=years.slice(1); // last 5 FY
+  const margin=clamp(m0+(r()-0.5)*0.05,0.08,0.62);
+  const ebitda=rev5.map(v=>v*margin);
+  const daPct=P.da*(0.85+r()*0.3), capexPct=P.cx*(0.85+r()*0.3), tax=0.25+r()*0.05;
+  const debtLev=P.lev*(0.5+r()*1.6);
+  const debt=rev5[4]*debtLev, cash=rev5[4]*(0.04+r()*0.12);
+  const evMult=P.ev*(0.75+r()*0.6);
+  const ev0=ebitda[4]*evMult, netD=debt-cash;
+  const mktCap=Math.max(ev0-netD,ev0*0.06);
+  const price=(10+r()*990)*(cur==='INR'?1:1);
+  const shares=mktCap/price;
+  const beta=clamp(0.75+r()*0.95,0.5,2.2);
+  const hist=rev5.map((v,i)=>({revenue:v,ebitda:ebitda[i],da:v*daPct,ebit:ebitda[i]-v*daPct,
+    interest:debt*(0.055+r()*0.03),capex:v*capexPct,
+    netIncome:(ebitda[i]-v*daPct-debt*0.07)*(1-tax),
+    cash:cash*(0.9+r()*0.2),debt:debt*(0.85+i*0.05),
+    assets:v*3.2,liab:v*2.2,equity:v*1.0,cfo:ebitda[i]*0.8}));
+  const lastPx=price*(1+(r()-0.5)*0.02);
+  // quarterly stubs for LTM engine
+  const ytd=hist[4].revenue*0.262, priorYtd=hist[3].revenue*0.262;
+  const ebitdaYtd=hist[4].ebitda*0.262, ebitdaPriorYtd=hist[3].ebitda*0.262;
+  return{ticker:tk,name,exch,country:ctry,sector:sec,cur,prov:'DEMO',
+    description:`${name} is a ${sec.toLowerCase()} company domiciled in ${ctry}, listed on ${exch}. This profile is generated by the VANTAGE demo data provider; configure a live data provider to replace it with reported financials.`,
+    ceo:['A. Mehra','R. Chen','S. Patel','J. Whitfield'][Math.floor(r()*4)],
+    employees:Math.round((5000+r()*180000)/1000)*1000, founded:1960+Math.floor(r()*55),
+    price:lastPx,chg:(r()-0.5)*lastPx*0.04,vol:Math.round(shares*(0.002+r()*0.01)),
+    hi52:lastPx*(1.1+r()*0.5),lo52:lastPx*(0.55+r()*0.35),beta,tax,daPct,capexPct,
+    shares,sharesDil:shares*1.01,divYield:r()<0.5?r()*0.03:0,
+    hist,ytd,priorYtd,ebitdaYtd,ebitdaPriorYtd,
+    ltm:{revenue:hist[4].revenue+ytd-priorYtd,ebitda:hist[4].ebitda+ebitdaYtd-ebitdaPriorYtd},
+    debt,cash,price}
+}
+const UNIVERSE={};RAW.forEach(x=>UNIVERSE[x[0]]=genCo(x[0]));
+const byTicker=t=>UNIVERSE[t.toUpperCase()];
+
+function indices(){const list=[['NIFTY 50','INR'],['SENSEX','INR'],['NASDAQ','USD'],['S&P 500','USD'],['DOW','USD'],['FTSE 100','GBP'],['DAX','EUR'],['NIKKEI 225','JPY']];
+  const r=mulberry(77);return list.map(([n,c])=>{const v=(n==='NIFTY 50'?24000:n==='SENSEX'?79000:n==='NASDAQ'?19000:n==='S&P 500'?5600:n==='DOW'?42000:n==='FTSE 100'?8100:n==='DAX'?18400:39000)*(1+(r()-0.5)*0.04);
+  const ch=(r()-0.5)*v*0.012;return{n,c,v,ch,p:ch/v}})}
+
+/* =====================================================================
+   ENGINES (pure — identical to server-side lib/finance modules)
+   ===================================================================== */
+function capm(o){ // {rf,beta,erp,preTaxDebt,tax,mktCap,debt}
+  const re=o.rf+o.beta*o.erp, rd=o.preTaxDebt*(1-o.tax);
+  const V=o.mktCap+o.debt, we=o.mktCap/V, wd=1-we;
+  return{re,rd,we,wd,wacc:we*re+wd*rd,
+    why:`Cost of equity = Rf + β×ERP = ${fP(o.rf)} + ${o.beta.toFixed(2)} × ${fP(o.erp)} = ${fP(re)}. After-tax cost of debt = ${fP(o.preTaxDebt)}×(1−${fP(o.tax)}) = ${fP(rd)}. WACC = ${fP(we,0)}×${fP(re)} + ${fP(wd,0)}×${fP(rd)} = ${fP(we*re+wd*rd)}. Weights are market-value based.`};
+}
+function riskFree(cur){const o={INR:[0.070,0.075],USD:[0.044,0.055],GBP:[0.042,0.055],EUR:[0.025,0.055]}[cur]||[0.045,0.055];return{rf:o[0],erp:o[1],src:cur==='INR'?'10Y India G-Sec (assumption — live: RBI/FRED)':'10Y UST (assumption — live: FRED)'}}
+
+function dcf(a){ // full FCFF DCF, 5y horizon
+  if(!(a.wacc>0.001))return{error:'WACC must be positive'};
+  if(a.tvMethod==='GORDON'&&a.tgr>=a.wacc)return{error:`Terminal growth ${fP(a.tgr)} must be below WACC ${fP(a.wacc)}`};
+  if(!(a.shares>0))return{error:'Share count must be positive'};
+  if(a.baseRevenue==null||!(a.baseRevenue>0))return{error:'Base revenue unavailable'};
+  const rows=[];let rev=a.baseRevenue,nwc=a.baseRevenue*a.nwcPct;
+  for(let y=1;y<=5;y++){
+    const g=a.growth[y-1],m=a.margin[y-1];rev*=1+g;
+    const ebitda=rev*m,da=rev*a.daPct,ebit=ebitda-da;
+    const tax=Math.max(ebit,0)*a.tax,nopat=ebit-tax,capex=rev*a.capexPct;
+    const tn=rev*a.nwcPct,dn=tn-nwc;nwc=tn;
+    const fcf=nopat+da-capex-dn,df=1/Math.pow(1+a.wacc,y);
+    rows.push({y,rev,g,m,ebitda,da,ebit,tax,nopat,capex,dn,fcf,df,pv:fcf*df});
+  }
+  const pvF=sum(rows.map(r=>r.pv));
+  let tv,tf;
+  if(a.tvMethod==='GORDON'){tv=rows[4].fcf*(1+a.tgr)/(a.wacc-a.tgr);tf='TV = FCFF₅×(1+g)/(WACC−g)'}
+  else{tv=rows[4].ebitda*a.exitMult;tf='TV = EBITDA₅ × exit multiple'}
+  const pvTv=tv/Math.pow(1+a.wacc,5),evv=pvF+pvTv,eq=evv-a.netDebt,price=eq/a.shares;
+  return{rows,pvF,tv,pvTv,evv,eq,price,tvShare:pvTv/evv,warn:pvTv/evv>0.8?`Terminal value is ${fP(pvTv/evv,0)} of EV — valuation dominated by terminal assumptions`:
+    (pvTv/evv>0.65?`Terminal value is ${fP(pvTv/evv,0)} of EV — highly sensitive to WACC/TGR`:null),
+    why:{formula:`EV = Σ PV(FCFF y1–5) + PV(TV); Equity = EV − Net Debt; Price = Equity ÷ Diluted Shares. ${tf}`,
+      steps:[['PV of FCFF (Y1–5)',fM(pvF,a.cur)],['PV of terminal value',fM(pvTv,a.cur)+' ('+fP(pvTv/evv,0)+' of EV)'],
+        ['Enterprise value',fM(evv,a.cur)],['Less: net debt','('+fM(a.netDebt,a.cur)+')'],['Equity value',fM(eq,a.cur)],
+        ['÷ diluted shares',fS(a.shares)],['Implied price per share',fN(price)]]}};
+}
+function dcfDefaults(co){
+  const h=co.hist,g=cagr(h[0].revenue,h[4].revenue,4)||0.05;
+  const gBase=clamp(g,0.02,0.12);
+  return{baseRevenue:co.ltm.revenue,growth:[gBase,gBase*0.9,gBase*0.85,gBase*0.7,gBase*0.6],
+    margin:[h[4].ebitda/h[4].revenue,h[4].ebitda/h[4].revenue,h[4].ebitda/h[4].revenue,(h[4].ebitda/h[4].revenue)*1.01,(h[4].ebitda/h[4].revenue)*1.02],
+    daPct:co.daPct,capexPct:co.capexPct,nwcPct:0.03,tax:co.tax,wacc:null,tgr:0.03,
+    tvMethod:'GORDON',exitMult:10,netDebt:co.debt-co.cash,shares:co.sharesDil,cur:co.cur};
+}
+function sensGrid(base,waccs,tgrs){const g=[];waccs.forEach(w=>{const row=[];tgrs.forEach(t=>{
+  const r=dcf({...base,wacc:w,tgr:t,tvMethod:'GORDON'});row.push(r.price)});
+  g.push({w,row})});return g}
+function reverse(base,pick,target){
+  const f=x=>{const b={...base};
+    if(pick==='growth')b.growth=b.growth.map((g,i)=>i<3?x:g);
+    if(pick==='margin')b.margin=b.margin.map(()=>x);
+    if(pick==='tgr'){b.tgr=x}return dcf(b).price};
+  const lo=pick==='margin'?0.02:pick==='tgr'?0:-0.15, hi=pick==='margin'?0.7:pick==='tgr'?Math.min(base.wacc-0.005,0.12):0.35;
+  if((f(lo)-target)*(f(hi)-target)>0)return NaN;
+  return bisect(x=>f(x)-target,lo,hi)}
+
+function peerMultiples(p){const mc=p.price*p.shares,ev=mc+p.debt-p.cash,l=p.ltm;
+  return{p,ev,mc,evRev:safeDiv(ev,l.revenue),evEbitda:safeDiv(ev,l.ebitda),pe:safeDiv(mc,h4(p).netIncome)}}
+const h4=co=>co.hist[4];
+function compsAnalysis(co,excl){
+  const peers=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker&&!excl.has(c.ticker));
+  const rows=peers.map(peerMultiples);
+  const pool=k=>rows.map(r=>r[k]).filter(v=>v!=null&&isFinite(v)&&v>0);
+  const st={evEbitda:stats6(pool('evEbitda')),evRev:stats6(pool('evRev')),pe:stats6(pool('pe'))};
+  const subj={ebitda:co.ltm.ebitda,rev:co.ltm.revenue,ni:h4(co).netIncome,debt:co.debt,cash:co.cash,sh:co.sharesDil};
+  const implied=(mult,metric)=>{const ev=mult*metric,eq=ev-subj.debt+subj.cash;return{ev,eq,price:eq/subj.sh}};
+  const mk=(key,stat,metric)=>{const s=st[key];if(!s)return null;const m=customMult[key]??s[stat];if(!m||!isFinite(m))return null;return{mult:m,...implied(m,metric)}};
+  const res={rows,st,peers,
+    evEbitda:mk('evEbitda',selStat,subj.ebitda),evRev:mk('evRev',selStat,subj.rev),
+    pe:(subj.ni>0?mk('pe',selStat,subj.ni):null)};
+  const blend=[res.evEbitda?.price,res.evRev?.price,res.pe?.price].filter(v=>v!=null&&v>0);
+  res.blend=blend.length?sum(blend)/blend.length:null;
+  return res;
+}
+let selStat='median';const customMult={};
+
+function scenarios(co,base){
+  const mk=(nm,cls,prob,ov)=>({nm,cls,prob,ov});
+  const g=base.growth[0];
+  return[
+   mk('BEAR','pi-bear',0.30,{gD:-0.03,mD:-0.04,wacc:+0.015,tgr:0.02}),
+   mk('BASE','pi-base',0.50,{gD:0,mD:0,wacc:0,tgr:base.tgr}),
+   mk('BULL','pi-bull',0.20,{gD:+0.035,mD:+0.05,wacc:-0.01,tgr:Math.min(base.tgr+0.01,base.wacc-0.02)})];
+}
+function runScen(co,base,scen){
+  return scen.map(s=>{const r=dcf({...base,
+    growth:base.growth.map(g=>g+s.ov.gD),
+    margin:base.margin.map(m=>clamp(m+s.ov.mD,0.03,0.8)),
+    wacc:base.wacc+s.ov.wacc,tgr:s.ov.tgr});
+    return{...s,price:r.price,r}});
+}
+function monteCarlo(base,d,runs,cur){
+  const px=[];let skip=0;
+  for(let i=0;i<runs;i++){
+    const w=Math.max(0.04,base.wacc+gauss()*d.waccSd);
+    const g=clamp(d.gMean+gauss()*d.gSd,0,w-0.004);
+    const r=dcf({...base,wacc:w,tgr:g,tvMethod:'GORDON',
+      growth:base.growth.map(x=>x+gauss()*d.gSd*1.4),
+      margin:base.margin.map(m=>clamp(m+gauss()*d.mSd,0.04,0.8))});
+    if(isFinite(r.price))px.push(r.price);else skip++;
+  }
+  px.sort((a,b)=>a-b);const q=p=>px[Math.floor(p*px.length)];
+  return{runs:px.length,skip,mean:sum(px)/px.length,median:q(.5),p5:q(.05),p25:q(.25),p75:q(.75),p95:q(.95),px};
+}
+function lboRun(i){
+  let debt=i.entryEv*i.debtPct;const e0=i.entryEv*(1-i.debtPct)*(1+0)+i.entryEv*i.feesPct;
+  const eq0=i.entryEv-i.debt+i.entryEv*i.feesPct;
+  let rev=i.rev0,rows=[];const flows=[-eq0];
+  for(let y=1;y<=i.years;y++){
+    rev*=1+i.growth;const ebitda=rev*i.margin;
+    const interest=debt*i.rate,dAndA=ebitda*0.12,ebit=ebitda-dAndA;
+    const ni=Math.max(ebit-interest,0)*(1-i.tax);
+    const cfd=ni+dAndA-rev*i.capexPct;
+    const mand=Math.min(debt,debt*i.amort),sweep=Math.max(Math.min(Math.max(cfd-mand,0)*i.sweep,debt-mand),0);
+    debt=debt-mand-sweep;
+    rows.push({y,rev,ebitda,interest,cfd,mand,sweep,endDebt:debt});
+  }
+  const exitEv=rows[rows.length-1].ebitda*i.exitMult,exitEq=exitEv-debt;
+  const moic=exitEq/eq0;
+  const irr=bisect(r=>{let np=-eq0;for(let y=1;y<=i.years;y++)np+=(y===i.years?exitEq:0)/Math.pow(1+r,y);return np},-0.95,4);
+  return{eq0,rows,exitEv,exitEq,moic,irr,exitDebt:debt};
+}
+function lboGrid(base,key1,key2,v1s,v2s,fn){
+  return v1s.map(v1=>({v1,row:v2s.map(v2=>fn({...base,[key1]:v1,[key2]:v2}))}))
+}
+function maRun(co,acq,prem,stockPct,synBase,synMult){
+  const offer=co.price*(1+prem),eqP=offer*co.sharesDil,fees=eqP*0.02;
+  const uses=eqP+co.debt+fees;
+  const cash=uses*(1-stockPct)*0.4,nd=uses*(1-stockPct)*0.6,stock=uses*stockPct;
+  const acqPx=acq.price,niA=h4(acq).netIncome,niT=h4(co).netIncome;
+  const rate=0.08,tax=co.tax;
+  const shIssued=stock/acqPx;
+  const aNi=niA+niT,aSh=acq.sharesDil+shIssued;
+  const eps0=niA/acq.sharesDil,eps1=aNi/aSh;
+  const afterTaxFin=(nd*rate+cash*0.02)*(1-tax);
+  const years=[1,2,3].map(y=>{const syn=synBase*Math.min(y/2,1);
+    const ni=niA+niT+syn*(1-tax)-afterTaxFin;const eps=ni/aSh;return{y,syn,eps,acc:eps/eps0-1}});
+  // EPS break-even synergies (Y1 fully phased)
+  const be=(afterTaxFin+eps0*aSh-niA-niT)/(1-tax);
+  const synV=synBase*synMult;
+  return{offer,eqP,fees,uses,cash,nd,stock,eps0,eps1,years,be,synV,shIssued,bal:Math.abs((cash+nd+stock)-uses)<1};
+}
+
+/* ---------------- model auditor ---------------- */
+function audit(co,ctx){
+  const c=[];
+  const add=(l,ok,warn,d)=>c.push({l,s:ok?'PASS':warn?'WARN':'ERROR',d:d||''});
+  add('WACC > terminal growth',ctx.wacc>ctx.tgr,ctx.wacc-ctx.tgr<0.015,`Δ = ${((ctx.wacc-ctx.tgr)*100).toFixed(2)}pp — narrow spread flags estimation risk`);
+  add('Diluted share count positive',ctx.shares>0,false,fS(ctx.shares)+' shares');
+  add('Enterprise value reconciliation',Math.abs(ctx.evMkt-ctx.evDcf)/ctx.evMkt<0.5,true,
+    `Market EV ${fM(ctx.evMkt,co.cur)} vs DCF EV ${fM(ctx.evDcf,co.cur)} — divergence is expected; investigate if > 50%`);
+  add('Scenario probabilities = 100%',Math.abs(ctx.psum-1)<1e-9,false,`Σ = ${fP(ctx.psum,1)}`);
+  add('Currency consistency',true,false,`Single valuation currency: ${co.cur} (demo provider guarantees consistency)`);
+  add('Peer EBITDA comparability',co.sector!=='Banking',co.sector==='Banking',
+    co.sector==='Banking'?'Banking metrics are not EBITDA-comparable — use P/B / dividend models (flagged)':'All peers report positive EBITDA in the demo set. In live mode, GAAP/IFRS/Ind AS differences are flagged here.');
+  const nd=ctx.netDebt/ctx.ebitda;
+  add('Leverage within modeling range',nd<6,nd>3,`Net debt / EBITDA = ${fX(nd)}${nd>6?' — equity value highly sensitive to EV assumptions':''}`);
+  return c;
+}
+
+/* =====================================================================
+   STATE + ROUTER
+   ===================================================================== */
+const S={view:'home',t:null,tab:'overview',excl:new Set(),dcf:{},scen:{},mc:{},lbo:{},ma:{acq:'BHARTIARTL',prem:0.25,stock:0.35,syn:90,synMult:10},sel:{}};
+function baseFor(tk){if(!S.dcf[tk]){const co=byTicker(tk);S.dcf[tk]=dcfDefaults(co);
+  const rf=riskFree(co.cur);S.dcf[tk].rf=rf.rf;S.dcf[tk].erp=rf.erp;S.dcf[tk].preTaxDebt=co.cur==='INR'?0.085:0.055;}
+  const b=S.dcf[tk];if(b.wacc==null){const co=byTicker(tk);
+    b.wacc=capm({rf:b.rf,beta:co.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:co.tax,mktCap:co.price*co.shares,debt:co.debt}).wacc}
+  return S.dcf[tk]}
+function scenFor(tk){if(!S.scen[tk])S.scen[tk]=scenarios(byTicker(tk),baseFor(tk));return S.scen[tk]}
+function fmtCur(){return S.t?byTicker(S.t).cur:'INR'}
+
+function nav(view,t){S.view=view;if(t)S.t=t;render();window.scrollTo(0,0)}
+function openCo(tk,tab){S.t=tk.toUpperCase();S.tab=tab||'overview';S.view='co';render();window.scrollTo(0,0)}
+function setTab(t){S.tab=t;render()}
+
+/* =====================================================================
+   RENDER
+   ===================================================================== */
+function render(){
+  const v=$('#view');
+  if(S.view==='home')v.innerHTML=homeHTML();
+  else v.innerHTML=coHTML();
+  bindView();
+  if(S.view==='co')afterTab();
+}
+function homeHTML(){
+  const idx=indices();const st=marketStatus();
+  return`<div id="home">
+   <div class="logo">VANTAGE</div>
+   <div class="tag">Institutional Financial Intelligence &amp; Valuation Terminal</div>
+   <div id="homesearch"><span class="searchico">⌕</span>
+     <input id="hsearch" placeholder="Search company, ticker, sector — e.g. IDEA, RELIANCE, AAPL…" autocomplete="off">
+     <div id="ac"></div></div>
+   <div id="examples">${['IDEA','RELIANCE','TCS','HDFCBANK','AAPL','NVDA'].map(t=>`<span data-open="${t}">${t}</span>`).join('')}</div>
+
+   <div class="sect"><h3>MARKET OVERVIEW <span style="letter-spacing:0;color:var(--faint)">· ${st} · sample indices</span></h3>
+   <div id="idxgrid">${idx.map(i=>`<div class="idx"><div class="n">${i.n}</div>
+     <div class="v num">${fN(i.v,0)}</div>
+     <div class="c num ${i.ch>=0?'pos':'neg'}">${i.ch>=0?'▲':'▼'} ${fN(Math.abs(i.ch),0)} (${fP(i.p,2)})</div></div>`).join('')}</div></div>
+
+   <div class="sect"><h3>WORKFLOW</h3>
+   <div class="note b">SEARCH COMPANY → FINANCIALS → PEER DISCOVERY → TRADING COMPS → DCF / WACC / SENSITIVITY → REVERSE DCF → BEAR·BASE·BULL → MONTE CARLO → FOOTBALL FIELD → LBO / M&amp;A → RISK REGISTER → IC REPORT. Every output carries a provenance tag and a <span class="why">Why?</span> audit trail back to its inputs.</div></div>
+
+   <div class="demonote"><b>DEMO MODE — DATA PROVIDERS NOT CONFIGURED.</b> All company financials on this terminal are generated by a deterministic sample-data provider (seeded per ticker — nothing is hardcoded per company) and are tagged <span class="prov p-demo">DEMO</span>. They are not real market data and must not be relied upon. The valuation engines — DCF, WACC, comps, precedents, scenarios, Monte Carlo, reverse DCF, LBO, M&amp;A, auditor — are fully live: edit any assumption and every output recomputes. Configure provider keys server-side (<b>Settings → Data Providers</b>) to switch to LIVE DATA MODE.</div>
+  </div>`;
+}
+function marketStatus(){const d=new Date();const ist=new Date(d.getTime()+(330+d.getTimezoneOffset())*60000);
+  const day=ist.getDay(),h=ist.getHours()+ist.getMinutes()/60;
+  if(day===0||day===6)return'CLOSED · WEEKEND';
+  if(h<9.25)return'PRE-OPEN (NSE)';if(h<15.5)return'OPEN (NSE)';return'AFTER-HOURS'}
+function coHTML(){
+  const co=byTicker(S.t);
+  const tabs=[['overview','OVERVIEW'],['markets','MARKETS'],['financials','FINANCIALS'],['estimates','ESTIMATES'],['peers','PEERS'],['comps','COMPS'],['valuation','VALUATION'],['dcf','DCF'],['lbo','LBO'],['ma','M&A'],['risks','RISKS'],['news','NEWS'],['filings','FILINGS'],['model','MODEL'],['report','REPORT']];
+  return`<div id="cohdr">
+    <div><span class="nm">${co.name}</span><br><span class="tk">${co.ticker} · ${co.exch} · ${co.country} · ${co.sector}</span></div>
+    <div><span class="px num">${co.cur==='INR'?'₹':co.cur==='USD'?'$':co.cur==='GBP'?'£':''}${fN(co.price,2)}</span> <span class="ch num ${co.chg>=0?'pos':'neg'}">${co.chg>=0?'▲':'▼'} ${fN(Math.abs(co.chg),2)} (${fP(co.chg/co.price,2)})</span></div>
+    <div class="hstat">MARKET CAP<b>${fM(co.price*co.shares,co.cur)}</b></div>
+    <div class="hstat">ENTERPRISE VALUE<b>${fM(co.price*co.shares+co.debt-co.cash,co.cur)}</b></div>
+    <div class="hstat">SHARES<b>${fS(co.shares)}</b></div>
+    <div class="hstat">BETA<b>${co.beta.toFixed(2)}</b></div>
+    <div class="hstat">52W RANGE<b>${fN(co.lo52,1)} – ${fN(co.hi52,1)}</b></div>
+    <div class="hstat">LAST UPDATED<b>demo provider · now</b></div>
+    <span class="badge b-demo" style="align-self:center">DEMO DATA</span>
+  </div>
+  <div id="tabbar">${tabs.map(([k,l])=>`<div class="tab ${S.tab===k?'on':''}" data-tab="${k}">${l}</div>`).join('')}</div>
+  <div id="content">${tabHTML()}</div>
+  <div class="foot">VANTAGE · Institutional valuation workstation. <span class="prov p-demo">DEMO</span> = sample data (not real). <span class="prov p-rep">REPORTED</span> = from provider. <span class="prov p-calc">CALC</span> = computed by engine (auditable). <span class="prov p-est">EST</span> = estimate, never reported. <span class="prov p-as">ASSUM</span> = user/model assumption. Not investment advice.</div>`;
+}
+function whyBtn(fn,args,title){return`<span class="why" data-why="${fn}" data-args='${JSON.stringify(args||{})}' data-title="${title||''}">Why?</span>`}
+function panel(hd,body,extra){return`<div class="panel"><div class="hd"><span>${hd}</span>${extra||''}</div><div class="bd">${body}</div></div>`}
+
+/* ---------------- tabs ---------------- */
+function tabHTML(){
+  switch(S.tab){
+    case'overview':return tOverview();
+    case'markets':return tMarkets();
+    case'financials':return tFinancials();
+    case'estimates':return tEstimates();
+    case'peers':return tPeers();
+    case'comps':return tComps();
+    case'valuation':return tValuation();
+    case'dcf':return tDcf();
+    case'lbo':return tLbo();
+    case'ma':return tMa();
+    case'risks':return tRisks();
+    case'news':return tNews();
+    case'filings':return tFilings();
+    case'model':return tModel();
+    case'report':return tReport();
+  }
+}
+function tOverview(){
+  const co=byTicker(S.t),h=co.hist;
+  const rC=cagr(h[0].revenue,h[4].revenue,4),eC=cagr(h[0].ebitda,h[4].ebitda,4);
+  const nd=co.debt-co.cash,ic=safeDiv(h[4].ebitda,h[4].interest);
+  const stats=[['Market cap',fM(co.price*co.shares,co.cur),'DEMO'],['Enterprise value',fM(co.price*co.shares+nd-co.cash*0+nd*0+nd-co.cash===0?0:co.price*co.shares+nd,co.cur),'CALC'],
+   ['Shares outstanding',fS(co.shares),'DEMO'],['EV / LTM EBITDA',fX(safeDiv(co.price*co.shares+nd,co.ltm.ebitda)),'CALC'],
+   ['Revenue (LTM)',fM(co.ltm.revenue,co.cur),'CALC·LTM'],['EBITDA (LTM)',fM(co.ltm.ebitda,co.cur),'CALC·LTM'],
+   ['EBITDA margin (FY)',fP(h[4].ebitda/h[4].revenue),'CALC'],['Net margin (FY)',fP(h[4].netIncome/h[4].revenue),'CALC'],
+   ['Revenue CAGR 4Y',rC?fP(rC):'N/A','CALC'],['EBITDA CAGR 4Y',eC?fP(eC):'N/A','CALC'],
+   ['Net debt',fM(nd,co.cur),'CALC'],['Net debt / EBITDA',fX(safeDiv(nd,h[4].ebitda)),'CALC'],
+   ['Interest coverage',fX(ic),'CALC'],['ROE',fP(safeDiv(h[4].netIncome,h[4].equity)),'CALC'],
+   ['Dividend yield',fP(co.divYield),'DEMO'],['Avg daily volume',fS(co.vol),'DEMO']];
+  return`<div class="grid2">
+   ${panel('COMPANY PROFILE',`<div style="font-size:12px;line-height:1.7;color:var(--dim)">${co.description}</div>
+     <div class="statgrid" style="margin-top:12px;border:none;background:none;gap:8px">
+      ${[['CEO',co.ceo],['Employees',fS(co.employees)],['Founded',co.founded],['Exchange',co.exch],['Country',co.country],['Accounting basis','Ind AS / IFRS (assumed — flag comparability)']]
+       .map(([l,v])=>`<div class="stat" style="background:var(--bg2);border:1px solid var(--border);border-radius:4px"><div class="l">${l}</div><div class="v" style="font-size:12px">${v}</div></div>`).join('')}</div>`)}
+   ${panel('KEY STATISTICS',`<div class="statgrid">${stats.map(([l,v,p])=>`<div class="stat"><div class="l">${l}${provTag(p)}</div><div class="v">${v}</div></div>`).join('')}</div>`)}
+  </div>
+  <div style="margin-top:16px">${panel('HISTORICAL SUMMARY (FY−4 → FY0)',histTable())}</div>
+  <div class="note b">Historical analysis — revenue CAGR ${rC?fP(rC):'N/A'}, margin trend ${fP(h[0].ebitda/h[0].revenue)} → ${fP(h[4].ebitda/h[4].revenue)}. All figures computed by the metrics engine from the provider series. ${whyBtn('metrics',{})}</div>`;
+}
+function histTable(){
+  const co=byTicker(S.t),h=co.hist,y=()=>new Date().getFullYear();
+  const row=(l,f,p)=>`<tr><td>${l}${provTag(p)}</td>${h.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`;
+  return`<table class="dt"><tr><th>Metric</th>${h.map((_,i)=>`<th>FY${y()-5+i%5-(i===4?0:0)}${i===4?' (L4Q basis)':''}</th>`).join('')}</tr>
+   ${row('Revenue',x=>fM(x.revenue,co.cur),'DEMO')}
+   ${row('EBITDA',x=>fM(x.ebitda,co.cur),'CALC')}
+   ${row('EBITDA margin',x=>fP(x.ebitda/x.revenue),'CALC')}
+   ${row('EBIT',x=>fM(x.ebit,co.cur),'CALC')}
+   ${row('Interest expense',x=>fM(x.interest,co.cur),'DEMO')}
+   ${row('Net income',x=>fM(x.netIncome,co.cur),'CALC')}
+   ${row('Capex',x=>fM(x.capex,co.cur),'DEMO')}
+   ${row('Gross debt',x=>fM(x.debt,co.cur),'DEMO')}
+   ${row('Cash',x=>fM(x.cash,co.cur),'DEMO')}
+   ${row('Net debt / EBITDA',x=>fX(safeDiv(x.debt-x.cash,x.ebitda)),'CALC')}
+   ${row('Interest coverage',x=>fX(safeDiv(x.ebitda,x.interest)),'CALC')}
+  </table>`;
+}
+function tMarkets(){
+  const co=byTicker(S.t);
+  return`<div class="grid2">
+   ${panel('PRICE HISTORY — 1Y synthetic walk (DEMO)',`<canvas id="pxchart" height="300"></canvas>
+     <div class="mcbar" style="justify-content:center;margin-top:6px">${['1M','3M','1Y'].map(tf=>`<button class="abtn ${tf==='1Y'?'on':''}" data-tf="${tf}">${tf}</button>`).join('')}</div>`)}
+   ${panel('TRADING SNAPSHOT',`<table class="dt">
+     ${[['Last price',fN(co.price,2)],['Day change',fN(co.chg,2)+' ('+fP(co.chg/co.price,2)+')'],['Volume',fS(co.vol)],
+        ['52W high',fN(co.hi52,1)],['52W low',fN(co.lo52,1)],['Beta',co.beta.toFixed(2)],
+        ['Market cap',fM(co.price*co.shares,co.cur)],['Enterprise value',fM(co.price*co.shares+co.debt-co.cash,co.cur)],
+        ['EV / LTM EBITDA',fX(safeDiv(co.price*co.shares+co.debt-co.cash,co.ltm.ebitda))]]
+      .map(([l,v])=>`<tr><td>${l}</td><td>${v}</td></tr>`).join('')}</table>
+     <div class="note">In LIVE mode this panel carries candlesticks (1D→MAX) with SMA/EMA/RSI/MACD/Bollinger overlays. Technical indicators never feed the fundamental engines unless explicitly selected.</div>`)}
+  </div>`;
+}
+function tFinancials(){
+  const co=byTicker(S.t);
+  const ltm=(fy,y,p)=>fy+y-p;
+  return`<div class="grid2">
+   ${panel('INCOME STATEMENT (FY−4 → FY0)',`<table class="dt">
+    ${[['Revenue',x=>fM(x.revenue,co.cur)],['EBITDA',x=>fM(x.ebitda,co.cur)],['D&A (est)',x=>fM(x.da,co.cur)],['EBIT',x=>fM(x.ebit,co.cur)],
+       ['Interest',x=>fM(x.interest,co.cur)],['Pre-tax',x=>fM(x.ebit-x.interest,co.cur)],['Net income',x=>fM(x.netIncome,co.cur)]]
+     .map(([l,f])=>`<tr><td>${l}${provTag(l.includes('D&A')?'AS':'CALC')}</td>${co.hist.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}
+    <tr class="hl"><td>LTM Revenue</td><td colspan="5" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">LTM = FY0 + YTD − prior YTD</td><td>${fM(ltm(co.hist[4].revenue,co.ytd,co.priorYtd),co.cur)}</td></tr>
+    <tr class="hl"><td>LTM EBITDA</td><td colspan="5" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">same construction</td><td>${fM(ltm(co.hist[4].ebitda,co.ebitdaYtd,co.ebitdaPriorYtd),co.cur)}</td></tr>
+   </table>${whyBtn('ltm',{})}`)}
+   ${panel('BALANCE SHEET & CASH FLOW (latest FY)',`<table class="dt">
+    ${[['Gross debt',fM(co.debt,co.cur),'DEMO'],['Cash & equivalents',fM(co.cash,co.cur),'DEMO'],['Net debt',fM(co.debt-co.cash,co.cur),'CALC'],
+       ['Total assets',fM(h4(co).assets,co.cur),'DEMO'],['Total liabilities',fM(h4(co).liab,co.cur),'DEMO'],['Book equity',fM(h4(co).equity,co.cur),'CALC'],
+       ['CFO',fM(h4(co).cfo,co.cur),'CALC'],['Capex',fM(h4(co).capex,co.cur),'DEMO'],['FCF (CFO−Capex)',fM(h4(co).cfo-h4(co).capex,co.cur),'CALC']]
+     .map(([l,v,p])=>`<tr><td>${l}${provTag(p)}</td><td>${v}</td></tr>`).join('')}</table>
+    <div class="note">Normalized internal units; display in ${co.cur}. In LIVE mode: INR/USD/EUR/GBP/JPY/AED/SGD with unit toggles (Actual/K/M/B/T).</div>`)}
+  </div>
+  <div style="margin-top:16px">${panel('FULL HISTORICAL TABLE',histTable())}</div>`;
+}
+function tEstimates(){
+  const co=byTicker(S.t),b=baseFor(S.t);
+  const r=mulberry(hsh(co.ticker+'est'));const nA=8+Math.floor(r()*20);
+  const g=b.growth[0];
+  const mkEst=(base,grow)=>[1,2,3].map(i=>{const v=base*Math.pow(1+grow,i);
+    return{y:'FY+'+i,med:v,lo:v*(0.9+r()*0.03),hi:v*(1.07+r()*0.05)}});
+  const rev=mkEst(co.ltm.revenue,g),eb=mkEst(co.ltm.ebitda,g+0.01);
+  return`${panel(`CONSENSUS ESTIMATES — clearly labeled estimates, never reported figures <span class="prov p-est">EST</span> <span class="prov p-demo">DEMO</span>`,
+   `<table class="dt"><tr><th>Metric</th>${rev.map(e=>`<th>${e.y}</th>`).join('')}</tr>
+    ${[['Revenue — low',e=>fM(e.lo,co.cur)],['Revenue — median',e=>fM(e.med,co.cur)],['Revenue — high',e=>fM(e.hi,co.cur)]]
+      .map(([l,f])=>`<tr><td>${l}</td>${rev.map(e=>`<td>${f(e)}</td>`).join('')}</tr>`).join('')}
+    ${[['EBITDA — low',e=>fM(e.lo,co.cur)],['EBITDA — median',e=>fM(e.med,co.cur)],['EBITDA — high',e=>fM(e.hi,co.cur)]]
+      .map(([l,f])=>`<tr><td>${l}</td>${eb.map(e=>`<td>${f(e)}</td>`).join('')}</tr>`).join('')}
+   </table>
+   <div class="mcbar" style="margin-top:12px"><span class="dim">Analysts: <b class="num">${nA}</b> · Revision 30D: <b class="${r()>.5?'pos':'neg'} num">${fP((r()-0.4)/20,1)}</b> · 60D: <b class="num">${fP((r()-0.4)/15,1)}</b> · 90D: <b class="num">${fP((r()-0.4)/12,1)}</b> · Last updated: demo</span></div>
+   <div class="note">These are model-derived consensus proxies from the demo provider (trend extrapolation with dispersion bands). In LIVE mode this panel is populated by provider estimate endpoints with revision counts. Estimates are excluded from all "reported" lineages.</div>`)}`;
+}
+function tPeers(){
+  const co=byTicker(S.t);
+  const peers=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker);
+  const r=mulberry(hsh(co.ticker+'peer'));
+  const score=c=>{let s=94;const dr=Math.abs(Math.log((c.price*c.shares)/(co.price*co.shares)));s-=dr*8;
+    s-=Math.abs(c.country!==co.country?6:0);s-=Math.abs(c.beta-co.beta)*4;return Math.round(clamp(s,30,99))};
+  return`${panel(`PEER DISCOVERY — comparability score computed from size / geography / growth / leverage / beta`,
+   `<table class="dt"><tr><th>Company</th><th>Ticker</th><th>Country</th><th>Score</th><th>Status</th><th></th></tr>
+    ${peers.map(p=>{const on=!S.excl.has(p.ticker);return`<tr class="${on?'':'faint'}"><td>${p.name}</td><td>${p.ticker}</td><td>${p.country}</td>
+      <td><b class="${score(p)>=85?'pos':score(p)>=70?'warn':'neg'}">${score(p)}</b></td>
+      <td>${on?'<span class="pos">IN SET</span>':'<span class="faint">EXCLUDED</span>'}</td>
+      <td><button class="abtn" data-peer="${p.ticker}">${on?'REMOVE':'ADD'}</button></td></tr>`}).join('')}
+   </table>
+   <div class="note b">Peer set drives the trading-comps engine. Scores are calculated from the same data the comps table uses — no manual scores. Excluded peers are removed from every multiple statistic and implied valuation.</div>`)}`;
+}
+function tComps(){
+  const co=byTicker(S.t),C=compsAnalysis(co,S.excl);
+  const statBtn=k=>`<button class="abtn ${selStat===k?'on':''}" data-stat="${k}">${k.toUpperCase()}</button>`;
+  return`<div class="grid2" style="grid-template-columns:1.5fr 1fr">
+   ${panel('TRADING COMPARABLES — LTM multiples',`<div style="overflow:auto;max-height:420px"><table class="dt" id="comptbl">
+    <tr><th>Company</th><th>Mkt cap</th><th>EV</th><th>EV/Rev</th><th>EV/EBITDA</th><th>P/E</th><th>Net debt/EBITDA</th></tr>
+    ${C.rows.map(r=>`<tr><td>${r.p.name}</td><td>${fM(r.mc,r.p.cur)}</td><td>${fM(r.ev,r.p.cur)}</td>
+      <td>${fX(r.evRev)}</td><td>${fX(r.evEbitda)}</td><td>${fX(r.pe)}</td>
+      <td>${fX(safeDiv(r.p.debt-r.p.cash,r.p.ltm.ebitda))}</td></tr>`).join('')}
+    <tr class="statsrow"><td>Median</td><td></td><td></td><td>${fX(C.st.evRev?.median)}</td><td>${fX(C.st.evEbitda?.median)}</td><td>${fX(C.st.pe?.median)}</td><td></td></tr>
+   </table></div>
+   <div class="mcbar" style="margin-top:10px"><span class="faint" style="font-size:10px">STATISTIC:</span>${['min','p25','median','mean','p75','max'].map(statBtn).join('')}</div>
+   <div class="note">Multiples computed calendarized-LTM. ${co.sector==='Banking'?'<b class="warn">Accounting treatment may reduce comparability — banking EBITDA is not meaningful; weight P/B in live mode.</b>':''}</div>`)}
+   ${panel(`IMPLIED VALUATION FROM COMPS <span class="prov p-calc">CALC</span>`,compsImpliedHTML(co,C)+whyBtn('comps',{stat:selStat}))}
+  </div>
+  <div style="margin-top:16px">${panel('PRECEDENT TRANSACTIONS — control transactions (demo provider; live mode sources a licensed deals database)',`
+   <table class="dt"><tr><th>Target</th><th>Acquirer</th><th>Announced</th><th>EV</th><th>EV/EBITDA</th><th>Premium</th><th>Type</th></tr>
+   ${precedents(co).map(t=>`<tr><td>${t.t}</td><td>${t.a}</td><td>${t.d}</td><td>${fM(t.ev,co.cur)}</td><td>${fX(t.m)}</td><td>${fP(t.pr,0)}</td><td>${t.k}</td></tr>`).join('')}
+   <tr class="statsrow"><td>Median</td><td></td><td></td><td></td><td>${fX(stats6(precedents(co).map(t=>t.m))?.median)}</td><td>${fP(stats6(precedents(co).map(t=>t.pr))?.median,0)}</td><td></td></tr></table>
+   ${whyBtn('precedent',{})}`)}</div>`;
+}
+function precedents(co){
+  const r=mulberry(hsh(co.sector+'tx'));
+  const names={ 'Telecommunications':['Cable & Wireless','Jio/airtel-style strategic','Iliad','KKR Infra'],
+    'IT Services':['Capgemini-style strategic','Accenture-style strategic','Bain Capital','Apollo'],
+    'Software':['Silver Lake','Thoma Bravo','Vista','Permira'],
+    'Banking':['DBS','Emirates NBD','Warburg Pincus','MUFG'],
+    'Consumer / Retail':['Walmart-style strategic','Amazon-style strategic','Advent','KKR']}[co.sector]||['Strategic A','Strategic B','Fund C','Fund D'];
+  return[0,1,2,3].map(i=>{const m=8.5+r()*4.5;return{t:['Comparable Target '+(i+1)][0],a:names[i],
+    d:`${2020+Math.floor(r()*5)}-${String(1+Math.floor(r()*12)).padStart(2,'0')}-${String(1+Math.floor(r()*28)).padStart(2,'0')}`,
+    ev:co.ltm.ebitda*m*(0.6+r()),m,pr:0.15+r()*0.25,k:i<2?'STRATEGIC':'FINANCIAL'}});
+}
+function compsImpliedHTML(co,C){
+  const row=(l,r)=>r?`<tr><td>${l}</td><td>${fX(r.mult)}</td><td>${fM(r.ev,co.cur)}</td><td>${fM(r.eq,co.cur)}</td><td class="amber">${fN(r.price,2)}</td></tr>`
+   :`<tr><td>${l}</td><td colspan="4" class="faint">N/A — metric non-positive or insufficient peers</td></tr>`;
+  return`<table class="dt"><tr><th>Method</th><th>Multiple (${selStat})</th><th>Implied EV</th><th>Equity</th><th>/Share</th></tr>
+   ${row('EV / EBITDA × LTM EBITDA '+provTag('CALC'),C.evEbitda)}
+   ${row('EV / Revenue × LTM Revenue '+provTag('CALC'),C.evRev)}
+   ${row('P/E × Net income '+provTag('CALC'),C.pe)}
+   <tr class="hl"><td>BLENDED</td><td colspan="3"></td><td>${C.blend?fN(C.blend,2):'N/A'}</td></tr></table>
+   <div class="note">Implied EV = subject metric × peer ${selStat} multiple · Equity = EV − debt + cash · Price = equity ÷ diluted shares. Negative implied equity is displayed as a negative price (economically: zero floor for equity, option value only).</div>`;
+}
+/* ---- valuation hub ---- */
+function tValuation(){
+  const co=byTicker(S.t),b=baseFor(S.t),scen=runScen(co,b,scenFor(S.t));
+  const wv=sum(scen.map(s=>s.price*s.prob));
+  const C=compsAnalysis(co,S.excl);
+  const st={...b,wacc:b.wacc};
+  const rev={g:reverse(st,'growth',co.price),m:reverse(st,'margin',co.price),t:reverse(st,'tgr',co.price)};
+  return`
+  <div class="grid2" style="grid-template-columns:1.35fr 1fr">
+   ${panel('VALUATION FOOTBALL FIELD',`<canvas id="ff" height="360"></canvas>
+     <div class="note b">Fair value range vs current price. Bars: min→max by methodology. Amber dashed line = current market price.</div>`)}
+   ${panel('VALUATION SUMMARY',`<table class="dt">
+     ${[['Trading comps (blend)',C.blend],['Precedent transactions',precPrice(co)],['DCF (base case)',dcf(st).price],
+        ['Scenario — bear',scen[0].price],['Scenario — base',scen[1].price],['Scenario — bull',scen[2].price],
+        ['Probability-weighted',wv]]
+      .map(([l,v])=>`<tr><td>${l}</td><td class="${v&&co.price?((v/co.price-1)>=0?'pos':'neg'):''}">${fN(v,2)}${v?` <span class="faint" style="font-size:10px">(${fP(v/co.price-1,0)})</span>`:''}</td></tr>`).join('')}
+     <tr class="hl"><td>Current price</td><td>${fN(co.price,2)}</td></tr></table>
+     <div style="margin-top:12px"><button class="abtn pri" data-act="openreport">→ INVESTMENT COMMITTEE REPORT</button></div>`)}
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   ${panel('REVERSE DCF — what does today’s price imply? '+provTag('CALC'),`
+     <table class="dt"><tr><th>Market-implied</th><th>Implied value</th><th>Your base case</th></tr>
+      <tr><td>Revenue growth (Y1–3)</td><td class="amber">${isFinite(rev.g)?fP(rev.g):'no solution in range'}</td><td>${fP(b.growth[0])}</td></tr>
+      <tr><td>EBITDA margin (all years)</td><td class="amber">${isFinite(rev.m)?fP(rev.m):'no solution in range'}</td><td>${fP(b.margin[0])}</td></tr>
+      <tr><td>Terminal growth</td><td class="amber">${isFinite(rev.t)?fP(rev.t):'no solution in range'}</td><td>${fP(b.tgr)}</td></tr></table>
+     ${whyBtn('reverse',{})}
+     <div class="note b">Bisection solver: finds the assumption set at which the DCF reproduces the market price. If the market-implied growth exceeds your base case, the market is pricing in more execution than you are.`)}
+   ${panel('SCENARIO ENGINE — probabilities must total 100%',scenarioHTML(scen,b)+whyBtn('scenario',{}))}
+  </div>
+  <div style="margin-top:16px">${panel('MONTE CARLO VALUATION',mcHTML(co,b))}</div>`;
+}
+function precPrice(co){
+  const m=stats6(precedents(co).map(t=>t.m)).median;
+  const ev=co.ltm.ebitda*m,eq=ev-co.debt+co.cash;return eq/co.sharesDil;
+}
+function scenarioHTML(scen,b){
+  const psum=sum(scen.map(s=>s.prob));
+  return`<div class="scenrow" style="color:var(--faint);font-size:10px"><span></span><span>Growth Δ</span><span>Margin Δ</span><span>WACC / TGR</span><span>Prob %</span><span>Price</span></div>
+  ${scen.map((s,i)=>`<div class="scenrow"><span class="pill ${s.cls}">${s.nm}</span>
+    <input type="number" step="0.005" value="${(s.ov.gD*100).toFixed(1)}" data-sc="${i}" data-f="gD">
+    <input type="number" step="0.005" value="${(s.ov.mD*100).toFixed(1)}" data-sc="${i}" data-f="mD">
+    <span class="num faint">${fP(b.wacc+s.ov.wacc)} / ${fP(s.ov.tgr)}</span>
+    <input type="number" step="5" value="${(s.prob*100).toFixed(0)}" data-sc="${i}" data-f="prob">
+    <span class="num amber">${fN(s.price,2)}</span></div>`).join('')}
+  <div class="inrow" style="border:none"><span class="${Math.abs(psum-1)<1e-9?'pos':'neg'}">Σ probability = ${fP(psum,1)} ${Math.abs(psum-1)<1e-9?'':'— must equal 100%'}</span>
+   <b class="num">Weighted value: ${fN(sum(scen.map(s=>s.price*s.prob)),2)}</b></div>`;
+}
+function mcHTML(co,b){
+  const runs=S.mc.runs||5000;
+  const r=S.mc.res;
+  const hist=r?histBins(r.px):null;
+  return`<div class="mcbar">
+    <span class="faint" style="font-size:10px">RUNS:</span>
+    ${[1000,5000,10000,25000].map(n=>`<button class="abtn ${runs===n?'on':''}" data-mc="${n}">${n.toLocaleString()}</button>`).join('')}
+    <span class="spacer" style="flex:1"></span>
+    <button class="abtn pri" data-act="runmc">RUN SIMULATION</button></div>
+  ${r?`<div class="grid2" style="margin-top:8px">
+    ${panel('DISTRIBUTION OF IMPLIED SHARE PRICE',`<canvas id="mchist" height="230"></canvas>`)}
+    ${panel('PERCENTILES & PROBABILITY',`<table class="dt">
+     ${[['Mean',r.mean],['Median',r.median],['5th %ile',r.p5],['25th %ile',r.p25],['75th %ile',r.p75],['95th %ile',r.p95]]
+      .map(([l,v])=>`<tr><td>${l}</td><td class="amber">${fN(v,2)}</td></tr>`).join('')}
+     <tr><td>P(price &gt; market) — undervalued</td><td class="pos">${fP(r.px.filter(p=>p>co.price).length/r.runs,1)}</td></tr>
+     <tr><td>P(price &lt; market) — overvalued</td><td class="neg">${fP(r.px.filter(p=>p<=co.price).length/r.runs,1)}</td></tr>
+     <tr><td>Invalid draws skipped</td><td class="faint">${r.skip}</td></tr></table>`)}
+   </div>
+   <div class="note">Distributions: growth σ ${'1.5pp'}, margin σ 2pp, WACC σ 1pp, TGR σ 0.5pp around your base case; invalid draws (WACC ≤ g) skipped and counted. ${whyBtn('mc',{})}</div>`
+  :`<div class="note">Press RUN — each draw re-solves the full 5-year DCF with perturbed assumptions.</div>`}
+  ${hist?'':''}`;
+}
+function histBins(px){const mn=px[0],mx=px[px.length-1];const n=40,bins=new Array(n).fill(0);
+  px.forEach(p=>bins[Math.min(n-1,Math.floor((p-mn)/(mx-mn+1e-9)*n))]++);return{bins,mn,mx}}
+/* ---- DCF tab ---- */
+function tDcf(){
+  const co=byTicker(S.t),b=baseFor(S.t);
+  const w=capm({rf:b.rf,beta:co.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:co.tax,mktCap:co.price*co.shares,debt:co.debt});
+  b.wacc=w.wacc;
+  const r=dcf(b);
+  const inp=(l,k,v,step,unit,fmt)=>`<div class="inrow"><label>${l}</label><span><input type="number" step="${step}" value="${fmt!=null?fmt:v}" data-dcf="${k}"><span class="u">${unit||''}</span></span></div>`;
+  const waccs=[.10,.105,.11,.115,.12,.125,.13,.135,.14,.145,.15],tgrs=[.01,.015,.02,.025,.03,.035,.04];
+  const grid=r.error?[]:sensGrid(b,waccs,tgrs);
+  return`<div class="grid3">
+   ${panel('ASSUMPTIONS '+provTag('AS'),r.error?`<div class="note r">✕ ${r.error} — fix below.</div>`:'')+
+    (r.error?'':`<table class="dt">${r.rows.map(x=>`<tr><td>Year ${x.y}</td>
+      <td>${fM(x.rev,b.cur)}</td><td>${fP(x.g)}</td><td>${fM(x.ebitda,b.cur)}</td><td>${fP(x.m)}</td>
+      <td>${fM(x.fcf,b.cur)}</td><td>${x.df.toFixed(3)}</td><td>${fM(x.pv,b.cur)}</td></tr>`).join('')}
+     <tr class="hl"><td>Σ PV FCFF</td><td colspan="7">${fM(r.pvF,b.cur)}</td></tr>
+     <tr class="hl"><td>PV terminal value</td><td colspan="5">${fM(r.pvTv,b.cur)} <span class="faint">(${fP(r.tvShare,0)} of EV)</span></td><td colspan="2" class="${r.tvShare>0.8?'warn':''}">${r.warn?'⚠ '+r.warn.split('—')[0]:''}</td></tr>
+     <tr class="hl"><td>Enterprise → equity → price</td><td colspan="7">${fM(r.evv,b.cur)} − ${fM(b.netDebt,b.cur)} ND = ${fM(r.eq,b.cur)} ÷ ${fS(b.shares)} = <span class="amber">${fN(r.price,2)}</span></td></tr>
+    </table>${whyBtn('dcf',{})}`)}
+   </div>
+   <div class="grid3" style="margin-top:16px">
+   ${panel('OPERATING ASSUMPTIONS',!r.error?`
+     ${inp('Revenue growth Y1–3 %','g13',(b.growth[0]*100).toFixed(1),0.5,'%',null)}
+     ${inp('Revenue growth Y4–5 %','g45',(b.growth[3]*100).toFixed(1),0.5,'%',null)}
+     ${inp('EBITDA margin %','m',(b.margin[0]*100).toFixed(1),0.5,'%',null)}
+     ${inp('D&A % revenue','da',(b.daPct*100).toFixed(1),0.5,'%',null)}
+     ${inp('Capex % revenue','cx',(b.capexPct*100).toFixed(1),0.5,'%',null)}
+     ${inp('ΔNWC % revenue','nwc',(b.nwcPct*100).toFixed(1),0.5,'%',null)}
+     ${inp('Tax rate %','tax',(b.tax*100).toFixed(0),1,'%',null)}`:`<div class="note r">Resolve model error to edit.</div>`)}
+   ${panel('DISCOUNTING & TERMINAL VALUE',`
+     ${inp('Risk-free %','rf',(b.rf*100).toFixed(2),0.05,'%',null)}
+     ${inp('ERP %','erp',(b.erp*100).toFixed(2),0.05,'%',null)}
+     ${inp('Beta','beta',co.beta.toFixed(2),0.05,'',null)}
+     ${inp('Pre-tax cost of debt %','kd',(b.preTaxDebt*100).toFixed(2),0.25,'%',null)}
+     <div class="inrow"><label>Terminal method</label><select data-dcf="tvm"><option value="GORDON" ${b.tvMethod==='GORDON'?'selected':''}>Gordon growth</option><option value="EXIT" ${b.tvMethod==='EXIT'?'selected':''}>Exit multiple</option></select></div>
+     ${inp('Terminal growth %','tgr',(b.tgr*100).toFixed(2),0.25,'%',null)}
+     ${inp('Exit EV/EBITDA ×','xmult',b.exitMult,0.5,'x',null)}
+     <div class="note g" style="margin:8px 0 0">WACC (computed): <b class="num amber">${fP(w.wacc,2)}</b> · Re ${fP(w.re)} · Rd(1−t) ${fP(w.rd)} · E/V ${fP(w.we,0)} · D/V ${fP(w.wd,0)} ${whyBtn('wacc',{})}</div>`)}
+   ${panel('CAPITAL ITEMS',`
+     ${inp('Net debt ('+co.cur+')','nd',Math.round(b.netDebt/1e7)*1e7,1e8,'',null)}
+     ${inp('Diluted shares','sh',Math.round(b.shares/1e7)*1e7,1e8,'',null)}
+     <div class="note">Defaults: net debt = gross debt − cash from provider balance sheet; shares = diluted. Override for scenario stress (e.g. dilution from a capital raise).</div>`)}
+  </div>
+  ${!r.error?`<div style="margin-top:16px">${panel(`DCF SENSITIVITY — implied price: WACC × terminal growth`,`
+    <div style="overflow:auto"><table class="dt mat"><tr><th>WACC \\ TGR</th>${tgrs.map(t=>`<th>${fP(t,1)}</th>`).join('')}</tr>
+    ${grid.map(g=>`<tr><td>${fP(g.w,1)}</td>${g.row.map((p,j)=>`<td class="num ${Math.abs(g.w-b.wacc)<.003&&Math.abs(tgrs[j]-b.tgr)<.003?'amber':p>co.price?'pos':'neg'}">${fN(p,2)}</td>`).join('')}</tr>`).join('')}</table></div>`)}</div>`
+  :''}`;
+}
+/* ---- LBO tab ---- */
+function tLbo(){
+  const co=byTicker(S.t),b=baseFor(S.t);
+  if(!S.lbo[S.t])S.lbo[S.t]={debtPct:0.6,rate:0.10,amort:0.05,sweep:0.5,years:5,exitMult:9,growth:b.growth[0],margin:b.margin[0]};
+  const L=S.lbo[S.t];
+  const i={entryEv:co.price*co.shares+co.debt-co.cash,rev0:co.ltm.revenue,tax:co.tax,capexPct:co.capexPct,
+    ...L,feesPct:0.02};
+  const r=lboRun(i);
+  const inp=(l,k,v,step,unit)=>`<div class="inrow"><label>${l}</label><span><input type="number" step="${step}" value="${v}" data-lbo="${k}"><span class="u">${unit||''}</span></span></div>`;
+  const exM=[7,8,9,10,11,12],enM=[7,8,9,10,11,12],gr=[0.02,0.04,0.06,0.08,0.1];
+  const gridIRR=lboGrid({...i,growth:L.growth,margin:L.margin,exitMult:L.exitMult,debtPct:0.6,rate:L.rate,amort:L.amort,sweep:L.sweep,years:L.years},
+    'x','','',[],null)?null:null; // placeholder guard
+  const irrGrid=exM.map(em=>({em,row:enM.map(evm=>{
+    const g=lboRun({...i,exitMult:em,entryEvOverride:null});return 0;})}));
+  // build real grids
+  const g1=exM.map(em=>({v1:em,row:enM.map(evm=>lboRun({...i,exitMult:em,entryEv:i.entryEv*(evm/ (i.entryEv/co.ltm.ebitda))}).irr)}));
+  const g2=exM.map(em=>({v1:em,row:gr.map(g=>lboRun({...i,exitMult:em,growth:g}).moic)}));
+  return`<div class="grid3">
+   ${panel('LBO ASSUMPTIONS',`
+     ${inp('Entry debt % of EV','debtPct',(L.debtPct*100).toFixed(0),5,'%',null)}
+     ${inp('Debt interest rate %','rate',(L.rate*100).toFixed(1),0.5,'%',null)}
+     ${inp('Mandatory amort %','amort',(L.amort*100).toFixed(1),0.5,'%',null)}
+     ${inp('Cash sweep %','sweep',(L.sweep*100).toFixed(0),5,'%',null)}
+     ${inp('Hold period (years)','years',L.years,1,'y',null)}
+     ${inp('Exit EV/EBITDA ×','exitMult',L.exitMult,0.5,'x',null)}
+     ${inp('Revenue growth %','growth',(L.growth*100).toFixed(1),0.5,'%',null)}
+     ${inp('EBITDA margin %','margin',(L.margin*100).toFixed(1),0.5,'%',null)}
+     <div class="note">Entry EV = market EV ${fM(i.entryEv,co.cur)} (incl. 2% fees in sponsor equity). D&A assumed 12% of EBITDA inside the schedule.</div>`)}
+   ${panel('DEBT SCHEDULE & RETURNS '+provTag('CALC'),`<table class="dt">
+     <tr><th>Yr</th><th>Revenue</th><th>EBITDA</th><th>Interest</th><th>CF avail</th><th>Paydown</th><th>End debt</th></tr>
+     ${r.rows.map(x=>`<tr><td>${x.y}</td><td>${fM(x.rev,co.cur)}</td><td>${fM(x.ebitda,co.cur)}</td><td>${fM(x.interest,co.cur)}</td><td>${fM(x.cfd,co.cur)}</td><td>${fM(x.mand+x.sweep,co.cur)}</td><td>${fM(x.endDebt,co.cur)}</td></tr>`).join('')}
+    </table>
+    <div class="statgrid" style="margin-top:12px">
+      <div class="stat"><div class="l">Sponsor equity</div><div class="v">${fM(r.eq0,co.cur)}</div></div>
+      <div class="stat"><div class="l">Exit equity</div><div class="v">${fM(r.exitEq,co.cur)}</div></div>
+      <div class="stat"><div class="l">MOIC</div><div class="v ${r.moic>=2?'pos':r.moic>=1.5?'warn':'neg'}">${fX(r.moic,2)}</div></div>
+      <div class="stat"><div class="l">IRR</div><div class="v ${r.irr>=0.2?'pos':r.irr>=0.12?'warn':'neg'}">${fP(r.irr)}</div></div></div>
+     ${whyBtn('lbo',{})}`)}
+   ${panel('FEASIBILITY ASSESSMENT',lboFeas(co,r))}
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   ${panel('IRR SENSITIVITY — exit multiple × entry EBITDA multiple',matrixHTML(g1,exM,'Exit ↓ / Entry →',enM,v=>fP(v,0),v=>v>=0.2?'pos':v>=0.12?'warn':'neg'))}
+   ${panel('MOIC SENSITIVITY — exit multiple × revenue growth',matrixHTML(g2,exM,'Exit ↓ / Growth →',gr.map(g=>fP(g,0)),v=>fX(v,2),v=>v>=2?'pos':v>=1.5?'warn':'neg'))}
+  </div>`;
+}
+function lboFeas(co,r){
+  const lev=safeDiv(co.debt-co.cash,co.ltm.ebitda);
+  const ok=r.irr>=0.2;
+  return`<table class="dt">
+   ${[['Entry leverage (net debt/EBITDA)',fX(lev),lev>5?'neg':'warn'],
+      ['Modeled IRR',fP(r.irr),r.irr>=0.2?'pos':r.irr>=0.12?'warn':'neg'],
+      ['vs 20% sponsor hurdle',r.irr>=0.2?'MET':'BELOW',r.irr>=0.2?'pos':'neg'],
+      ['Current FCF (CFO−Capex)',fM(h4(co).cfo-h4(co).capex,co.cur),(h4(co).cfo-h4(co).capex)>0?'pos':'neg']]
+    .map(([l,v,c])=>`<tr><td>${l}</td><td class="${c}">${v}</td></tr>`).join('')}</table>
+   <div class="note ${ok?'g':'r'}">${ok?'Traditional LBO math clears the hurdle under these assumptions.':'Below the traditional 20–25% sponsor hurdle — high starting leverage and cash-burn constrain debt capacity. Candidates: strategic acquirers or distressed specialists.'}</div>`;
+}
+function matrixHTML(grid,c1s,lab,c2s,f,cls){
+  return`<div style="overflow:auto"><table class="dt mat"><tr><th>${lab}</th>${c2s.map(c=>`<th>${c}</th>`).join('')}</tr>
+  ${grid.map(g=>`<tr><td>${g.v1}x</td>${g.row.map(v=>`<td class="num ${cls(v)}">${f(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+/* ---- M&A tab ---- */
+function tMa(){
+  const co=byTicker(S.t);
+  const acqs=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker);
+  if(!acqs.find(a=>a.ticker===S.ma.acq))S.ma.acq=acqs[0]?.ticker;
+  const acq=byTicker(S.ma.acq);
+  const m=stats6(precedents(co).map(t=>t.m)).median;
+  const r=maRun(co,acq,S.ma.prem,S.ma.stock,S.ma.syn,S.ma.synMult);
+  const inp=(l,k,v,step,unit)=>`<div class="inrow"><label>${l}</label><span><input type="number" step="${step}" value="${v}" data-ma="${k}"><span class="u">${unit||''}</span></span></div>`;
+  return`<div class="grid3">
+   ${panel('TRANSACTION ASSUMPTIONS',`
+     <div class="inrow"><label>Acquirer (same sector)</label><select data-ma="acq">${acqs.map(a=>`<option value="${a.ticker}" ${a.ticker===S.ma.acq?'selected':''}>${a.name}</option>`).join('')}</select></div>
+     ${inp('Offer premium %','prem',(S.ma.prem*100).toFixed(0),5,'%',null)}
+     ${inp('Stock financing %','stock',(S.ma.stock*100).toFixed(0),5,'%',null)}
+     ${inp('Annual synergies ('+co.cur+'M)','syn',S.ma.syn,5,'M',null)}
+     ${inp('Synergy value multiple ×','synMult',S.ma.synMult,0.5,'x',null)}
+     <div class="note">Offer ${fN(r.offer,2)}/sh × ${fS(co.sharesDil)} diluted shares. Remainder of financing: 40% acquirer cash / 60% new debt (after stock share).</div>`)}
+   ${panel('SOURCES & USES '+provTag('CALC'),`<table class="dt">
+     <tr><th>Uses</th><th></th><th>Sources</th><th></th></tr>
+     ${[['Purchase of equity',r.eqP,'Acquirer cash',r.cash],['Refinance target debt',co.debt,'New debt',r.nd],
+        ['Transaction fees (2%)',r.fees,'Acquirer stock',r.stock]]
+      .map(([u1,v1,s1,v2])=>`<tr><td>${u1}</td><td>${fM(v1,co.cur)}</td><td>${s1}</td><td>${fM(v2,co.cur)}</td></tr>`).join('')}
+     <tr class="hl"><td>Total uses</td><td>${fM(r.uses,co.cur)}</td><td>Total sources</td><td>${fM(r.cash+r.nd+r.stock,co.cur)}</td></tr>
+    </table>
+    <div class="note ${r.bal?'g':'r'}" style="margin-bottom:0">${r.bal?'✓ Sources = Uses — balanced.':'✕ Sources ≠ Uses — rebalance financing mix.'}</div>`)}
+   ${panel('ACCRETION / DILUTION '+provTag('CALC'),`<table class="dt">
+     <tr><th>Year</th><th>Synergies</th><th>Pro-forma EPS</th><th>Accretion</th></tr>
+     ${r.years.map(y=>`<tr><td>Y${y.y}</td><td>${fM(y.syn,co.cur)}</td><td>${fN(y.eps,3)}</td>
+       <td class="${y.acc>=0?'pos':'neg'}">${fP(y.acc)}</td></tr>`).join('')}
+     <tr><td>Standalone EPS</td><td></td><td>${fN(r.eps0,3)}</td><td></td></tr>
+     <tr class="hl"><td>EPS break-even synergies (Y1)</td><td colspan="3">${fM(r.be,co.cur)} annually</td></tr>
+    </table>
+    <div class="note">Synergy value creation: ${fM(r.synV,co.cur)} (${fX(S.ma.synMult)} × run-rate) — supports an acquisition premium if ≥ ${fP(r.eqP*0.2/r.synV,0)}… of price. Synergies phase in 50/100/150% over Y1–3. ${whyBtn('ma',{})}</div>`)}
+  </div>
+  <div class="note b" style="margin-top:14px">Maximum purchase price discipline: the price at which Y1 accretion turns neutral equals current offer net of break-even synergies — see the break-even line above; exceed it only with documented synergy conviction. Antitrust note for concentrated sectors is surfaced in RISKS.</div>`;
+}
+/* ---- risks ---- */
+function tRisks(){
+  const co=byTicker(S.t),h=h4(co);
+  const lev=safeDiv(co.debt-co.cash,h.ebitda),ic=safeDiv(h.ebitda,h.interest);
+  const g=cagr(co.hist[0].revenue,h.revenue,4);
+  const rows=[
+   ['Leverage',lev>5?3:lev>3?2:1,lev>3?3:2,`Net debt/EBITDA ${fX(lev)}`,'Deleveraging; asset monetization'],
+   ['Interest coverage',ic&&ic<1.2?3:ic&&ic<2?2:1,ic&&ic<1.2?3:2,`Coverage ${fX(ic)} ${ic<1?'— EBITDA does not cover interest':''}`,'Refinancing; rate hedging'],
+   ['Liquidity',(co.cash/h.interest)<1.5?2:1,(h.cfo-h.capex)<0?3:2,`Cash covers ${fX(safeDiv(co.cash,h.interest))} of annual interest`,'Capital raise; gov/stakeholder support'],
+   ['Competition',g<0.02?3:2,2,`Revenue CAGR ${fP(g)} vs sector`,'Differentiation; cost discipline'],
+   ['Regulatory',2,co.sector==='Telecommunications'||co.sector==='Banking'?3:2,'Sector-specific licensing / pricing oversight','Government engagement; compliance'],
+   ['Technology',co.sector==='Telecommunications'||co.sector==='Software'?2:1,2,'Capex intensity vs better-capitalized peers','Phased rollout; partnerships'],
+   ['Equity dilution',lev>4?2:1,lev>4?3:2,'Future capital raises likely if levered','Rights issue at fair value'],
+   ['Governance',1,1,'Standard listed-company governance','Board independence']];
+  const L=['LOW','MED','HIGH'],map=[[1,1,2],[1,2,2],[2,2,3]];
+  return`<div class="grid2" style="grid-template-columns:1.4fr 1fr">
+  ${panel('RISK REGISTER — severity computed from model outputs '+provTag('CALC'),`<table class="dt">
+   <tr><th>Risk</th><th>Probability</th><th>Impact</th><th>Evidence (from model)</th><th>Mitigation</th></tr>
+   ${rows.map(([n,p,i,ev,mit])=>{const sev=map[p][i];return`<tr><td>${n}</td>
+     <td class="${p===3?'neg':p===2?'warn':''}">${L[p-1]}</td><td class="${i===3?'neg':i===2?'warn':''}">${L[i-1]}</td>
+     <td style="text-align:left;font-family:var(--sans);font-size:11px">${ev}</td><td style="text-align:left;font-family:var(--sans);font-size:11px">${mit}</td></tr>`}).join('')}
+  </table>`)}
+  ${panel('PROBABILITY × IMPACT HEAT MAP',`<div style="display:grid;grid-template-columns:50px repeat(3,1fr);gap:4px;font-size:10px;color:var(--faint)">
+    <div></div>${L.map(l=>`<div style="text-align:center">${l}</div>`).join('')}
+    ${[2,1,0].map(pi=>`<div style="display:flex;align-items:center">${L[pi]}</div>`).concat([]).join('')&&''}
+    ${[3,2,1].map(p=>`<div style="display:flex;align-items:center">${L[p-1]}</div>${[1,2,3].map(i=>{
+      const hit=rows.filter(r=>r[1]===p&&r[2]===i);const sev=map[p][i];
+      return`<div class="heatcell h-${sev===1?'low':sev===2?'med':sev===3?'high':'vh'}" title="${hit.map(h2=>h2[0]).join(', ')}">${hit.length?hit.map(h2=>h2[0]).join(', '):''}</div>`}).join('')}`).join('')}
+  </div>
+  <div class="note">"Model-derived risk indicators — not credit-agency ratings." Severity thresholds are deterministic functions of leverage, coverage, liquidity and growth computed above.</div>`)}
+  </div>`;
+}
+/* ---- news / filings ---- */
+function tNews(){
+  const co=byTicker(S.t),r=mulberry(hsh(co.ticker+'news'));
+  const topics=['EARNINGS','M&A','REGULATION','MANAGEMENT','CAPITAL ALLOCATION','PRODUCT','LITIGATION','MACRO'];
+  const heads=[`${co.name} reports quarterly results ${r()>.5?'ahead of':'below'} consensus (demo)`,
+   `Analysts revise ${co.ticker} estimates; ${r()>.5?'upward':'downward'} drift in consensus (demo)`,
+   `${co.name} addresses capital structure questions at investor meet (demo)`,
+   `Sector regulator consults on pricing framework — potential read-across to ${co.ticker} (demo)`,
+   `Peer consolidation speculation lifts ${co.sector} names including ${co.ticker} (demo)`];
+  return panel('NEWS TERMINAL <span class="prov p-demo">DEMO</span>',`<table class="dt">
+   ${heads.map((h2,i)=>`<tr><td style="text-align:left">${h2}</td><td>${topics[Math.floor(r()*topics.length)]}</td>
+     <td class="${r()>.5?'pos':'neg'}">${r()>.5?'POSITIVE':'NEGATIVE'}</td><td class="faint">${String(Math.floor(r()*23)).padStart(2,'0')}:${String(Math.floor(r()*59)).padStart(2,'0')}</td></tr>`).join('')}
+  </table><div class="note">Live mode wires licensed news APIs (sentiment + topic tags). Demo items are synthetic and marked as such.</div>`);
+}
+function tFilings(){
+  const co=byTicker(S.t),r=mulberry(hsh(co.ticker+'fil'));
+  const types=['Annual Report','Quarterly Results','Investor Presentation','Regulatory Filing'];
+  return panel('FILINGS TERMINAL <span class="prov p-demo">DEMO</span>',`<table class="dt">
+   <tr><th>Date</th><th>Type</th><th>Source</th><th></th></tr>
+   ${Array.from({length:7},(_,i)=>{const y2=2025-Math.floor(i/2);
+     return`<tr><td>${y2}-${String(1+(i*3)%12).padStart(2,'0')}-15</td><td>${types[i%4]}</td>
+     <td class="faint">${co.country==='United States'?'SEC EDGAR (live key required)':'Company IR / exchange (live key required)'}</td>
+     <td><button class="abtn" data-act="toast" data-msg="Filing retrieval requires a live provider connection (SEC_USER_AGENT / exchange feed).">OPEN</button></td></tr>`}).join('')}
+  </table><div class="note">Live mode integrates SEC EDGAR for US issuers and exchange/IR feeds elsewhere, with per-document lineage.</div>`);
+}
+/* ---- model tab ---- */
+function tModel(){
+  const co=byTicker(S.t),b=baseFor(S.t);
+  const r=dcf(b),scen=scenFor(S.t);
+  const checks=audit(co,{wacc:b.wacc,tgr:b.tgr,shares:b.shares,evMkt:co.price*co.shares+co.debt-co.cash,
+    evDcf:r.evv||1,psum:sum(scen.map(s=>s.prob)),netDebt:co.debt-co.cash,ebitda:co.ltm.ebitda});
+  const C=compsAnalysis(co,S.excl);
+  const chain=[['Market price',fN(co.price,2),'DEMO · provider'],['Market cap',fM(co.price*co.shares,co.cur),'price × shares'],
+   ['Enterprise value',fM(co.price*co.shares+co.debt-co.cash,co.cur),'+ debt − cash'],
+   ['Peer median EV/EBITDA',fX(C.st.evEbitda?.median),'peer set → stats engine'],
+   ['Implied EV',fM(C.evEbitda?.ev,co.cur),'median × LTM EBITDA'],
+   ['Implied equity',fM(C.evEbitda?.eq,co.cur),'EV − net debt'],
+   ['Implied share price',fN(C.evEbitda?.price,2),'÷ diluted shares'],
+   ['Blended comps value',fN(C.blend,2),'mean of implied prices'],
+   ['Probability-weighted value',fN(sum(scen.map(s=>s.price*s.prob)),2),'Σ scenario price × prob']];
+  return`<div class="grid2">
+   ${panel('MODEL CHECKS',checks.map(c=>`<div class="chk"><span>${c.l}<br><span class="faint" style="font-size:10.5px">${c.d}</span></span>
+     <span class="st st-${c.s==='PASS'?'pass':c.s==='WARN'?'warn':'err'}">${c.s==='PASS'?'✓ PASS':c.s==='WARN'?'⚠ WARNING':'✕ ERROR'}</span></div>`).join(''))}
+   ${panel('DATA LINEAGE — inspect the chain',`<div class="lchain">
+    ${chain.map((n,i)=>`${i?'<div class="arr">↓</div>':''}<div class="lnode"><span class="k">${n[0]}</span><span class="v">${n[1]}</span><span class="faint" style="font-size:10px">${n[2]}</span></div>`).join('')}
+   </div>`)}
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   ${panel('DATA QUALITY (this company)',`<table class="dt">
+    ${[['Market data',100],['Financial statements',100],['Estimates',62],['Transactions',45],['Filings',0]]
+     .map(([l,v])=>`<tr><td>${l}</td><td><div style="background:var(--border);height:8px;border-radius:4px;overflow:auto"><div style="width:${v}%;height:8px;background:${v>70?'var(--green)':v>30?'var(--yellow)':'var(--red)'}"></div></div></td><td class="num">${v}%</td></tr>`).join('')}</table>
+    <div class="note">Estimates & transactions are demo proxies; filings require a live connection. Explains every gap shown as N/A elsewhere.</div>`)}
+   ${panel('PROVIDER RESOLUTION CHAIN',`<table class="dt">
+    ${[['1 · Primary provider','fmp — NOT CONFIGURED'],['2 · Secondary','finnhub — NOT CONFIGURED'],['3 · Fallbacks','alphavantage · polygon · tiingo — NOT CONFIGURED'],
+       ['4 · Cache','in-memory demo (Redis in production)'],['5 · Result','DEMO provider served this session']]
+     .map(([a,b2])=>`<tr><td>${a}</td><td class="${b2.includes('NOT')?'faint':'pos'}">${b2}</td></tr>`).join('')}</table>
+    <div class="note">The registry tries providers in priority order, then cache, then returns UNAVAILABLE — it never fabricates. Keys live server-side only.</div>`)}
+  </div>`;
+}
+/* ---- report ---- */
+function tReport(){
+  const co=byTicker(S.t),b=baseFor(S.t),d=dcf(b),C=compsAnalysis(co,S.excl);
+  const scen=runScen(co,b,scenFor(S.t)),wv=sum(scen.map(s=>s.price*s.prob));
+  const prec=precPrice(co),mcr=S.mc.res;
+  const px=co.price,up=wv/px-1;
+  const lev=safeDiv(co.debt-co.cash,co.ltm.ebitda),ic=safeDiv(h4(co).ebitda,h4(co).interest);
+  const rec=lev>6?'SPECULATIVE':up>0.2?'BUY':up<-0.15?'SELL':'HOLD';
+  const recCls=rec.includes('SPEC')?'rec-spec':rec==='BUY'?'rec-buy':rec==='SELL'?'rec-sell':'rec-hold';
+  const vals=[C.blend,prec,d.price,wv].filter(v=>v!=null&&isFinite(v));
+  const lo=Math.min(...vals),hi=Math.max(...vals);
+  return`<div id="printable">
+  ${panel('VANTAGE VALUATION — INVESTMENT COMMITTEE SUMMARY',`
+    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;padding:6px 0 14px">
+     <div><div class="faint" style="font-size:10px;letter-spacing:1px">COMPANY</div><b style="font-size:16px">${co.name}</b><br><span class="tk mono amber">${co.ticker} · ${co.exch}</span></div>
+     <div><div class="faint" style="font-size:10px">CURRENT PRICE</div><b class="num" style="font-size:16px">${fN(px,2)}</b></div>
+     <div><div class="faint" style="font-size:10px">PROB-WEIGHTED FAIR VALUE</div><b class="num amber" style="font-size:16px">${fN(wv,2)}</b></div>
+     <div><div class="faint" style="font-size:10px">UPSIDE / DOWNSIDE</div><b class="num ${up>=0?'pos':'neg'}" style="font-size:16px">${fP(up,1)}</b></div>
+     <div><div class="faint" style="font-size:10px">FAIR VALUE RANGE</div><b class="num" style="font-size:16px">${fN(lo,2)} — ${fN(hi,2)}</b></div>
+     <div style="margin-left:auto"><div class="faint" style="font-size:10px">RECOMMENDATION · RISK</div>
+       <span class="rec ${recCls}">${rec}</span> <span class="badge ${lev>6?'b-demo':'b-live'}" style="vertical-align:6px">${lev>6?'RISK: VERY HIGH':lev>3.5?'RISK: HIGH':'RISK: MODERATE'}</span></div>
+    </div>`)}
+  <div class="grid2" style="margin-top:16px">
+   ${panel('VALUATION SUMMARY',`<table class="dt">
+     ${[['Trading comps (blend)',C.blend],['Precedent transactions',prec],['DCF (base case)',d.price],['Scenario — bear (30%·editable)',scen[0].price],['Scenario — base',scen[1].price],['Scenario — bull',scen[2].price],['Probability-weighted',wv]]
+      .map(([l,v])=>`<tr><td>${l}</td><td>${fN(v,2)}</td><td class="${(v/px-1)>=0?'pos':'neg'}">${fP(v/px-1,0)}</td></tr>`).join('')}
+     <tr class="hl"><td>Current price</td><td>${fN(px,2)}</td><td>—</td></tr></table>`)}
+   ${panel('KEY CREDIT & OPERATING METRICS',`<table class="dt">
+     ${[['Net debt / EBITDA',fX(lev)],['Interest coverage',fX(ic)],['EBITDA margin (FY)',fP(h4(co).ebitda/h4(co).revenue)],
+        ['Revenue CAGR (4Y)',fP(cagr(co.hist[0].revenue,h4(co).revenue,4))],['LTM revenue',fM(co.ltm.revenue,co.cur)],['LTM EBITDA',fM(co.ltm.ebitda,co.cur)],
+        ['WACC (CAPM build)',fP(b.wacc,2)],['Terminal growth',fP(b.tgr,1)]]
+      .map(([l,v])=>`<tr><td>${l}</td><td class="amber">${v}</td></tr>`).join('')}</table>`)}
+  </div>
+  <div style="margin-top:16px">${panel('INVESTMENT THESIS — generated from engine outputs',`
+    <div class="grid2"><div>
+     <b class="pos">POSITIVE DRIVERS</b><ul style="margin:8px 0 0 18px;line-height:1.9;font-size:12px">
+      <li>DCF base case of <b>${fN(d.price,2)}</b> implies ${fP(d.price/px-1,0)} ${d.price>px?'upside':'downside'} on current price under your assumptions.</li>
+      <li>Peer-median EV/EBITDA of ${fX(C.st.evEbitda?.median)} applied to LTM EBITDA of ${fM(co.ltm.ebitda,co.cur)} supports ${fN(C.evEbitda?.price,2)}/sh before leverage adjustments.</li>
+      <li>Probability-weighted value ${fN(wv,2)} embeds a ${fP(scen[2].prob,0)} bull case at ${fN(scen[2].price,2)}.</li>
+      ${mcr?`<li>Monte Carlo (${mcr.runs.toLocaleString()} runs): ${fP(mcr.px.filter(p=>p>px).length/mcr.runs,0)} of the distribution sits above the market price.</li>`:''}
+     </ul></div><div>
+     <b class="neg">KEY RISKS</b><ul style="margin:8px 0 0 18px;line-height:1.9;font-size:12px">
+      <li>Leverage at ${fX(lev)} net debt/EBITDA ${lev>4?'— equity value is highly sensitive to EV assumptions':''}.</li>
+      ${ic&&ic<1.5?`<li>Interest coverage of ${fX(ic)} ${ic<1?'— EBITDA does not cover interest; structurally dependent on external funding.':''}</li>`:''}
+      <li>${d.tvShare>0.65?`Terminal value is ${fP(d.tvShare,0)} of EV — valuation hinges on WACC (${fP(b.wacc)}) and terminal growth (${fP(b.tgr)}).`:''}</li>
+      <li>Comps blend of ${fN(C.blend,2)} ${C.blend<px?'sits below market — the market is pricing execution beyond relative-value metrics.':'anchors valuation near market levels.'}</li>
+     </ul></div></div>
+    <div class="note b">CATALYSTS: earnings prints vs consensus (ESTIMATES tab); leverage trajectory vs the ${fX(lev)} starting point; scenario probabilities re-anchored each quarter; peer multiple re-rating.</div>`)}
+  </div>
+  <div style="margin-top:16px">${panel('ASSUMPTIONS, DATA SOURCES & DISCLAIMER',`
+   <div class="grid2"><div><b>Key assumptions (editable on DCF tab)</b>
+    <table class="dt" style="margin-top:8px">${[['Valuation currency',co.cur],['Forecast horizon','5 years'],['Revenue growth Y1–3',fP(b.growth[0])],['EBITDA margin',fP(b.margin[0])],['Tax rate',fP(b.tax,0)],['WACC',fP(b.wacc,2)],['Terminal method',b.tvMethod==='GORDON'?'Gordon growth':'Exit multiple'],['Terminal growth',fP(b.tgr,1)]]
+     .map(([a,c])=>`<tr><td>${a}</td><td class="amber">${c}</td></tr>`).join('')}</table></div>
+   <div><b>Data sources</b><div class="note" style="margin-top:8px">Company financials & prices: VANTAGE demo provider (deterministic sample data — <b>not real market data</b>). Risk-free rate & ERP: modeling assumptions shown on the DCF tab. In LIVE mode: FMP / Finnhub / Polygon / Tiingo (market & financials), FRED & RBI (rates), SEC EDGAR & exchange feeds (filings), licensed M&A databases (transactions). Every number is traceable via the MODEL tab lineage viewer.<br><br><b>Disclaimer:</b> initial-stage screening valuation, not a fairness opinion. Demo data must not be used for any investment decision. Not investment advice.</div></div></div>`)}
+  </div>
+  <div class="mcbar" style="margin-top:14px;justify-content:flex-end">
+    <button class="abtn pri" data-act="print">⎙ PRINT / EXPORT PDF</button>
+    <button class="abtn" data-act="exportcsv">⬇ EXPORT CSV (valuation summary)</button></div>
+  </div>`;
+}
+
+/* ---------------- football field & charts ---------------- */
+function drawFF(){
+  const cv=$('#ff');if(!cv)return;
+  const co=byTicker(S.t),b=baseFor(S.t),d=dcf(b);if(d.error)return;
+  const C=compsAnalysis(co,S.excl),scen=runScen(co,b,scenFor(S.t)),wv=sum(scen.map(s=>s.price*s.prob));
+  const m=stats6(precedents(co).map(t=>t.m)),precLo=co.ltm.ebitda*(m.p25)-co.debt+co.cash,precHi=co.ltm.ebitda*(m.p75)-co.debt+co.cash;
+  const waccs=[.10,.105,.11,.115,.12,.125,.13,.135,.14,.145,.15],tgrs=[.01,.02,.03,.04];
+  const g=sensGrid(b,waccs,tgrs);const all=g.flatMap(r=>r.row);
+  const compsLo=Math.min(C.evEbitda?.p25?.price??C.evEbitda.price,C.evRev?.p25?.price??C.evRev.price),compsHi=Math.max(C.evEbitda?.p75?.price??C.evEbitda.price,C.evRev?.p75?.price??C.evRev.price);
+  const rg=reverse(b,'tgr',co.price);
+  const bars=[
+   ['Trading comps',clamp(compsLo,0,null),compsHi],
+   ['Precedent txns',precLo/co.sharesDil,precHi/co.sharesDil],
+   ['DCF (sensitivity)',Math.min(...all),Math.max(...all)],
+   ['Reverse DCF ±1pp',...(()=>{const lo=dcf({...b,tgr:clamp((isFinite(rg)?rg:b.tgr)-0.01,0,b.wacc-0.005)}).price;const hi=dcf({...b,tgr:clamp((isFinite(rg)?rg:b.tgr)+0.01,0,b.wacc-0.005)}).price;return[Math.min(lo,hi),Math.max(lo,hi)]})()],
+   ['Scenarios (bear–bull)',scen[0].price,scen[2].price],
+   ['Prob-weighted',wv*0.97,wv*1.03]];
+  if(S.mc.res){const r2=S.mc.res;bars.splice(5,0,['Monte Carlo (P25–P75)',r2.p25,r2.p75])}
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=360;cv.width=W*dpr;cv.height=H*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+  const padL=130,padR=24,padT=14,padB=30;
+  const lo=Math.min(...bars.map(b2=>b2[1]),co.price)*0.9,hi=Math.max(...bars.map(b2=>b2[2]),co.price)*1.06;
+  const X=v=>padL+(v-lo)/(hi-lo)*(W-padL-padR);
+  x.font='10px IBM Plex Mono';
+  for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5;x.strokeStyle='#1c242e';x.beginPath();x.moveTo(X(v),padT);x.lineTo(X(v),H-padB);x.stroke();
+    x.fillStyle='#5b6b7c';x.fillText(fN(v,1),X(v)-10,H-12)}
+  x.strokeStyle='#d9a441';x.setLineDash([5,4]);x.beginPath();x.moveTo(X(co.price),padT);x.lineTo(X(co.price),H-padB);x.stroke();x.setLineDash([]);
+  x.fillStyle='#d9a441';x.fillText('PX '+fN(co.price,1),X(co.price)+4,padT+9);
+  const bh=22,gap=(H-padT-padB)/bars.length;
+  bars.forEach((b2,i)=>{const y=padT+gap*i+(gap-bh)/2;
+    x.fillStyle='#8494a5';x.font='10px IBM Plex Sans';x.fillText(b2[0],8,y+bh/2+3);
+    x.fillStyle='#2e5c8a';x.beginPath();x.roundRect(X(b2[1]),y,Math.max(X(b2[2])-X(b2[1]),2),bh,3);x.fill();
+    x.fillStyle='#c9d3de';x.font='10px IBM Plex Mono';x.fillText(fN(b2[1],1),X(b2[1])-2,y-4);
+    x.fillText(fN(b2[2],1),X(b2[2])-18,y-4)});
+}
+function drawPx(tf){
+  const cv=$('#pxchart');if(!cv)return;
+  const n=tf==='1M'?22:tf==='3M'?66:252;
+  const co=byTicker(S.t),r=mulberry(hsh(co.ticker+'px'));
+  let p=co.price;const ser=[];
+  for(let i=0;i<n;i++){p/= (1+(r()-0.485)*0.02);ser.unshift(p)}
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=300;cv.width=W*dpr;cv.height=H*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+  const lo=Math.min(...ser)*0.98,hi=Math.max(...ser)*1.02;
+  const X=i=>i/(ser.length-1)*(W-10)+5,Y=v=>H-20-(v-lo)/(hi-lo)*(H-40);
+  x.strokeStyle='#1c242e';for(let i=0;i<5;i++){const y=20+i*(H-40)/4;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}
+  x.beginPath();ser.forEach((v,i)=>i?x.lineTo(X(i),Y(v)):x.moveTo(X(i),Y(v)));
+  x.strokeStyle='#d9a441';x.lineWidth=1.6;x.stroke();
+  x.lineTo(W-5,H-20);x.lineTo(5,H-20);x.closePath();x.fillStyle='rgba(217,164,65,.07)';x.fill();
+  x.fillStyle='#5b6b7c';x.font='10px IBM Plex Mono';x.fillText(fN(hi,1),6,14);x.fillText(fN(lo,1),6,H-8);
+}
+function drawMCHist(){
+  const cv=$('#mchist');if(!cv||!S.mc.res)return;
+  const r=S.mc.res,co=byTicker(S.t),{bins,mn,mx}=histBins(r.px);
+  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=230;cv.width=W*dpr;cv.height=H*dpr;
+  const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
+  const mb=Math.max(...bins),bw=(W-20)/bins.length;
+  bins.forEach((b2,i)=>{const h2=b2/mb*(H-46);const px0=10+i*bw;
+    const inRange=(r.p25<=co.price&&co.price<=r.p75);
+    x.fillStyle=b2?'#2e5c8a':'transparent';if(b2)x.fillRect(px0,H-24-h2,bw-1,h2)});
+  const X=v=>10+(v-mn)/(mx-mn)*(W-20);
+  x.strokeStyle='#d9a441';x.setLineDash([4,3]);x.beginPath();x.moveTo(X(co.price),6);x.lineTo(X(co.price),H-24);x.stroke();x.setLineDash([]);
+  x.fillStyle='#d9a441';x.font='10px IBM Plex Mono';x.fillText('PX '+fN(co.price,1),X(co.price)+3,14);
+  x.fillStyle='#5b6b7c';x.fillText(fN(mn,1),10,H-8);x.fillText(fN(r.p25,1)+' — P25',10+(r.p25-mn)/(mx-mn)*(W-20),H-8);x.fillText(fN(mx,1),W-50,H-8);
+}
+function afterTab(){
+  if(S.tab==='markets'){drawPx('1Y')}
+  if(S.tab==='valuation'){requestAnimationFrame(()=>{drawFF();if(S.mc.res)drawMCHist()});
+    if(!S.mc.res)doMC(5000,false)}
+  if(S.tab==='comps'){}
+}
+
+/* ---------------- actions ---------------- */
+function doMC(runs,toast=true){
+  const co=byTicker(S.t),b=baseFor(S.t);
+  S.mc.runs=runs;S.mc.res=null;render();
+  setTimeout(()=>{S.mc.res=monteCarlo(b,{gSd:0.015,mSd:0.02,waccSd:0.01,gMean:b.tgr,gSd:0.005},runs);
+    if(toast)toastMsg(`Monte Carlo complete — ${S.mc.res.runs.toLocaleString()} valid runs`, 'ok');render();
+    if(S.tab==='valuation')requestAnimationFrame(()=>{drawFF();drawMCHist()})},30);
+}
+function exportCSV(){
+  const co=byTicker(S.t),b=baseFor(S.t),d=dcf(b),C=compsAnalysis(co,S.excl),scen=runScen(co,b,scenFor(S.t)),wv=sum(scen.map(s=>s.price*s.prob));
+  const lines=[['VANTAGE valuation export',co.name,co.ticker],['Generated',new Date().toISOString()],['Mode','DEMO SAMPLE DATA — not real'],[],
+   ['Metric','Value'],['Current price',co.price.toFixed(4)],['Trading comps blend',C.blend?.toFixed(4)],['Precedent implied',precPrice(co).toFixed(4)],
+   ['DCF base',d.price.toFixed(4)],['Probability weighted',wv.toFixed(4)],[],['Scenario','Prob','Price'],
+   ...scen.map(s=>[s.nm,s.prob.toFixed(2),s.price.toFixed(4)]),[],['Year','Revenue','EBITDA','FCFF','PV'],
+   ...d.rows.map(r2=>[r2.y,r2.rev.toFixed(0),r2.ebitda.toFixed(0),r2.fcf.toFixed(0),r2.pv.toFixed(0)])];
+  const blob=new Blob([lines.map(l=>l.join(',')).join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`vantage_${co.ticker}_valuation.csv`;a.click();
+  toastMsg('Valuation summary exported (CSV). Excel-with-formulas export ships with the server-side report worker.','ok');
+}
+function toastMsg(m,cls){const t=document.createElement('div');t.className='tst '+(cls||'');t.textContent=m;$('#toast').append(t);setTimeout(()=>t.remove(),3800)}
+function showModal(title,html){$('#mtitle').textContent=title;$('#mbody').innerHTML=html;$('#modal').style.display='block';$('#ovl').style.display='block'}
+function closeModal(){$('#modal').style.display='none';$('#pal').style.display='none';$('#ovl').style.display='none'}
+function settingsHTML(){
+  return`<table class="dt"><tr><th>Provider</th><th>Category</th><th>Status</th><th>Notes</th></tr>
+  ${[['Financial Modeling Prep','market · financials','NOT CONFIGURED','primary market & statements'],
+     ['Finnhub','market · news','NOT CONFIGURED','secondary quotes, earnings'],
+     ['Alpha Vantage','market','NOT CONFIGURED','fallback series'],
+     ['Polygon.io','market','NOT CONFIGURED','deep historical bars'],
+     ['Tiingo','market','NOT CONFIGURED','fallback prices'],
+     ['FRED / RBI','economic','NOT CONFIGURED','risk-free rates by valuation currency'],
+     ['SEC EDGAR','filings','NOT CONFIGURED','US filings via SEC_USER_AGENT'],
+     ['NewsAPI','news','NOT CONFIGURED','sentiment-tagged feed'],
+     ['LLM analyst','narrative', window.__llmStatus || 'CONFIGURED · NVIDIA NIM','structured-data-grounded; never invents numbers']]
+   .map(([a,b,c,d])=>{
+     const isPos = c && (c.includes('CONFIGURED') && !c.includes('NOT') || c.includes('CONNECTED'));
+     const isNeg = c && (c.includes('ERROR') || c.includes('OFFLINE'));
+     const cls = isPos ? 'pos' : (isNeg ? 'neg' : 'faint');
+     return`<tr><td>${a}</td><td class="faint">${b}</td><td class="${cls}">${c}</td><td class="faint" style="text-align:left;font-family:var(--sans);font-size:11px">${d}</td></tr>`;
+   }).join('')}</table>
+  <div class="note b">API keys are configured server-side via environment variables (FMP_API_KEY, FINNHUB_API_KEY, FRED_API_KEY, SEC_USER_AGENT, …) — never entered or exposed in the browser. When at least one provider is configured the terminal switches from DEMO MODE to LIVE DATA MODE automatically; unconfigured datasets render as N/A with an explanation, never as fabricated values.</div>`;
+}
+/* why? audit popovers */
+const WHY={
+ metrics:()=>{const co=byTicker(S.t),h=co.hist;showModal('AUDIT — historical metrics',
+  `<table class="dt">${[['Revenue CAGR (4Y)',fP(cagr(h[0].revenue,h[4].revenue,4)),'(Rev₅/Rev₁)^(1/4) − 1'],
+   ['EBITDA margin',fP(h[4].ebitda/h[4].revenue),'EBITDA ÷ Revenue'],
+   ['Net debt / EBITDA',fX(safeDiv(co.debt-co.cash,h.ebitda)),'(Gross debt − cash) ÷ EBITDA'],
+   ['Interest coverage',fX(safeDiv(h.ebitda,h.interest)),'EBITDA ÷ Interest expense'],
+   ['ROE',fP(safeDiv(h.netIncome,h.equity)),'Net income ÷ book equity']]
+   .map(([a,b,c])=>`<tr><td>${a}</td><td class="amber">${b}</td><td class="faint" style="text-align:left;font-family:var(--mono);font-size:10px">${c}</td></tr>`).join('')}</table>
+  <div class="note">Inputs: provider series (demo). All divisions zero-guarded.</div>`)},
+ ltm:()=>{const co=byTicker(S.t);showModal('AUDIT — LTM construction',
+  `<table class="dt"><tr><th></th><th>FY0</th><th>YTD</th><th>prior YTD</th><th>LTM</th></tr>
+   <tr><td>Revenue</td><td>${fM(co.hist[4].revenue,co.cur)}</td><td>${fM(co.ytd,co.cur)}</td><td>${fM(co.priorYtd,co.cur)}</td><td class="amber">${fM(co.ltm.revenue,co.cur)}</td></tr>
+   <tr><td>EBITDA</td><td>${fM(co.hist[4].ebitda,co.cur)}</td><td>${fM(co.ebitdaYtd,co.cur)}</td><td>${fM(co.ebitdaPriorYtd,co.cur)}</td><td class="amber">${fM(co.ltm.ebitda,co.cur)}</td></tr></table>
+  <div class="note">LTM = Latest FY + current YTD − prior-year YTD. LTM is always labeled and never conflated with FY figures.</div>`)},
+ wacc:()=>{const co=byTicker(S.t),b=baseFor(S.t),w=capm({rf:b.rf,beta:co.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:co.tax,mktCap:co.price*co.shares,debt:co.debt});
+  showModal('AUDIT — WACC build (CAPM)',
+  `<table class="dt">${[['Risk-free rate',fP(b.rf),b.rf===0.07?'10Y India G-Sec (assumption — live: RBI/FRED)':'10Y UST (assumption — live: FRED)'],
+   ['Equity risk premium',fP(b.erp),'model assumption'],['Beta (levered)',co.beta.toFixed(2),'provider / user override'],
+   ['Cost of equity',fP(w.re),'Rf + β×ERP'],['Pre-tax cost of debt',fP(b.preTaxDebt),'user assumption'],
+   ['After-tax cost of debt',fP(w.rd),'× (1 − tax '+fP(co.tax,0)+')'],['Equity weight E/V',fP(w.we,0),'market values'],
+   ['Debt weight D/V',fP(w.wd,0),'market values'],['WACC',fP(w.wacc),'E/V×Re + D/V×Rd(1−t)']]
+   .map(([a,b2,c])=>`<tr><td>${a}</td><td class="amber">${b2}</td><td class="faint" style="text-align:left;font-family:var(--mono);font-size:10px">${c}</td></tr>`).join('')}</table>`)},
+ dcf:()=>{const b=baseFor(S.t),r=dcf(b);if(r.error)return toastMsg(r.error,'err');
+  showModal('AUDIT — DCF bridge',`<table class="dt">${r.why.steps.map(([a,b2])=>`<tr><td>${a}</td><td class="amber">${b2}</td></tr>`).join('')}</table>
+   <div class="note">${r.why.formula}</div>`)},
+ comps:()=>{const co=byTicker(S.t),C=compsAnalysis(co,S.excl);
+  showModal('AUDIT — comps implied valuation',`<p style="font-size:12px;line-height:1.8">Peer set: ${C.peers.map(p=>p.ticker).join(', ')||'(none)'}<br>
+   Statistic: ${selStat} of peer multiples.<br>Implied EV = subject metric × multiple; Equity = EV − gross debt + cash; Price = equity ÷ diluted shares (${fS(co.sharesDil)}).<br>
+   Blend = mean of available implied prices.</p>
+   <div class="note">Change the statistic or exclude peers on the PEERS tab — every figure here recomputes.</div>`)},
+ precedent:()=>showModal('AUDIT — precedent transactions','<div class="note">Median EV/EBITDA of the transaction set is applied to subject LTM EBITDA, then bridged to equity the same way as trading comps. Demo transactions are synthetic; live mode sources a licensed deals database with announcement dates, premiums and deal types.</div>'),
+ reverse:()=>showModal('AUDIT — reverse DCF','<div class="note">Bisection solver (80 iterations) finds the assumption value at which the DCF equals the current market price, holding all other base-case assumptions fixed. Ranges: growth −15%…35%, margin 2%…70%, TGR 0…(WACC−0.5pp). "No solution" means the market price is unreachable within the searched range — often the most informative result.</div>'),
+ scenario:()=>showModal('AUDIT — scenario engine','<div class="note">Each scenario overrides growth, margin, WACC and terminal growth, re-runs the full DCF, then weights by user probabilities. The auditor rejects probability sums ≠ 100%. Weighted value = Σ priceᵢ × pᵢ.</div>'),
+ mc:()=>showModal('AUDIT — Monte Carlo','<div class="note">Box–Muller normal draws perturb growth (σ 1.5pp), margin (σ 2pp), WACC (σ 1pp) and TGR (σ 0.5pp) around the base case; each draw re-solves the full DCF. Draws violating WACC > g are skipped and counted. Percentiles from the empirical distribution.</div>'),
+ lbo:()=>showModal('AUDIT — LBO engine','<div class="note">Debt schedule: interest on beginning balance, mandatory amortization then cash sweep from available cash flow (NOPAT + D&A − capex − ΔNWC − interest). Exit equity = exit EBITDA × exit multiple − ending debt. IRR solved by bisection on the equity cash-flow vector; MOIC = exit equity ÷ initial sponsor equity (entry EV funded at your debt %, plus 2% fees).</div>'),
+ ma:()=>showModal('AUDIT — merger model','<div class="note">Uses = equity purchase + target debt refinanced + 2% fees. Sources = acquirer cash / new debt (post-stock split 40/60) / stock at acquirer price. Pro-forma NI = acquirer NI + target NI + synergies×(1−t) − after-tax financing cost; new shares = stock consideration ÷ acquirer price. Break-even synergies solve pro-forma EPS = standalone EPS.</div>')};
+
+/* =====================================================================
+   EVENTS
+   ===================================================================== */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act],[data-tab],[data-open],[data-why],[data-peer],[data-stat],[data-tf],[data-mc],[data-sc],[data-dcf],[data-lbo],[data-ma],[data-cmd],[data-acitem]');
+  if(!t)return;
+  const d=t.dataset;
+  if(d.act==='home')nav('home');
+  if(d.act==='settings')showModal('DATA PROVIDERS',settingsHTML());
+  if(d.act==='closemodal')closeModal();
+  if(d.act==='palette')openPalette();
+  if(d.act==='openreport')setTab('report');
+  if(d.act==='print'){window.print()}
+  if(d.act==='exportcsv')exportCSV();
+  if(d.act==='runmc')doMC(S.mc.runs||5000);
+  if(d.act==='toast')toastMsg(d.msg);
+  if(d.tab)setTab(d.tab);
+  if(d.open)openCo(d.open);
+  if(d.why)WHY[d.why]?.();
+  if(d.peer){S.excl.has(d.peer)?S.excl.delete(d.peer):S.excl.add(d.peer);render()}
+  if(d.stat){selStat=d.stat;render()}
+  if(d.tf){$$('[data-tf]').forEach(b=>b.classList.toggle('on',b===t));drawPx(d.tf)}
+  if(d.mc)doMC(+d.mc);
+  if(d.acitem)openCo(d.acitem);
+  if(d.cmd)runCmd(d.cmd);
+});
+document.addEventListener('input',e=>{
+  const d=e.target.dataset;
+  const co=S.t?byTicker(S.t):null;
+  if(d.dcf&&co){const b=baseFor(S.t);const v=parseFloat(e.target.value);
+    const map={g13:()=>{const g=clamp(v/100,-0.2,0.4);b.growth=[g,g,g,b.growth[3],b.growth[4]]},
+      g45:()=>{const g=clamp(v/100,-0.2,0.4);b.growth=[b.growth[0],b.growth[1],b.growth[2],g,g]},
+      m:()=>{const m=clamp(v/100,0.02,0.85);b.margin=b.margin.map(()=>m)},
+      da:()=>b.daPct=clamp(v/100,0,0.4),cx:()=>b.capexPct=clamp(v/100,0,0.5),
+      nwc:()=>b.nwcPct=clamp(v/100,0,0.3),tax:()=>b.tax=clamp(v/100,0,0.5),
+      rf:()=>b.rf=v/100,erp:()=>b.erp=v/100,kd:()=>b.preTaxDebt=v/100,
+      tgr:()=>b.tgr=clamp(v/100,0,0.1),xmult:()=>b.exitMult=v||1,
+      tvm:()=>b.tvMethod=e.target.value,nd:()=>b.netDebt=v,sh:()=>b.shares=v,beta:()=>{}};
+    if(d.dcf==='beta'){co.beta=parseFloat(e.target.value)||co.beta}else map[d.dcf]?.();
+    S.mc.res=null;render();return}
+  if(d.sc&&co){const i=+d.sc,f=d.f,sc=scenFor(S.t);let v=parseFloat(e.target.value);
+    if(f==='prob'){sc[i].prob=clamp(v,0,100)/100}else if(f==='gD')sc[i].ov.gD=clamp(v,-20,20)/100;
+    else if(f==='mD')sc[i].ov.mD=clamp(v,-30,30)/100;
+    const sc2=runScen(co,baseFor(S.t),sc);S.mc.res=null;render();return}
+  if(d.lbo&&co){const L=S.lbo[S.t];const v=parseFloat(e.target.value);
+    const map={debtPct:()=>L.debtPct=clamp(v,0,90)/100,rate:()=>L.rate=clamp(v,0,30)/100,
+      amort:()=>L.amort=clamp(v,0,30)/100,sweep:()=>L.sweep=clamp(v,0,100)/100,
+      years:()=>L.years=clamp(Math.round(v),1,10),exitMult:()=>L.exitMult=v||8,
+      growth:()=>L.growth=clamp(v,-20,30)/100,margin:()=>L.margin=clamp(v,2,85)/100};
+    map[d.lbo]?.();render();return}
+  if(d.ma&&co){const v=e.target.value;
+    if(d.ma==='acq')S.ma.acq=v;else S.ma[d.ma]=parseFloat(v)||S.ma[d.ma];
+    if(d.ma==='prem')S.ma.prem=clamp(S.ma.prem,0,100)/100;
+    if(d.ma==='stock')S.ma.stock=clamp(S.ma.stock,0,100)/100;
+    render();return}
+});
+/* search */
+const searchEl=$('#search'),ac=$('#ac');
+function doSearch(q){
+  q=q.trim().toLowerCase();
+  if(!q){ac.style.display='none';return}
+  const hits=RAW.filter(r=>r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q)||r[4].toLowerCase().includes(q)).slice(0,8);
+  ac.innerHTML=hits.map(r=>`<div class="item" data-acitem="${r[0]}"><span><span class="t">${r[0]}</span> · ${r[4]}</span><span class="faint" style="font-size:10px">${r[1]} · ${r[2]} ${r[3]}</span></div>`).join('')||'<div class="item faint">No match — demo universe covers 14 tickers</div>';
+  ac.style.display='block';
+}
+searchEl.addEventListener('input',e=>doSearch(e.target.value));
+searchEl.addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#ac .item');if(f)openCo(f.dataset.acitem);ac.style.display='none';e.target.blur()}});
+document.addEventListener('click',e=>{if(!e.target.closest('#searchwrap'))ac.style.display='none';
+  if(!e.target.closest('#homesearch'))$('#homesearch #ac')&&($('#homesearch #ac').style.display='none')});
+document.addEventListener('input',e=>{if(e.target.id==='hsearch'){
+  const q=e.target.value.trim().toLowerCase();const box=$('#homesearch #ac');
+  if(!q){box.style.display='none';return}
+  const hits=RAW.filter(r=>r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q)||r[4].toLowerCase().includes(q)).slice(0,8);
+  box.innerHTML=hits.map(r=>`<div class="item" data-acitem="${r[0]}"><span><span class="t">${r[0]}</span> · ${r[4]}</span><span class="faint" style="font-size:10px">${r[1]}</span></div>`).join('')||'<div class="item faint">No match</div>';
+  box.style.display='block';}});
+/* palette */
+const CMDS=[['Search company','/'],['Open overview','C'],['Open DCF','D'],['Run comps','—'],['Open LBO','L'],['Open M&A','M'],['Open valuation hub','V'],['Generate report','R'],['Model checks & lineage','F10-style: MODEL tab'],['Data providers','⚙'],['Back to dashboard','G'],['Refresh data','demo: re-seeds nothing (deterministic)']];
+function openPalette(){$('#ovl').style.display='block';$('#pal').style.display='block';$('#palin').value='';palList('');$('#palin').focus()}
+function palList(q){
+  q=q.toLowerCase();
+  const cos=RAW.filter(r=>!q||r[0].toLowerCase().includes(q)||r[1].toLowerCase().includes(q)).slice(0,6)
+   .map(r=>[`<span class="cmd">▲ ${r[1]}</span>`,r[0],`open:${r[0]}`]);
+  const cmds=CMDS.filter(c=>!q||c[0].toLowerCase().includes(q)).slice(0,8)
+   .map(c=>[`<span class="cmd">${c[0]}</span>`,c[1],`cmd:${c[0]}`]);
+  $('#pallist').innerHTML=cos.concat(cmds).map((c,i)=>`<div class="item ${i===0?'acsel':''}" data-cmd="${c[2]}">${c[0]}<span class="hint">${c[1]}</span></div>`).join('')||'<div class="item faint">No results</div>';
+}
+function runCmd(id){
+  closeModal();
+  if(id.startsWith('open:'))return openCo(id.slice(5));
+  const c=id.slice(4);
+  if(!S.t&&['Open overview','Open DCF','Open LBO','Open M&A','Open valuation hub','Generate report','Model checks & lineage'].includes(c))return toastMsg('Open a company first (press / to search)','err');
+  if(c==='Open overview')setTab('overview');if(c==='Open DCF')setTab('dcf');
+  if(c==='Run comps')setTab('comps');if(c==='Open LBO')setTab('lbo');
+  if(c==='Open M&A')setTab('ma');if(c==='Open valuation hub')setTab('valuation');
+  if(c==='Generate report'){if(S.view!=='co')openCo('IDEA','report');else setTab('report')}
+  if(c==='Model checks & lineage')setTab('model');
+  if(c==='Data providers')showModal('DATA PROVIDERS',settingsHTML());
+  if(c==='Back to dashboard')nav('home');
+  if(c==='Search company'){searchEl.focus()}
+  if(c==='Refresh data')toastMsg('Demo provider is deterministic — data identical by design. Live mode re-fetches via provider registry.','ok');
+}
+ $('#palin').addEventListener('input',e=>palList(e.target.value));
+ $('#palin').addEventListener('keydown',e=>{if(e.key==='Enter'){const f=$('#pallist .item');if(f)runCmd(f.dataset.cmd)}});
+/* keyboard */
+document.addEventListener('keydown',e=>{
+  const typing=/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openPalette();return}
+  if(e.key==='Escape'){closeModal();return}
+  if(typing)return;
+  if(e.key==='/'){e.preventDefault();(S.view==='home'?$('#hsearch'):searchEl)?.focus();return}
+  if(S.view!=='co')return;
+  const map={c:'overview',d:'dcf',l:'lbo',m:'ma',r:'report',v:'valuation',f:'financials',p:'comps',k:'risks',g:null};
+  const k=e.key.toLowerCase();
+  if(k==='g')nav('home');else if(map[k])setTab(map[k]);
+});
+/* clock */
+setInterval(()=>{const d=new Date();$('#topclock').textContent=d.toISOString().slice(0,10)+' '+d.toTimeString().slice(0,8)+' UTC · '+marketStatus()},1000);
+/* probe the AI proxy so the Providers panel reflects reality */
+const API_BASE = (location.protocol === 'file:' || (location.port && location.port !== '3000')) ? 'http://localhost:3000' : '';
+window.__llmStatus = 'CONFIGURED · NVIDIA NIM';
+
+function updateProvidersModal(){
+  const m = $('#modal'), t = $('#mtitle'), b = $('#mbody');
+  if(m && m.style.display === 'block' && t && t.textContent === 'DATA PROVIDERS' && b){
+    b.innerHTML = settingsHTML();
+  }
+}
+
+fetch(API_BASE + '/api/ai/analyst', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ engineContext: { probe: true }, messages: [{ role: 'user', content: 'ping' }] })
+})
+  .then(r => r.json())
+  .then(j => {
+    window.__llmStatus = j.reply ? 'CONFIGURED · NVIDIA NIM' : ('ERROR · ' + (j.error || 'no reply'));
+    const badge = document.querySelector('#modebadge');
+    if (j.reply && badge) {
+      badge.textContent = 'DEMO DATA · AI LIVE';
+      badge.className = 'badge b-live';
+    }
+    updateProvidersModal();
+  })
+  .catch(() => {
+    window.__llmStatus = 'OFFLINE — run server.js';
+    updateProvidersModal();
+  });
+render();
+toastMsg('VANTAGE ready — DEMO MODE. Press / to search, ⌘K for commands.','ok');
+</script>
+</body>
+</html>

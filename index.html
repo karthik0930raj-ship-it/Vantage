@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VANTAGE — Institutional Financial Intelligence & Valuation Terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+
+<div id="topbar">
+  <div id="brand" data-act="home">VANTAGE<small>INSTITUTIONAL VALUATION TERMINAL</small></div>
+  <div id="searchwrap">
+    <span id="searchico">⌕</span>
+    <input id="search" placeholder="Search company, ticker, sector…  ( / )" autocomplete="off">
+    <div id="ac"></div>
+  </div>
+  <span class="badge b-demo" id="modebadge">DEMO MODE</span>
+  <div class="spacer"></div>
+  <div id="topclock" class="mono"></div>
+  <button class="icobtn" data-act="palette">⌘K <span class="kbd" style="margin-left:4px">Command</span></button>
+  <button class="icobtn" data-act="settings" title="Data providers">⚙ Providers</button>
+</div>
+
+<div id="view"></div>
+
+<div id="ovl" data-act="closemodal"></div>
+<div id="modal"><div class="mh"><span id="mtitle"></span><button class="icobtn" data-act="closemodal">✕ ESC</button></div><div class="mb" id="mbody"></div></div>
+<div id="pal"><input id="palin" placeholder="Type a command or company…"><div id="pallist"></div></div>
+<div id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+<script>
+  if (location.protocol === 'file:') {
+    document.addEventListener('DOMContentLoaded', () => {
+      setTimeout(() => {
+        const view = document.querySelector('#view');
+        if (view && !view.children.length) {
+          const banner = document.createElement('div');
+          banner.style = 'background:#201111;color:#f09a98;padding:14px;text-align:center;font-family:monospace;font-size:12px;border-bottom:1px solid #ef5b58;position:sticky;top:0;z-index:9999;';
+          banner.innerHTML = '⚠️ Browser blocks ES Modules on <b>file://</b> protocol. Run <code>node server.js</code> in terminal and open <b><a href="http://localhost:3000" style="color:#d9a441;text-decoration:underline;">http://localhost:3000</a></b>.';
+          document.body.prepend(banner);
+        }
+      }, 600);
+    });
+  }
+</script>
+</body>
+</html>

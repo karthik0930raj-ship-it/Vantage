@@ -1,0 +1,2683 @@
+/* server.js — VANTAGE AI proxy
+   Run:  NVIDIA_API_KEY=nvapi-... node server.js
+   The key exists ONLY here, as an environment variable. */
+/* --- .env loader --- */
+const fs = require('fs');
+const path = require('path');
+try {
+  for (const line of fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split('\n')) {
+    const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
+    if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
+  }
+} catch { /* no .env — rely on real environment */ }
+
+const http = require('http');
+
+const NVIDIA_BASE = process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1';
+const NVIDIA_KEY  = process.env.NVIDIA_API_KEY;            // <-- set via env, never in code
+const PORT = process.env.PORT || 3000;
+
+/* try models in order until one works */
+const DEFAULT_MODELS = [
+  'nvidia/nemotron-3-super-120b-a12b',
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
+  'moonshotai/kimi-k3',
+  'google/diffusiongemma-26b-a4b-it'
+];
+const MODELS = (process.env.NVIDIA_MODEL || DEFAULT_MODELS.join(','))
+  .split(',').map(s => s.trim()).filter(Boolean);
+let activeModel = null;
+
+if (!NVIDIA_KEY) { console.error('✕ Set NVIDIA_API_KEY env var. Exiting.'); process.exit(1); }
+
+const SYSTEM = `You are the VANTAGE AI financial analyst, embedded in an institutional valuation terminal.
+
+ABSOLUTE RULES — violating these is a critical failure:
+1. Every number you state MUST appear in the ENGINE_CONTEXT provided in the conversation.
+   Never compute, estimate, or recall financial figures from your own knowledge.
+2. For each figure, name its provenance tag exactly as given: DEMO (sample data, not real),
+   CALC (computed by the valuation engine), ASSUM (user/model assumption), EST (estimate).
+3. If a requested figure is absent from ENGINE_CONTEXT, say it is unavailable in the current
+   model state and tell the user which tab/assumption to adjust.
+4. Your role is interpretation and narrative: explain drivers, compare methodologies, stress
+   assumptions verbally. All arithmetic belongs to the engines.
+5. Be concise and institutional in tone. Use short paragraphs or bullets. Never give
+   personalized investment advice; frame outputs as model results.
+6. When evaluating ratings, credit risk, or sizing, adhere to the IRM 2026-01 Institutional Methodology:
+   - State whether the Standard or Special-Situations track applies.
+   - Reference which Trigger set T flags fired (R_idx >= 0.60, D >= 3.0, coverage < 1.0x, ND/EBITDA > 6x, TV% > 65%, binary/liquidity flags).
+   - Explain dual ratings (e.g. HOLD / SPECULATIVE BUY) under mandate segmentation (Theorem 1).
+   - Interpret the four-engine Kelly position size cap (loss budget, fractional Kelly, volatility budget, liquidity cap).`;
+
+/* naive per-IP rate limit: 20 requests / 5 min (free tier is ~40/min) */
+const hits = new Map();
+function limited(ip) {
+  const now = Date.now(), w = hits.get(ip) || [];
+  const fresh = w.filter(t => now - t < 300_000);
+  fresh.push(now); hits.set(ip, fresh);
+  return fresh.length > 20;
+}
+
+/* =====================================================================
+   Market Data Provider Chain (FMP, Finnhub, Alpha Vantage, Polygon.io)
+   ===================================================================== */
+function getEnvKey(name) {
+  if (process.env[name] && process.env[name].trim()) return process.env[name].trim();
+  try {
+    const envPath = path.join(__dirname, '.env');
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, 'utf8');
+      for (const line of content.split('\n')) {
+        const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
+        if (m && m[1] === name && m[2].trim()) {
+          process.env[name] = m[2].trim();
+          return process.env[name];
+        }
+      }
+    }
+  } catch {}
+  return '';
+}
+
+function getFmpKey() {
+  return getEnvKey('FMP_API_KEY');
+}
+
+let fmpRequestsToday = 0;
+let fmpCounterDate = new Date().toISOString().slice(0, 10); // YYYY-MM-DD UTC
+
+function checkFmpDate() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== fmpCounterDate) {
+    fmpRequestsToday = 0;
+    fmpCounterDate = today;
+  }
+}
+
+function recordFmpCall() {
+  checkFmpDate();
+  fmpRequestsToday++;
+  if (fmpRequestsToday === 150) {
+    console.warn('[FMP API] Warning: 150 requests reached today (~250 free tier limit).');
+  } else if (fmpRequestsToday === 220) {
+    console.warn('[FMP API] Warning: 220 requests reached today! Free tier daily limit approaching.');
+  }
+}
+
+const fmpCache = new Map();
+
+async function fmpFetch(url, ttlMs) {
+  const now = Date.now();
+  const cached = fmpCache.get(url);
+  if (cached && (now - cached.timestamp < cached.ttl)) {
+    return cached.data;
+  }
+
+  const key = getFmpKey();
+  if (!key) {
+    const err = new Error('FMP_NOT_CONFIGURED');
+    err.status = 503;
+    throw err;
+  }
+
+  const separator = url.includes('?') ? '&' : '?';
+  const fullUrl = `${url}${separator}apikey=${encodeURIComponent(key)}`;
+
+  try {
+    recordFmpCall();
+    const res = await fetch(fullUrl, { signal: AbortSignal.timeout(15_000) });
+    if (res.status === 429) {
+      console.warn(`[FMP API] Rate limit (429) hit for ${url}`);
+      if (cached && cached.data) {
+        console.warn(`[FMP API] Serving stale cache for ${url}`);
+        return cached.data;
+      }
+      const err = new Error('FMP_RATE_LIMITED');
+      err.status = 429;
+      throw err;
+    }
+    if (!res.ok) {
+      console.warn(`[FMP API] Upstream error ${res.status} for ${url}`);
+      if (cached && cached.data) {
+        console.warn(`[FMP API] Serving stale cache for ${url}`);
+        return cached.data;
+      }
+      const err = new Error('FMP_UPSTREAM_ERROR');
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    fmpCache.set(url, { data, timestamp: now, ttl: ttlMs });
+    return data;
+  } catch (err) {
+    if (cached && cached.data) {
+      console.warn(`[FMP API] Serving stale cache for ${url} due to error: ${err.message}`);
+      return cached.data;
+    }
+    throw err;
+  }
+}
+
+async function fmpAutoFetch(endpoint, ticker, ttlMs) {
+  // Try current stable endpoint first
+  try {
+    const data = await fmpFetch(`https://financialmodelingprep.com/stable/${endpoint}?symbol=${ticker}`, ttlMs);
+    if (Array.isArray(data) && data.length > 0) return data;
+    if (data && !data['Error Message']) return data;
+  } catch (err) {
+    if (err.status !== 403 && err.status !== 404) throw err;
+  }
+
+  // Fallback to legacy v3 / v4 endpoint
+  if (endpoint === 'stock-peers') {
+    return await fmpFetch(`https://financialmodelingprep.com/api/v4/stock_peers?symbol=${ticker}`, ttlMs);
+  }
+  const isStatement = endpoint.includes('statement');
+  const url = `https://financialmodelingprep.com/api/v3/${endpoint}/${ticker}${isStatement ? '?limit=5' : ''}`;
+  return await fmpFetch(url, ttlMs);
+}
+
+function normalizeSector(sec) {
+  if (!sec) return 'Software';
+  if (/telecom|communication/i.test(sec)) return 'Telecommunications';
+  if (/tech|software|semiconductor/i.test(sec)) return 'Software';
+  if (/bank|financial/i.test(sec)) return 'Banking';
+  if (/consumer|retail/i.test(sec)) return 'Consumer / Retail';
+  if (/it services|consulting/i.test(sec)) return 'IT Services';
+  return sec;
+}
+
+async function getNormalizedCompany(ticker) {
+  // Parallel fetch: quotes 60s, profile & statements 24h
+  const [profileRes, quoteRes, incRes, bsRes, cfRes] = await Promise.all([
+    fmpAutoFetch('profile', ticker, 86_400_000),
+    fmpAutoFetch('quote', ticker, 60_000),
+    fmpAutoFetch('income-statement', ticker, 86_400_000),
+    fmpAutoFetch('balance-sheet-statement', ticker, 86_400_000),
+    fmpAutoFetch('cash-flow-statement', ticker, 86_400_000)
+  ]);
+
+  if (!Array.isArray(profileRes) || profileRes.length === 0 || !profileRes[0]?.symbol) {
+    const err = new Error('NOT_FOUND');
+    err.status = 404;
+    throw err;
+  }
+
+  const prof = profileRes[0];
+  const quote = (Array.isArray(quoteRes) && quoteRes.length > 0) ? quoteRes[0] : {};
+  const incArr = Array.isArray(incRes) ? incRes : [];
+  const bsArr = Array.isArray(bsRes) ? bsRes : [];
+  const cfArr = Array.isArray(cfRes) ? cfRes : [];
+
+  const numYears = Math.max(incArr.length, bsArr.length, cfArr.length, 1);
+  const yearsToTake = Math.min(numYears, 5);
+
+  const histDesc = [];
+  for (let i = 0; i < yearsToTake; i++) {
+    const inc = incArr[i] || {};
+    const bs = bsArr[i] || {};
+    const cf = cfArr[i] || {};
+
+    const rev = inc.revenue != null ? inc.revenue : null;
+    let ebitda = inc.ebitda != null ? inc.ebitda : null;
+    const da = cf.depreciationAndAmortization != null ? cf.depreciationAndAmortization : (inc.depreciationAndAmortization != null ? inc.depreciationAndAmortization : null);
+    const ebit = inc.operatingIncome != null ? inc.operatingIncome : null;
+    if (ebitda == null && ebit != null && da != null) {
+      ebitda = ebit + da;
+    }
+
+    const shortDebt = bs.shortTermDebt != null ? bs.shortTermDebt : 0;
+    const longDebt = bs.longTermDebt != null ? bs.longTermDebt : 0;
+    const totalDebt = bs.totalDebt != null ? bs.totalDebt : (shortDebt + longDebt);
+    const cash = bs.cashAndCashEquivalents != null ? bs.cashAndCashEquivalents : (bs.cashAndShortTermInvestments != null ? bs.cashAndShortTermInvestments : 0);
+    const restrictedCash = bs.restrictedCash != null ? bs.restrictedCash : (bs.restrictedCashAndCashEquivalents != null ? bs.restrictedCashAndCashEquivalents : 0);
+    const unrestrictedCash = Math.max(0, cash - restrictedCash);
+    const ebitdaMargin = (rev != null && rev !== 0 && ebitda != null) ? (ebitda / rev) : null;
+
+    histDesc.push({
+      revenue: rev,
+      ebitda: ebitda,
+      ebitdaMargin: ebitdaMargin,
+      da: da,
+      ebit: ebit,
+      interest: inc.interestExpense != null ? inc.interestExpense : 0,
+      netIncome: inc.netIncome != null ? inc.netIncome : 0,
+      capex: cf.capitalExpenditure != null ? Math.abs(cf.capitalExpenditure) : 0,
+      cash: cash,
+      restrictedCash: restrictedCash,
+      unrestrictedCash: unrestrictedCash,
+      debt: totalDebt,
+      shortDebt: shortDebt,
+      longDebt: longDebt,
+      debtComponents: { shortTerm: shortDebt, longTerm: longDebt },
+      assets: bs.totalAssets != null ? bs.totalAssets : 0,
+      liab: bs.totalLiabilities != null ? bs.totalLiabilities : 0,
+      equity: bs.totalStockholdersEquity != null ? bs.totalStockholdersEquity : 0,
+      cfo: cf.netCashProvidedByOperatingActivities != null ? cf.netCashProvidedByOperatingActivities : 0,
+      sharesBasic: inc.weightedAverageShsOut != null ? inc.weightedAverageShsOut : null,
+      sharesDiluted: inc.weightedAverageShsOutDil != null ? inc.weightedAverageShsOutDil : null
+    });
+  }
+
+  // Reverse so hist[0] is oldest (FY-4), hist[hist.length-1] is latest (FY0)
+  let hist = histDesc.reverse();
+  while (hist.length < 5) {
+    const oldest = hist[0] || { revenue: 0, ebitda: 0, da: 0, ebit: 0, interest: 0, netIncome: 0, capex: 0, cash: 0, debt: 0, assets: 0, liab: 0, equity: 0, cfo: 0, shortDebt: 0, longDebt: 0, debtComponents: { shortTerm: 0, longTerm: 0 }, restrictedCash: 0, unrestrictedCash: 0 };
+    hist.unshift({ ...oldest, revenue: (oldest.revenue || 0) * 0.9, ebitda: (oldest.ebitda || 0) * 0.9, debt: oldest.debt || 0, cash: oldest.cash || 0 });
+  }
+  if (hist.length > 5) {
+    hist = hist.slice(hist.length - 5);
+  }
+
+  const latestHist = hist[4];
+  const rev0 = latestHist.revenue || 1;
+  const daPct = latestHist.da != null ? latestHist.da / rev0 : 0.06;
+  const capexPct = latestHist.capex != null ? latestHist.capex / rev0 : 0.06;
+
+  let tax = 0.25;
+  const inc0 = incArr[0] || {};
+  if (inc0.incomeBeforeTax && inc0.incomeTaxExpense && inc0.incomeBeforeTax > 0) {
+    const tRate = inc0.incomeTaxExpense / inc0.incomeBeforeTax;
+    if (tRate > 0 && tRate < 0.5) tax = tRate;
+  }
+
+  const price = quote.price != null ? quote.price : (prof.price != null ? prof.price : 0);
+  const chg = quote.change != null ? quote.change : (prof.changes != null ? prof.changes : 0);
+  const vol = quote.volume != null ? quote.volume : (prof.volAvg != null ? prof.volAvg : 0);
+
+  let hi52 = quote.yearHigh;
+  let lo52 = quote.yearLow;
+  if ((hi52 == null || lo52 == null) && prof.range) {
+    const parts = prof.range.split('-');
+    if (parts.length === 2) {
+      lo52 = parseFloat(parts[0]) || lo52;
+      hi52 = parseFloat(parts[1]) || hi52;
+    }
+  }
+  hi52 = hi52 != null ? hi52 : price * 1.2;
+  lo52 = lo52 != null ? lo52 : price * 0.8;
+
+  const beta = prof.beta != null ? prof.beta : 1.0;
+  let shares = quote.sharesOutstanding != null
+    ? quote.sharesOutstanding
+    : (inc0.weightedAverageShsOut != null
+      ? inc0.weightedAverageShsOut
+      : ((prof.marketCap || prof.mktCap) && price > 0 ? (prof.marketCap || prof.mktCap) / price : 1e7));
+  let sharesDil = inc0.weightedAverageShsOutDil != null ? inc0.weightedAverageShsOutDil : shares * 1.01;
+
+  const debt = latestHist.debt != null ? latestHist.debt : 0;
+  const cash = latestHist.cash != null ? latestHist.cash : 0;
+  const lastDiv = prof.lastDividend != null ? prof.lastDividend : prof.lastDiv;
+  const divYield = (lastDiv != null && price > 0) ? (lastDiv / price) : 0;
+
+  const ltmRev = latestHist.revenue;
+  const ltmEbitda = latestHist.ebitda;
+
+  const statedMcap = prof.mktCap || prof.marketCap || (price * shares);
+  const statedEV = prof.enterpriseValue || (statedMcap + debt - cash);
+  const statedEvEbitda = (ltmEbitda > 0) ? (statedEV / ltmEbitda) : null;
+  const avgVol = prof.volAvg || quote.volume || 0;
+  const adv = avgVol * price;
+
+  const provMap = {
+    price: quote.price != null || prof.price != null ? 'REPORTED' : 'UNAVAILABLE',
+    chg: quote.change != null || prof.changes != null ? 'REPORTED' : 'UNAVAILABLE',
+    vol: quote.volume != null || prof.volAvg != null ? 'REPORTED' : 'UNAVAILABLE',
+    hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    beta: prof.beta != null ? 'REPORTED' : 'UNAVAILABLE',
+    shares: quote.sharesOutstanding != null || inc0.weightedAverageShsOut != null ? 'REPORTED' : 'CALC',
+    sharesDil: inc0.weightedAverageShsOutDil != null ? 'REPORTED' : 'CALC',
+    divYield: lastDiv != null ? 'CALC' : 'UNAVAILABLE',
+    ceo: prof.ceo ? 'REPORTED' : 'UNAVAILABLE',
+    employees: prof.fullTimeEmployees ? 'REPORTED' : 'UNAVAILABLE',
+    debt: (bsArr[0]?.totalDebt != null) ? 'REPORTED' : 'CALC',
+    shortDebt: (bsArr[0]?.shortTermDebt != null) ? 'REPORTED' : 'CALC',
+    longDebt: (bsArr[0]?.longTermDebt != null) ? 'REPORTED' : 'CALC',
+    cash: (bsArr[0]?.cashAndCashEquivalents != null) ? 'REPORTED' : 'UNAVAILABLE',
+    restrictedCash: (bsArr[0]?.restrictedCash != null || bsArr[0]?.restrictedCashAndCashEquivalents != null) ? 'REPORTED' : 'CALC',
+    unrestrictedCash: (bsArr[0]?.cashAndCashEquivalents != null) ? 'REPORTED' : 'CALC',
+    revenue: (inc0.revenue != null) ? 'REPORTED' : 'UNAVAILABLE',
+    ebitda: (inc0.ebitda != null) ? 'REPORTED' : 'CALC',
+    da: (cfArr[0]?.depreciationAndAmortization != null || inc0.depreciationAndAmortization != null) ? 'REPORTED' : 'CALC',
+    ebit: (inc0.operatingIncome != null) ? 'REPORTED' : 'CALC',
+    interest: (inc0.interestExpense != null) ? 'REPORTED' : 'UNAVAILABLE',
+    netIncome: (inc0.netIncome != null) ? 'REPORTED' : 'UNAVAILABLE',
+    capex: (cfArr[0]?.capitalExpenditure != null) ? 'REPORTED' : 'CALC',
+    cfo: (cfArr[0]?.netCashProvidedByOperatingActivities != null) ? 'REPORTED' : 'CALC',
+    assets: (bsArr[0]?.totalAssets != null) ? 'REPORTED' : 'CALC',
+    liab: (bsArr[0]?.totalLiabilities != null) ? 'REPORTED' : 'CALC',
+    equity: (bsArr[0]?.totalStockholdersEquity != null) ? 'REPORTED' : 'CALC',
+    ltm: 'CALC',
+    marketCap: 'CALC',
+    enterpriseValue: 'CALC',
+    statedMarketCap: (prof.mktCap || prof.marketCap) ? 'REPORTED' : 'CALC',
+    statedEV: prof.enterpriseValue ? 'REPORTED' : 'CALC',
+    statedEvEbitda: (prof.enterpriseValue && ltmEbitda > 0) ? 'REPORTED' : 'CALC',
+    avgVolume: prof.volAvg ? 'REPORTED' : (quote.volume ? 'REPORTED' : 'UNAVAILABLE'),
+    adv: (prof.volAvg || quote.volume) && (quote.price || prof.price) ? 'CALC' : 'UNAVAILABLE'
+  };
+
+  const sector = normalizeSector(prof.sector);
+  const cur = prof.currency || 'USD';
+
+  return {
+    ticker: ticker,
+    name: prof.companyName || ticker,
+    exch: prof.exchangeShortName || prof.exchange || 'US',
+    country: prof.country || 'United States',
+    sector: sector,
+    cur: cur,
+    prov: 'LIVE',
+    source: 'fmp',
+    sources: { quote: 'fmp', profile: 'fmp', financials: 'fmp' },
+    provMap: provMap,
+    description: prof.description || `${prof.companyName || ticker} is a publicly traded company in the ${sector} sector.`,
+    ceo: prof.ceo || 'N/A',
+    employees: prof.fullTimeEmployees ? parseInt(prof.fullTimeEmployees, 10) : 'N/A',
+    founded: 'N/A',
+    price: price,
+    chg: chg,
+    vol: vol,
+    avgVolume: avgVol,
+    adv: adv,
+    hi52: hi52,
+    lo52: lo52,
+    beta: beta,
+    tax: tax,
+    daPct: daPct,
+    capexPct: capexPct,
+    shares: shares,
+    sharesDil: sharesDil,
+    divYield: divYield,
+    hist: hist,
+    ytd: 0,
+    priorYtd: 0,
+    ebitdaYtd: 0,
+    ebitdaPriorYtd: 0,
+    ltm: { revenue: ltmRev, ebitda: ltmEbitda },
+    debt: debt,
+    shortDebt: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
+    longDebt: latestHist.longDebt != null ? latestHist.longDebt : 0,
+    debtComponents: {
+      shortTerm: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
+      longTerm: latestHist.longDebt != null ? latestHist.longDebt : 0
+    },
+    cash: cash,
+    restrictedCash: latestHist.restrictedCash != null ? latestHist.restrictedCash : 0,
+    unrestrictedCash: latestHist.unrestrictedCash != null ? latestHist.unrestrictedCash : cash,
+    statedMarketCap: statedMcap,
+    statedEV: statedEV,
+    statedEvEbitda: statedEvEbitda
+  };
+}
+
+/* =====================================================================
+   Finnhub Provider
+   ===================================================================== */
+let finnhubRequestsToday = 0;
+let finnhubCounterDate = new Date().toISOString().slice(0, 10);
+const finnhubTimestamps = [];
+
+function checkFinnhubDate() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== finnhubCounterDate) {
+    finnhubRequestsToday = 0;
+    finnhubCounterDate = today;
+  }
+}
+
+function isFinnhubRateLimited() {
+  const now = Date.now();
+  while (finnhubTimestamps.length > 0 && now - finnhubTimestamps[0] >= 60_000) {
+    finnhubTimestamps.shift();
+  }
+  return finnhubTimestamps.length >= 58;
+}
+
+async function fetchFinnhubCompany(ticker, cachedFinancials) {
+  const key = getEnvKey('FINNHUB_API_KEY');
+  if (!key) throw new Error('FINNHUB_NOT_CONFIGURED');
+  if (isFinnhubRateLimited()) {
+    const err = new Error('RATE_LIMITED');
+    err.status = 429;
+    throw err;
+  }
+
+  checkFinnhubDate();
+  const tk = ticker.toUpperCase();
+
+  const [quoteRes, profileRes, metricRes] = await Promise.all([
+    fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(tk)}&token=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(8000) }),
+    fetch(`https://finnhub.io/api/v1/stock/profile2?symbol=${encodeURIComponent(tk)}&token=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(8000) }),
+    fetch(`https://finnhub.io/api/v1/stock/metric?symbol=${encodeURIComponent(tk)}&metric=all&token=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(8000) })
+  ]);
+
+  finnhubTimestamps.push(Date.now(), Date.now(), Date.now());
+  finnhubRequestsToday += 3;
+
+  if (quoteRes.status === 429 || profileRes.status === 429) {
+    const err = new Error('RATE_LIMITED');
+    err.status = 429;
+    throw err;
+  }
+
+  if (!quoteRes.ok) throw new Error(`Finnhub quote HTTP ${quoteRes.status}`);
+  const quote = await quoteRes.json();
+  const profile = profileRes.ok ? await profileRes.json() : {};
+  const metricData = metricRes.ok ? await metricRes.json() : {};
+  const metrics = metricData.metric || {};
+
+  if ((!quote.c && !quote.pc) && (!profile || !profile.name)) {
+    const err = new Error('NOT_FOUND');
+    err.status = 404;
+    throw err;
+  }
+
+  const price = quote.c || quote.pc || 0;
+  const chg = quote.d != null ? quote.d : 0;
+  const hi52 = metrics['52WeekHigh'] || quote.h || (price * 1.2);
+  const lo52 = metrics['52WeekLow'] || quote.l || (price * 0.8);
+  const beta = metrics.beta != null ? metrics.beta : 1.0;
+  const shares = (profile.shareOutstanding ? profile.shareOutstanding * 1e6 : 0) || 1e7;
+  const sharesDil = shares * 1.01;
+  const divYield = (metrics.dividendYieldIndicatedAnnual != null && metrics.dividendYieldIndicatedAnnual > 0)
+    ? metrics.dividendYieldIndicatedAnnual / 100
+    : 0;
+
+  const sector = normalizeSector(profile.finnhubIndustry);
+  const cur = profile.currency || 'USD';
+
+  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && cachedFinancials.hist[4]?.revenue > 0;
+  const hist = hasCachedFinancials ? cachedFinancials.hist : [];
+  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
+  const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
+  const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
+  const tax = hasCachedFinancials ? cachedFinancials.tax : 0.25;
+  const daPct = hasCachedFinancials ? cachedFinancials.daPct : 0.06;
+  const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : 0.06;
+
+  const provMap = {
+    price: 'REPORTED',
+    chg: 'REPORTED',
+    vol: 'UNAVAILABLE',
+    hi52: 'REPORTED',
+    lo52: 'REPORTED',
+    beta: 'REPORTED',
+    shares: profile.shareOutstanding ? 'REPORTED' : 'CALC',
+    sharesDil: 'CALC',
+    divYield: divYield ? 'REPORTED' : 'UNAVAILABLE',
+    ceo: 'UNAVAILABLE',
+    employees: 'UNAVAILABLE',
+    debt: hasCachedFinancials ? (cachedFinancials.provMap?.debt || 'REPORTED') : 'UNAVAILABLE',
+    cash: hasCachedFinancials ? (cachedFinancials.provMap?.cash || 'REPORTED') : 'UNAVAILABLE',
+    revenue: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ebitda: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    da: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ebit: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    interest: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    netIncome: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    capex: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    cfo: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    assets: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    liab: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    equity: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ltm: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE',
+    marketCap: 'CALC',
+    enterpriseValue: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE'
+  };
+
+  return {
+    ticker: tk,
+    name: profile.name || tk,
+    exch: profile.exchange || 'US',
+    country: profile.country || 'United States',
+    sector: sector,
+    cur: cur,
+    prov: 'LIVE',
+    source: 'finnhub',
+    sources: {
+      quote: 'finnhub',
+      profile: 'finnhub',
+      financials: hasCachedFinancials ? (cachedFinancials.source || 'cached') : 'none'
+    },
+    provMap: provMap,
+    description: `${profile.name || tk} is a publicly traded company in the ${sector} sector (served via Finnhub).`,
+    ceo: 'N/A',
+    employees: 'N/A',
+    founded: 'N/A',
+    price: price,
+    chg: chg,
+    vol: 0,
+    hi52: hi52,
+    lo52: lo52,
+    beta: beta,
+    tax: tax,
+    daPct: daPct,
+    capexPct: capexPct,
+    shares: shares,
+    sharesDil: sharesDil,
+    divYield: divYield,
+    hist: hist,
+    ytd: 0,
+    priorYtd: 0,
+    ebitdaYtd: 0,
+    ebitdaPriorYtd: 0,
+    ltm: ltm,
+    debt: debt,
+    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : 0,
+    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : 0,
+    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: 0, longTerm: 0 },
+    cash: cash,
+    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : 0,
+    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : cash,
+    statedMarketCap: (profile.marketCapitalization ? profile.marketCapitalization * 1e6 : (price * shares)),
+    statedEV: (profile.marketCapitalization ? profile.marketCapitalization * 1e6 + debt - cash : (price * shares + debt - cash)),
+    statedEvEbitda: (ltm.ebitda > 0) ? ((profile.marketCapitalization ? profile.marketCapitalization * 1e6 + debt - cash : (price * shares + debt - cash)) / ltm.ebitda) : null,
+    avgVolume: metrics['10DayAverageTradingVolume'] ? metrics['10DayAverageTradingVolume'] * 1e6 : 0,
+    adv: (metrics['10DayAverageTradingVolume'] ? metrics['10DayAverageTradingVolume'] * 1e6 : 0) * price
+  };
+}
+
+/* =====================================================================
+   Alpha Vantage Provider
+   ===================================================================== */
+let avRequestsToday = 0;
+let avCounterDate = new Date().toISOString().slice(0, 10);
+
+function checkAvDate() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== avCounterDate) {
+    avRequestsToday = 0;
+    avCounterDate = today;
+  }
+}
+
+function isAvBudgetExhausted() {
+  checkAvDate();
+  return avRequestsToday >= 25;
+}
+
+async function avFetchJson(func, ticker, key) {
+  checkAvDate();
+  if (avRequestsToday >= 25) {
+    const err = new Error('BUDGET_EXHAUSTED');
+    err.status = 429;
+    throw err;
+  }
+  avRequestsToday++;
+  const url = `https://www.alphavantage.co/query?function=${func}&symbol=${encodeURIComponent(ticker)}&apikey=${encodeURIComponent(key)}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+  if (!res.ok) throw new Error(`AlphaVantage HTTP ${res.status}`);
+  const json = await res.json();
+  if (json['Note'] || json['Information']) {
+    const msg = json['Note'] || json['Information'];
+    if (msg.includes('25 requests per day')) {
+      avRequestsToday = 25;
+      const err = new Error('BUDGET_EXHAUSTED');
+      err.status = 429;
+      throw err;
+    }
+    const err = new Error('RATE_LIMITED');
+    err.status = 429;
+    throw err;
+  }
+  return json;
+}
+
+async function fetchAlphaVantageCompany(ticker) {
+  const key = getEnvKey('ALPHAVANTAGE_API_KEY');
+  if (!key) throw new Error('ALPHAVANTAGE_NOT_CONFIGURED');
+  if (isAvBudgetExhausted()) throw new Error('BUDGET_EXHAUSTED');
+
+  const tk = ticker.toUpperCase();
+  const [quoteData, overview, incData, bsData, cfData] = await Promise.all([
+    avFetchJson('GLOBAL_QUOTE', tk, key),
+    avFetchJson('OVERVIEW', tk, key),
+    avFetchJson('INCOME_STATEMENT', tk, key).catch(() => ({})),
+    avFetchJson('BALANCE_SHEET', tk, key).catch(() => ({})),
+    avFetchJson('CASH_FLOW', tk, key).catch(() => ({}))
+  ]);
+
+  if (!overview || (!overview.Symbol && !overview.Name)) {
+    const err = new Error('NOT_FOUND');
+    err.status = 404;
+    throw err;
+  }
+
+  const gQuote = quoteData['Global Quote'] || {};
+  const price = parseFloat(gQuote['05. price']) || parseFloat(overview['AnalystTargetPrice']) || 0;
+  const chg = parseFloat(gQuote['09. change']) || 0;
+  const vol = parseInt(gQuote['06. volume'], 10) || 0;
+  const hi52 = parseFloat(overview['52WeekHigh']) || (price * 1.2);
+  const lo52 = parseFloat(overview['52WeekLow']) || (price * 0.8);
+  const beta = parseFloat(overview['Beta']) || 1.0;
+  const shares = parseFloat(overview['SharesOutstanding']) || 1e7;
+  const sharesDil = shares * 1.01;
+  const divYield = parseFloat(overview['DividendYield']) || 0;
+
+  const incArr = Array.isArray(incData.annualReports) ? incData.annualReports : [];
+  const bsArr = Array.isArray(bsData.annualReports) ? bsData.annualReports : [];
+  const cfArr = Array.isArray(cfData.annualReports) ? cfData.annualReports : [];
+
+  const numYears = Math.max(incArr.length, bsArr.length, cfArr.length, 1);
+  const yearsToTake = Math.min(numYears, 5);
+
+  const histDesc = [];
+  for (let i = 0; i < yearsToTake; i++) {
+    const inc = incArr[i] || {};
+    const bs = bsArr[i] || {};
+    const cf = cfArr[i] || {};
+
+    const rev = parseFloat(inc.totalRevenue) || null;
+    const ebit = parseFloat(inc.operatingIncome) || null;
+    const da = parseFloat(cf.depreciationAndAmortization) || parseFloat(inc.depreciationAndAmortization) || 0;
+    let ebitda = parseFloat(inc.ebitda) || null;
+    if (ebitda == null && ebit != null) ebitda = ebit + da;
+
+    const shortDebt = parseFloat(bs.shortTermDebt) || 0;
+    const longDebt = parseFloat(bs.longTermDebt) || 0;
+    const totalDebt = parseFloat(bs.shortLongTermDebtTotal) || (shortDebt + longDebt);
+    const cash = parseFloat(bs.cashAndCashEquivalentsAtCarryingValue) || 0;
+    const restrictedCash = parseFloat(bs.restrictedCash) || 0;
+    const unrestrictedCash = Math.max(0, cash - restrictedCash);
+    const ebitdaMargin = (rev != null && rev !== 0 && ebitda != null) ? (ebitda / rev) : null;
+
+    histDesc.push({
+      revenue: rev,
+      ebitda: ebitda,
+      ebitdaMargin: ebitdaMargin,
+      da: da,
+      ebit: ebit,
+      interest: parseFloat(inc.interestExpense) || 0,
+      netIncome: parseFloat(inc.netIncome) || 0,
+      capex: Math.abs(parseFloat(cf.capitalExpenditures) || 0),
+      cash: cash,
+      restrictedCash: restrictedCash,
+      unrestrictedCash: unrestrictedCash,
+      debt: totalDebt,
+      shortDebt: shortDebt,
+      longDebt: longDebt,
+      debtComponents: { shortTerm: shortDebt, longTerm: longDebt },
+      assets: parseFloat(bs.totalAssets) || 0,
+      liab: parseFloat(bs.totalLiabilities) || 0,
+      equity: parseFloat(bs.totalShareholderEquity) || 0,
+      cfo: parseFloat(cf.operatingCashflow) || 0,
+      sharesBasic: parseFloat(inc.commonStockSharesOutstanding) || null,
+      sharesDiluted: null
+    });
+  }
+
+  let hist = histDesc.reverse();
+  while (hist.length < 5) {
+    const oldest = hist[0] || { revenue: 0, ebitda: 0, da: 0, ebit: 0, interest: 0, netIncome: 0, capex: 0, cash: 0, debt: 0, assets: 0, liab: 0, equity: 0, cfo: 0, shortDebt: 0, longDebt: 0, debtComponents: { shortTerm: 0, longTerm: 0 }, restrictedCash: 0, unrestrictedCash: 0 };
+    hist.unshift({ ...oldest, revenue: (oldest.revenue || 0) * 0.9, ebitda: (oldest.ebitda || 0) * 0.9, debt: oldest.debt || 0, cash: oldest.cash || 0 });
+  }
+
+  const latestHist = hist[4];
+  const rev0 = latestHist.revenue || 1;
+  const daPct = latestHist.da != null ? latestHist.da / rev0 : 0.06;
+  const capexPct = latestHist.capex != null ? latestHist.capex / rev0 : 0.06;
+  const debt = latestHist.debt || 0;
+  const cash = latestHist.cash || 0;
+  const ltmRev = latestHist.revenue || 0;
+  const ltmEbitda = latestHist.ebitda || 0;
+
+  const statedMcap = parseFloat(overview.MarketCapitalization) || (price * shares);
+  const statedEV = parseFloat(overview.EV) || (statedMcap + debt - cash);
+  const statedEvEbitda = (ltmEbitda > 0) ? (statedEV / ltmEbitda) : null;
+  const avgVol = parseFloat(overview.AverageDailyVolume) || vol || 0;
+  const adv = avgVol * price;
+
+  const sector = normalizeSector(overview.Sector);
+  const cur = overview.Currency || 'USD';
+
+  const provMap = {
+    price: 'REPORTED',
+    chg: 'REPORTED',
+    vol: 'REPORTED',
+    hi52: 'REPORTED',
+    lo52: 'REPORTED',
+    beta: 'REPORTED',
+    shares: 'REPORTED',
+    sharesDil: 'CALC',
+    divYield: divYield ? 'REPORTED' : 'UNAVAILABLE',
+    ceo: 'UNAVAILABLE',
+    employees: 'UNAVAILABLE',
+    debt: (bsArr[0]?.shortLongTermDebtTotal != null || bsArr[0]?.longTermDebt != null) ? 'REPORTED' : 'CALC',
+    shortDebt: (bsArr[0]?.shortTermDebt != null) ? 'REPORTED' : 'CALC',
+    longDebt: (bsArr[0]?.longTermDebt != null) ? 'REPORTED' : 'CALC',
+    cash: (bsArr[0]?.cashAndCashEquivalentsAtCarryingValue != null) ? 'REPORTED' : 'CALC',
+    restrictedCash: (bsArr[0]?.restrictedCash != null) ? 'REPORTED' : 'CALC',
+    unrestrictedCash: (bsArr[0]?.cashAndCashEquivalentsAtCarryingValue != null) ? 'REPORTED' : 'CALC',
+    revenue: (incArr[0]?.totalRevenue != null) ? 'REPORTED' : 'CALC',
+    ebitda: 'CALC',
+    da: 'CALC',
+    ebit: 'CALC',
+    interest: 'REPORTED',
+    netIncome: 'REPORTED',
+    capex: 'REPORTED',
+    cfo: 'REPORTED',
+    assets: 'REPORTED',
+    liab: 'REPORTED',
+    equity: 'REPORTED',
+    ltm: 'CALC',
+    marketCap: 'CALC',
+    enterpriseValue: 'CALC',
+    statedMarketCap: overview.MarketCapitalization ? 'REPORTED' : 'CALC',
+    statedEV: overview.EV ? 'REPORTED' : 'CALC',
+    statedEvEbitda: (overview.EV && ltmEbitda > 0) ? 'REPORTED' : 'CALC',
+    avgVolume: overview.AverageDailyVolume ? 'REPORTED' : (vol ? 'REPORTED' : 'UNAVAILABLE'),
+    adv: (avgVol && price) ? 'CALC' : 'UNAVAILABLE'
+  };
+
+  return {
+    ticker: tk,
+    name: overview.Name || tk,
+    exch: overview.Exchange || 'US',
+    country: overview.Country || 'United States',
+    sector: sector,
+    cur: cur,
+    prov: 'LIVE',
+    source: 'alphavantage',
+    sources: { quote: 'alphavantage', profile: 'alphavantage', financials: 'alphavantage' },
+    provMap: provMap,
+    description: overview.Description || `${overview.Name || tk} is a publicly traded company in the ${sector} sector.`,
+    ceo: 'N/A',
+    employees: 'N/A',
+    founded: 'N/A',
+    price: price,
+    chg: chg,
+    vol: vol,
+    avgVolume: avgVol,
+    adv: adv,
+    hi52: hi52,
+    lo52: lo52,
+    beta: beta,
+    tax: 0.25,
+    daPct: daPct,
+    capexPct: capexPct,
+    shares: shares,
+    sharesDil: sharesDil,
+    divYield: divYield,
+    hist: hist,
+    ytd: 0,
+    priorYtd: 0,
+    ebitdaYtd: 0,
+    ebitdaPriorYtd: 0,
+    ltm: { revenue: ltmRev, ebitda: ltmEbitda },
+    debt: debt,
+    shortDebt: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
+    longDebt: latestHist.longDebt != null ? latestHist.longDebt : 0,
+    debtComponents: {
+      shortTerm: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
+      longTerm: latestHist.longDebt != null ? latestHist.longDebt : 0
+    },
+    cash: cash,
+    restrictedCash: latestHist.restrictedCash != null ? latestHist.restrictedCash : 0,
+    unrestrictedCash: latestHist.unrestrictedCash != null ? latestHist.unrestrictedCash : cash,
+    statedMarketCap: statedMcap,
+    statedEV: statedEV,
+    statedEvEbitda: statedEvEbitda
+  };
+}
+
+/* =====================================================================
+   Polygon.io Provider
+   ===================================================================== */
+let polygonRequestsToday = 0;
+let polygonCounterDate = new Date().toISOString().slice(0, 10);
+const polygonTimestamps = [];
+
+function checkPolygonDate() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== polygonCounterDate) {
+    polygonRequestsToday = 0;
+    polygonCounterDate = today;
+  }
+}
+
+function isPolygonRateLimited() {
+  const now = Date.now();
+  while (polygonTimestamps.length > 0 && now - polygonTimestamps[0] >= 60_000) {
+    polygonTimestamps.shift();
+  }
+  return polygonTimestamps.length >= 5;
+}
+
+async function fetchPolygonCompany(ticker, cachedFinancials) {
+  const key = getEnvKey('POLYGON_API_KEY');
+  if (!key) throw new Error('POLYGON_NOT_CONFIGURED');
+  if (isPolygonRateLimited()) {
+    const err = new Error('RATE_LIMITED');
+    err.status = 429;
+    throw err;
+  }
+
+  checkPolygonDate();
+  const tk = ticker.toUpperCase();
+
+  const [prevRes, detailsRes] = await Promise.all([
+    fetch(`https://api.polygon.io/v2/aggs/ticker/${encodeURIComponent(tk)}/prev?adjusted=true&apiKey=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(8000) }),
+    fetch(`https://api.polygon.io/v3/reference/tickers/${encodeURIComponent(tk)}?apiKey=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(8000) })
+  ]);
+
+  polygonTimestamps.push(Date.now(), Date.now());
+  polygonRequestsToday += 2;
+
+  if (prevRes.status === 429 || detailsRes.status === 429) {
+    const err = new Error('RATE_LIMITED');
+    err.status = 429;
+    throw err;
+  }
+
+  if (prevRes.status === 404 && detailsRes.status === 404) {
+    const err = new Error('NOT_FOUND');
+    err.status = 404;
+    throw err;
+  }
+
+  const prevJson = prevRes.ok ? await prevRes.json() : {};
+  const detailsJson = detailsRes.ok ? await detailsRes.json() : {};
+
+  const bar = (prevJson.results && prevJson.results[0]) || {};
+  const details = detailsJson.results || {};
+
+  if (!bar.c && !details.name) {
+    const err = new Error('NOT_FOUND');
+    err.status = 404;
+    throw err;
+  }
+
+  const price = bar.c || 0;
+  const chg = (bar.c && bar.o) ? (bar.c - bar.o) : 0;
+  const vol = bar.v || 0;
+  const hi52 = bar.h || (price * 1.2);
+  const lo52 = bar.l || (price * 0.8);
+  const shares = details.weighted_shares_outstanding || details.share_class_shares_outstanding || 1e7;
+  const sharesDil = shares * 1.01;
+  const cur = details.currency_name ? details.currency_name.toUpperCase() : 'USD';
+  const sector = 'Software';
+
+  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && cachedFinancials.hist[4]?.revenue > 0;
+  const hist = hasCachedFinancials ? cachedFinancials.hist : [];
+  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
+  const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
+  const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
+  const tax = hasCachedFinancials ? cachedFinancials.tax : 0.25;
+  const daPct = hasCachedFinancials ? cachedFinancials.daPct : 0.06;
+  const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : 0.06;
+
+  const provMap = {
+    price: 'REPORTED',
+    chg: 'REPORTED',
+    vol: 'REPORTED',
+    hi52: 'REPORTED',
+    lo52: 'REPORTED',
+    beta: 'UNAVAILABLE',
+    shares: shares ? 'REPORTED' : 'CALC',
+    sharesDil: 'CALC',
+    divYield: 'UNAVAILABLE',
+    ceo: 'UNAVAILABLE',
+    employees: 'UNAVAILABLE',
+    debt: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    cash: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    revenue: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ebitda: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    da: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ebit: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    interest: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    netIncome: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    capex: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    cfo: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    assets: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    liab: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    equity: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ltm: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE',
+    marketCap: 'CALC',
+    enterpriseValue: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE'
+  };
+
+  return {
+    ticker: tk,
+    name: details.name || tk,
+    exch: details.primary_exchange || 'US',
+    country: details.locale === 'us' ? 'United States' : 'Global',
+    sector: sector,
+    cur: cur,
+    prov: 'LIVE',
+    source: 'polygon',
+    sources: {
+      quote: 'polygon',
+      profile: 'polygon',
+      financials: hasCachedFinancials ? (cachedFinancials.source || 'cached') : 'none'
+    },
+    provMap: provMap,
+    description: details.description || `${details.name || tk} is a publicly traded company (served via Polygon.io).`,
+    ceo: 'N/A',
+    employees: 'N/A',
+    founded: 'N/A',
+    price: price,
+    chg: chg,
+    vol: vol,
+    hi52: hi52,
+    lo52: lo52,
+    beta: 1.0,
+    tax: tax,
+    daPct: daPct,
+    capexPct: capexPct,
+    shares: shares,
+    sharesDil: sharesDil,
+    divYield: 0,
+    hist: hist,
+    ytd: 0,
+    priorYtd: 0,
+    ebitdaYtd: 0,
+    ebitdaPriorYtd: 0,
+    ltm: ltm,
+    debt: debt,
+    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : 0,
+    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : 0,
+    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: 0, longTerm: 0 },
+    cash: cash,
+    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : 0,
+    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : cash,
+    statedMarketCap: details.market_cap || (price * shares),
+    statedEV: details.market_cap ? (details.market_cap + debt - cash) : (price * shares + debt - cash),
+    statedEvEbitda: (ltm.ebitda > 0) ? ((details.market_cap ? details.market_cap + debt - cash : price * shares + debt - cash) / ltm.ebitda) : null,
+    avgVolume: vol || 0,
+    adv: (vol || 0) * price
+  };
+}
+
+/* =====================================================================
+   Tiingo Provider
+   ===================================================================== */
+let tiingoRequestsToday = 0;
+let tiingoCounterDate = new Date().toISOString().slice(0, 10);
+
+function checkTiingoDate() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== tiingoCounterDate) {
+    tiingoRequestsToday = 0;
+    tiingoCounterDate = today;
+  }
+}
+
+function isTiingoBudgetExhausted() {
+  checkTiingoDate();
+  return tiingoRequestsToday >= 1000;
+}
+
+async function fetchTiingoCompany(ticker, cachedFinancials) {
+  const key = getEnvKey('TIINGO_API_KEY');
+  if (!key) throw new Error('TIINGO_NOT_CONFIGURED');
+  if (isTiingoBudgetExhausted()) {
+    const err = new Error('BUDGET_EXHAUSTED');
+    err.status = 429;
+    throw err;
+  }
+
+  checkTiingoDate();
+  const tk = ticker.toUpperCase();
+  const oneYearAgo = new Date(Date.now() - 365 * 86_400_000).toISOString().slice(0, 10);
+
+  const [metaRes, pricesRes] = await Promise.all([
+    fetch(`https://api.tiingo.com/tiingo/daily/${encodeURIComponent(tk)}?token=${encodeURIComponent(key)}`, { signal: AbortSignal.timeout(8000) }),
+    fetch(`https://api.tiingo.com/tiingo/daily/${encodeURIComponent(tk)}/prices?token=${encodeURIComponent(key)}&startDate=${oneYearAgo}&columns=date,close,adjClose,open,high,low,volume`, { signal: AbortSignal.timeout(8000) })
+  ]);
+
+  tiingoRequestsToday += 2;
+
+  if (metaRes.status === 404 || pricesRes.status === 404) {
+    const err = new Error('NOT_FOUND');
+    err.status = 404;
+    throw err;
+  }
+
+  if (metaRes.status === 429 || pricesRes.status === 429) {
+    const err = new Error('RATE_LIMITED');
+    err.status = 429;
+    throw err;
+  }
+
+  if (!metaRes.ok || !pricesRes.ok) {
+    const err = new Error(`TIINGO_UPSTREAM_ERROR_${metaRes.status || pricesRes.status}`);
+    err.status = 502;
+    throw err;
+  }
+
+  const meta = await metaRes.json();
+  const prices = await pricesRes.json();
+
+  if (!Array.isArray(prices) || prices.length === 0) {
+    const err = new Error('NOT_FOUND');
+    err.status = 404;
+    throw err;
+  }
+
+  const latest = prices[prices.length - 1] || {};
+  const price = latest.close || 0;
+  const chg = latest.open ? (latest.close - latest.open) : 0;
+  const vol = latest.volume || 0;
+
+  let hi52 = price * 1.2;
+  let lo52 = price * 0.8;
+  if (prices.length > 0) {
+    const highs = prices.map(p => p.high || p.close).filter(Boolean);
+    const lows = prices.map(p => p.low || p.close).filter(Boolean);
+    if (highs.length) hi52 = Math.max(...highs);
+    if (lows.length) lo52 = Math.min(...lows);
+  }
+
+  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && cachedFinancials.hist[4]?.revenue > 0;
+  const hist = hasCachedFinancials ? cachedFinancials.hist : [];
+  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
+  const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
+  const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
+  const shares = (hasCachedFinancials && cachedFinancials.shares) ? cachedFinancials.shares : 1e7;
+  const sharesDil = shares * 1.01;
+  const beta = (hasCachedFinancials && cachedFinancials.beta) ? cachedFinancials.beta : 1.0;
+  const tax = (hasCachedFinancials && cachedFinancials.tax) ? cachedFinancials.tax : 0.25;
+  const daPct = (hasCachedFinancials && cachedFinancials.daPct) ? cachedFinancials.daPct : 0.03;
+  const capexPct = (hasCachedFinancials && cachedFinancials.capexPct) ? cachedFinancials.capexPct : 0.04;
+  const cur = 'USD';
+  const sector = 'General';
+
+  const provMap = {
+    price: 'REPORTED',
+    chg: 'REPORTED',
+    vol: 'REPORTED',
+    hi52: 'REPORTED',
+    lo52: 'REPORTED',
+    beta: hasCachedFinancials ? 'REPORTED' : 'CALC',
+    shares: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    sharesDil: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    divYield: 'UNAVAILABLE',
+    ceo: 'UNAVAILABLE',
+    employees: 'UNAVAILABLE',
+    debt: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    cash: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    revenue: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ebitda: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    da: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ebit: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    interest: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    netIncome: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    capex: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    cfo: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    assets: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    liab: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    equity: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    ltm: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE',
+    marketCap: 'CALC',
+    enterpriseValue: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE'
+  };
+
+  return {
+    ticker: tk,
+    name: meta.name || tk,
+    exch: meta.exchangeCode || 'US',
+    country: 'United States',
+    sector: sector,
+    cur: cur,
+    prov: 'LIVE',
+    source: 'tiingo',
+    sources: {
+      quote: 'tiingo',
+      profile: 'tiingo',
+      financials: hasCachedFinancials ? (cachedFinancials.sources?.financials || cachedFinancials.source || 'cached') : 'none'
+    },
+    provMap: provMap,
+    description: meta.description || `${meta.name || tk} is a publicly traded company (served via Tiingo).`,
+    ceo: 'N/A',
+    employees: 'N/A',
+    founded: 'N/A',
+    price: price,
+    chg: chg,
+    vol: vol,
+    hi52: hi52,
+    lo52: lo52,
+    beta: beta,
+    tax: tax,
+    daPct: daPct,
+    capexPct: capexPct,
+    shares: shares,
+    sharesDil: sharesDil,
+    divYield: 0,
+    hist: hist,
+    ytd: 0,
+    priorYtd: 0,
+    ebitdaYtd: 0,
+    ebitdaPriorYtd: 0,
+    ltm: ltm,
+    debt: debt,
+    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : 0,
+    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : 0,
+    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: 0, longTerm: 0 },
+    cash: cash,
+    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : 0,
+    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : cash,
+    statedMarketCap: (price * shares),
+    statedEV: (price * shares + debt - cash),
+    statedEvEbitda: (ltm.ebitda > 0) ? ((price * shares + debt - cash) / ltm.ebitda) : null,
+    avgVolume: vol || 0,
+    adv: (vol || 0) * price
+  };
+}
+
+/* =====================================================================
+   Provider Registry & Chain Orchestrator
+   ===================================================================== */
+const PROVIDERS = [
+  {
+    id: 'fmp',
+    name: 'Financial Modeling Prep',
+    role: 'primary',
+    category: 'market · financials',
+    tier: 'free (250 req/day)',
+    financials: true,
+    budget: 250,
+    envKey: 'FMP_API_KEY',
+    configured: () => !!getEnvKey('FMP_API_KEY'),
+    checkDate: checkFmpDate,
+    get requestsToday() { return fmpRequestsToday; },
+    okCount: 0,
+    errCount: 0,
+    lastSuccess: null,
+    lastError: null,
+    recordSuccess() { this.okCount++; this.lastSuccess = new Date().toISOString(); this.lastError = null; },
+    recordError(msg) { this.errCount++; this.lastError = msg; },
+    fetchCompany: async (ticker, cachedFinancials) => {
+      const data = await getNormalizedCompany(ticker);
+      return data;
+    }
+  },
+  {
+    id: 'finnhub',
+    name: 'Finnhub',
+    role: 'fallback 1',
+    category: 'market · quotes',
+    tier: 'free (60 req/min)',
+    financials: false,
+    budget: '60/min',
+    envKey: 'FINNHUB_API_KEY',
+    configured: () => !!getEnvKey('FINNHUB_API_KEY'),
+    checkDate: checkFinnhubDate,
+    get requestsToday() { return finnhubRequestsToday; },
+    isRateLimited: isFinnhubRateLimited,
+    okCount: 0,
+    errCount: 0,
+    lastSuccess: null,
+    lastError: null,
+    recordSuccess() { this.okCount++; this.lastSuccess = new Date().toISOString(); this.lastError = null; },
+    recordError(msg) { this.errCount++; this.lastError = msg; },
+    fetchCompany: fetchFinnhubCompany
+  },
+  {
+    id: 'alphavantage',
+    name: 'Alpha Vantage',
+    role: 'fallback 2',
+    category: 'market · financials',
+    tier: 'free (25 req/day)',
+    financials: true,
+    budget: 25,
+    envKey: 'ALPHAVANTAGE_API_KEY',
+    configured: () => !!getEnvKey('ALPHAVANTAGE_API_KEY'),
+    checkDate: checkAvDate,
+    get requestsToday() { return avRequestsToday; },
+    isBudgetExhausted: isAvBudgetExhausted,
+    okCount: 0,
+    errCount: 0,
+    lastSuccess: null,
+    lastError: null,
+    recordSuccess() { this.okCount++; this.lastSuccess = new Date().toISOString(); this.lastError = null; },
+    recordError(msg) { this.errCount++; this.lastError = msg; },
+    fetchCompany: fetchAlphaVantageCompany
+  },
+  {
+    id: 'polygon',
+    name: 'Polygon.io',
+    role: 'fallback 3',
+    category: 'market · quotes',
+    tier: 'free (5 req/min)',
+    financials: false,
+    budget: '5/min',
+    envKey: 'POLYGON_API_KEY',
+    configured: () => !!getEnvKey('POLYGON_API_KEY'),
+    checkDate: checkPolygonDate,
+    get requestsToday() { return polygonRequestsToday; },
+    isRateLimited: isPolygonRateLimited,
+    okCount: 0,
+    errCount: 0,
+    lastSuccess: null,
+    lastError: null,
+    recordSuccess() { this.okCount++; this.lastSuccess = new Date().toISOString(); this.lastError = null; },
+    recordError(msg) { this.errCount++; this.lastError = msg; },
+    fetchCompany: fetchPolygonCompany
+  },
+  {
+    id: 'tiingo',
+    name: 'Tiingo',
+    role: 'fallback 4',
+    category: 'market · quotes',
+    tier: 'free (1000 req/day)',
+    financials: false,
+    budget: 1000,
+    envKey: 'TIINGO_API_KEY',
+    configured: () => !!getEnvKey('TIINGO_API_KEY'),
+    checkDate: checkTiingoDate,
+    get requestsToday() { return tiingoRequestsToday; },
+    isBudgetExhausted: isTiingoBudgetExhausted,
+    okCount: 0,
+    errCount: 0,
+    lastSuccess: null,
+    lastError: null,
+    recordSuccess() { this.okCount++; this.lastSuccess = new Date().toISOString(); this.lastError = null; },
+    recordError(msg) { this.errCount++; this.lastError = msg; },
+    fetchCompany: fetchTiingoCompany
+  }
+];
+
+const companyCache = new Map();
+const COMPANY_CACHE_TTL = 60_000;
+
+async function getCompanyFromChain(ticker) {
+  const tk = ticker.toUpperCase();
+  const now = Date.now();
+  const cached = companyCache.get(tk);
+  if (cached && (now - cached.timestamp < cached.ttl)) {
+    return cached.data;
+  }
+
+  const attempts = [];
+  for (const provider of PROVIDERS) {
+    if (!provider.configured()) {
+      attempts.push({ id: provider.id, status: 'SKIPPED_NOT_CONFIGURED' });
+      continue;
+    }
+
+    if (provider.isBudgetExhausted && provider.isBudgetExhausted()) {
+      provider.recordError('BUDGET_EXHAUSTED');
+      attempts.push({ id: provider.id, status: 'SKIPPED_BUDGET_EXHAUSTED' });
+      console.warn(`[Provider Chain] ${provider.id} skipped: BUDGET_EXHAUSTED`);
+      continue;
+    }
+    if (provider.isRateLimited && provider.isRateLimited()) {
+      provider.recordError('RATE_LIMITED');
+      attempts.push({ id: provider.id, status: 'SKIPPED_RATE_LIMITED' });
+      console.warn(`[Provider Chain] ${provider.id} skipped: RATE_LIMITED`);
+      continue;
+    }
+
+    try {
+      const data = await provider.fetchCompany(tk, cached?.data);
+      if (data && data.ticker) {
+        provider.recordSuccess();
+        data.source = provider.id;
+        data.sources = data.sources || {
+          quote: provider.id,
+          profile: provider.id,
+          financials: provider.financials ? provider.id : (cached?.data?.sources?.financials || 'none')
+        };
+        companyCache.set(tk, { data, timestamp: now, ttl: COMPANY_CACHE_TTL });
+        return data;
+      }
+    } catch (err) {
+      const errMsg = err.message || 'FAILED';
+      provider.recordError(errMsg);
+      attempts.push({ id: provider.id, status: 'FAILED', error: errMsg });
+      console.warn(`[Provider Chain] ${provider.id} failed for ${tk}: ${errMsg}. Trying next...`);
+    }
+  }
+
+  // Stale cache fallback if all live providers fail
+  if (cached && cached.data) {
+    console.warn(`[Provider Chain] Serving stale cache for ${tk} (${Math.round((now - cached.timestamp)/1000)}s old)`);
+    cached.data.stale = true;
+    cached.data.staleAge = Math.round((now - cached.timestamp) / 1000);
+    return cached.data;
+  }
+
+  const err = new Error('ALL_PROVIDERS_FAILED');
+  err.status = 502;
+  err.attempts = attempts;
+  throw err;
+}
+
+async function getPeersFromChain(ticker) {
+  const tk = ticker.toUpperCase();
+  // 1. Try FMP if configured
+  if (PROVIDERS.find(p => p.id === 'fmp')?.configured()) {
+    try {
+      const peerData = await fmpAutoFetch('stock-peers', tk, 86_400_000);
+      let peers = [];
+      if (Array.isArray(peerData)) {
+        if (peerData.length > 0 && Array.isArray(peerData[0]?.peersList)) {
+          peers = peerData[0].peersList;
+        } else if (typeof peerData[0] === 'string') {
+          peers = peerData;
+        } else if (peerData[0] && typeof peerData[0]?.symbol === 'string') {
+          peers = peerData.map(p => p.symbol).filter(Boolean);
+        }
+      }
+      if (peers.length > 0) return { symbol: tk, peers, source: 'fmp' };
+    } catch (e) {
+      console.warn(`[Peers] FMP failed for ${tk}: ${e.message}`);
+    }
+  }
+
+  // 2. Try Finnhub if configured
+  const finnKey = getEnvKey('FINNHUB_API_KEY');
+  if (finnKey && !isFinnhubRateLimited()) {
+    try {
+      finnhubTimestamps.push(Date.now());
+      finnhubRequestsToday++;
+      const res = await fetch(`https://finnhub.io/api/v1/stock/peers?symbol=${encodeURIComponent(tk)}&token=${encodeURIComponent(finnKey)}`, { signal: AbortSignal.timeout(8000) });
+      if (res.ok) {
+        const peers = await res.json();
+        if (Array.isArray(peers) && peers.length > 0) {
+          return { symbol: tk, peers: peers.filter(p => p && p !== tk), source: 'finnhub' };
+        }
+      }
+    } catch (e) {
+      console.warn(`[Peers] Finnhub failed for ${tk}: ${e.message}`);
+    }
+  }
+
+  return { symbol: tk, peers: [], source: 'none' };
+}
+
+/* =====================================================================
+   FRED (Federal Reserve Economic Data, St. Louis Fed) Proxy
+   ===================================================================== */
+function getFredKey() {
+  try {
+    const envPath = path.join(__dirname, '.env');
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, 'utf8');
+      for (const line of content.split('\n')) {
+        const m = line.match(/^\s*FRED_API_KEY\s*=\s*(.*)\s*$/);
+        if (m) {
+          process.env.FRED_API_KEY = m[1].trim();
+          return process.env.FRED_API_KEY;
+        }
+      }
+    }
+  } catch {}
+  return (process.env.FRED_API_KEY && process.env.FRED_API_KEY.trim()) || '';
+}
+
+const FRED_SERIES = {
+  USD: { candidates: ['DGS10'], freq: 'daily' },
+  INR: { candidates: ['IRLTLT01INM156N', 'INDIRLTLT01STM'], freq: 'monthly' },
+  GBP: { candidates: ['IRLTLT01GBM156N'], freq: 'monthly' },
+  EUR: { candidates: ['IRLTLT01EAM156N', 'IRLTLT01EZM156N'], freq: 'monthly' },
+  JPY: { candidates: ['IRLTLT01JPM156N'], freq: 'monthly' }
+};
+
+let fredCache = {
+  data: null,
+  timestamp: 0,
+  seriesOk: []
+};
+const FRED_CACHE_TTL = 12 * 60 * 60 * 1000; // 12 hours
+
+async function fetchFredRates(forceFresh = false) {
+  const key = getFredKey();
+  if (!key) {
+    const err = new Error('FRED_NOT_CONFIGURED');
+    err.status = 503;
+    throw err;
+  }
+
+  const now = Date.now();
+  if (!forceFresh && fredCache.data && (now - fredCache.timestamp < FRED_CACHE_TTL)) {
+    return fredCache.data;
+  }
+
+  console.log('[FRED API] Fetching live risk-free rates from St. Louis Fed...');
+  const entries = Object.entries(FRED_SERIES);
+  const results = await Promise.allSettled(entries.map(async ([cur, info]) => {
+    for (const sid of info.candidates) {
+      try {
+        const url = `https://api.stlouisfed.org/fred/series/observations?series_id=${sid}&api_key=${encodeURIComponent(key)}&file_type=json&sort_order=desc&limit=5`;
+        const res = await fetch(url, { signal: AbortSignal.timeout(10000) });
+        if (!res.ok) continue;
+        const json = await res.json();
+        for (const obs of json.observations || []) {
+          if (obs && obs.value && obs.value !== '.' && !isNaN(parseFloat(obs.value))) {
+            const rate = parseFloat(obs.value) / 100;
+            return [cur, {
+              rate: Number(rate.toFixed(6)),
+              asOf: obs.date,
+              series: sid,
+              freq: info.freq
+            }];
+          }
+        }
+      } catch (err) {
+        // try next candidate
+      }
+    }
+    throw new Error(`No valid observations for ${cur}`);
+  }));
+
+  const normalized = {};
+  const seriesOk = [];
+  for (const r of results) {
+    if (r.status === 'fulfilled' && r.value) {
+      const [cur, val] = r.value;
+      normalized[cur] = val;
+      seriesOk.push(cur);
+    } else if (r.status === 'rejected') {
+      console.warn('[FRED API] Series fetch failed:', r.reason?.message || r.reason);
+    }
+  }
+
+  if (seriesOk.length === 0) {
+    const err = new Error('FRED_UNAVAILABLE');
+    err.status = 502;
+    throw err;
+  }
+
+  fredCache = {
+    data: normalized,
+    timestamp: Date.now(),
+    seriesOk
+  };
+  return normalized;
+}
+
+/* =====================================================================
+   SEC EDGAR Proxy (Filings & Submissions)
+   ===================================================================== */
+function getSecUserAgent() {
+  try {
+    const envPath = path.join(__dirname, '.env');
+    if (fs.existsSync(envPath)) {
+      const content = fs.readFileSync(envPath, 'utf8');
+      for (const line of content.split('\n')) {
+        const m = line.match(/^\s*SEC_USER_AGENT\s*=\s*(.*)\s*$/);
+        if (m) {
+          process.env.SEC_USER_AGENT = m[1].trim();
+          return process.env.SEC_USER_AGENT;
+        }
+      }
+    }
+  } catch {}
+  return (process.env.SEC_USER_AGENT && process.env.SEC_USER_AGENT.trim()) || '';
+}
+
+function validateSecUserAgent(ua) {
+  if (!ua) return { configured: false, userAgentOk: false };
+  const lower = ua.toLowerCase();
+  if (lower.includes('example.com') || !lower.includes('@') || !lower.includes('(') || !lower.includes(')')) {
+    return { configured: false, userAgentOk: false };
+  }
+  return { configured: true, userAgentOk: true };
+}
+
+let edgarRequestsToday = 0;
+let edgarCounterDate = new Date().toISOString().slice(0, 10);
+
+function checkEdgarDate() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== edgarCounterDate) {
+    edgarRequestsToday = 0;
+    edgarCounterDate = today;
+  }
+}
+
+const edgarTimestamps = [];
+let edgarQueue = Promise.resolve();
+
+async function fetchEdgar(url) {
+  const ua = getSecUserAgent();
+  const v = validateSecUserAgent(ua);
+  if (!v.configured) {
+    const err = new Error('EDGAR_NOT_CONFIGURED');
+    err.status = 503;
+    throw err;
+  }
+
+  return edgarQueue = edgarQueue.then(async () => {
+    const now = Date.now();
+    while (edgarTimestamps.length > 0 && (now - edgarTimestamps[0] >= 1000)) {
+      edgarTimestamps.shift();
+    }
+    if (edgarTimestamps.length >= 8) {
+      const waitMs = 1000 - (now - edgarTimestamps[0]) + 25;
+      await new Promise(r => setTimeout(r, waitMs));
+    }
+    edgarTimestamps.push(Date.now());
+    checkEdgarDate();
+    edgarRequestsToday++;
+
+    const res = await fetch(url, {
+      headers: {
+        'User-Agent': ua,
+        'Accept': 'application/json'
+      },
+      signal: AbortSignal.timeout(15000)
+    });
+
+    if (!res.ok) {
+      const err = new Error(`EDGAR HTTP ${res.status}`);
+      err.status = res.status;
+      throw err;
+    }
+    return res.json();
+  });
+}
+
+let tickerCikCache = {
+  data: null,
+  timestamp: 0
+};
+const TICKER_CIK_TTL = 24 * 60 * 60 * 1000; // 24 hours
+
+async function getTickerCikMap() {
+  const now = Date.now();
+  if (tickerCikCache.data && (now - tickerCikCache.timestamp < TICKER_CIK_TTL)) {
+    return tickerCikCache.data;
+  }
+
+  console.log('[EDGAR API] Fetching canonical company_tickers.json from SEC...');
+  const data = await fetchEdgar('https://www.sec.gov/files/company_tickers.json');
+  const map = new Map();
+  for (const item of Object.values(data || {})) {
+    if (item && item.ticker && item.cik_str != null) {
+      map.set(String(item.ticker).toUpperCase(), {
+        cik: String(item.cik_str).padStart(10, '0'),
+        cikInt: item.cik_str,
+        title: item.title
+      });
+    }
+  }
+  tickerCikCache = { data: map, timestamp: Date.now() };
+  return map;
+}
+
+const submissionsCache = new Map();
+const SUBMISSIONS_TTL = 60 * 60 * 1000; // 1 hour
+
+const FORM_LABELS = {
+  '10-K': 'Annual Report',
+  '10-K/A': 'Annual Report (Amended)',
+  '10-Q': 'Quarterly Results',
+  '10-Q/A': 'Quarterly Results (Amended)',
+  '8-K': 'Current Report',
+  '8-K/A': 'Current Report (Amended)',
+  'DEF 14A': 'Proxy Statement',
+  '4': 'Insider Transaction',
+  'S-1': 'Registration Statement',
+  'S-1/A': 'Registration (Amended)',
+  'F-1': 'Registration Statement',
+  '13D': 'Beneficial Ownership',
+  '13G': 'Beneficial Ownership',
+  '13F-HR': 'Institutional Holdings',
+  '6-K': 'Foreign Issuer Report',
+  '20-F': 'Annual Report (Foreign)'
+};
+
+function formatFileSize(bytes) {
+  if (!bytes || isNaN(bytes)) return 'N/A';
+  if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + 'MB';
+  if (bytes >= 1024) return (bytes / 1024).toFixed(0) + 'KB';
+  return bytes + 'B';
+}
+
+async function getNormalizedFilings(ticker) {
+  const tk = ticker.toUpperCase();
+  const cikMap = await getTickerCikMap();
+  const match = cikMap.get(tk);
+  if (!match) {
+    return { ticker: tk, companyName: '', cik: '', filings: [], reason: 'NOT_IN_EDGAR' };
+  }
+
+  const now = Date.now();
+  const cached = submissionsCache.get(match.cik);
+  if (cached && (now - cached.timestamp < SUBMISSIONS_TTL)) {
+    return cached.data;
+  }
+
+  console.log(`[EDGAR API] Fetching filings for ${tk} (CIK ${match.cik})...`);
+  const sub = await fetchEdgar(`https://data.sec.gov/submissions/CIK${match.cik}.json`);
+  const recent = sub.filings?.recent;
+  const filings = [];
+
+  if (recent && Array.isArray(recent.accessionNumber)) {
+    const total = recent.accessionNumber.length;
+    const limit = Math.min(20, total);
+    for (let i = 0; i < limit; i++) {
+      const acc = recent.accessionNumber[i];
+      const accNoDashes = acc.replace(/-/g, '');
+      const primaryDoc = recent.primaryDocument[i];
+      const form = recent.form[i] || 'Filing';
+      const desc = FORM_LABELS[form] || recent.primaryDocDescription[i] || form;
+      const filed = recent.filingDate[i] || '';
+      const period = recent.reportDate[i] || filed;
+      const size = formatFileSize(recent.size[i]);
+      const url = `https://www.sec.gov/Archives/edgar/data/${match.cikInt}/${accNoDashes}/${primaryDoc}`;
+
+      filings.push({
+        form,
+        desc,
+        filed,
+        period,
+        size,
+        url,
+        accession: acc
+      });
+    }
+  }
+
+  const normalized = {
+    ticker: tk,
+    companyName: sub.name || match.title || tk,
+    cik: match.cik,
+    filings
+  };
+  submissionsCache.set(match.cik, { data: normalized, timestamp: Date.now() });
+  return normalized;
+}
+
+/* =====================================================================
+   NewsAPI & Deterministic Lexicon Tagging
+   ===================================================================== */
+let newsRequestsToday = 0;
+let newsCounterDate = new Date().toISOString().slice(0, 10);
+let newsLastSuccess = null;
+let newsLastError = null;
+let newsOkCount = 0;
+let newsErrCount = 0;
+const newsCache = new Map();
+const NEWS_CACHE_TTL = 10 * 60 * 1000; // 10 minutes
+const marketNewsCache = { data: null, timestamp: 0 };
+
+function checkNewsDate() {
+  const today = new Date().toISOString().slice(0, 10);
+  if (today !== newsCounterDate) {
+    newsRequestsToday = 0;
+    newsCounterDate = today;
+  }
+}
+
+function isNewsBudgetExhausted() {
+  checkNewsDate();
+  return newsRequestsToday >= 100;
+}
+
+const POS_WORDS = new Set([
+  'beat', 'beats', 'beating', 'surpass', 'surpassed', 'top', 'topped', 'topping',
+  'upgrade', 'upgraded', 'growth', 'grow', 'growing', 'surge', 'surged', 'surging',
+  'record', 'profit', 'profitable', 'bullish', 'outperform', 'outperformed',
+  'dividend hike', 'strong', 'soar', 'soars', 'soared', 'rebound', 'gain', 'gains',
+  'expansion', 'expanded', 'positive', 'breakthrough', 'resilient', 'win', 'wins',
+  'climb', 'climbed', 'rally', 'rallies', 'upward'
+]);
+
+const NEG_WORDS = new Set([
+  'miss', 'misses', 'missed', 'missing', 'lawsuit', 'sue', 'sued', 'suing',
+  'downgrade', 'downgraded', 'recall', 'recalled', 'probe', 'probed', 'probing',
+  'layoff', 'layoffs', 'loss', 'losses', 'plunge', 'plunged', 'plunging',
+  'bearish', 'underperform', 'subpoena', 'fraud', 'investigation', 'debt crisis',
+  'default', 'weak', 'weakness', 'slump', 'slumps', 'warning', 'warns', 'warned',
+  'fine', 'fined', 'penalty', 'scrutiny', 'fall', 'falling', 'slashed', 'drop',
+  'drops', 'dropped', 'litigation', 'decline', 'declines', 'declined', 'downward'
+]);
+
+function scoreSentiment(text) {
+  if (!text || typeof text !== 'string') return { sentiment: 'NEUTRAL', sentimentScore: 0 };
+  const words = text.toLowerCase().match(/\b[a-z]{3,}\b/g) || [];
+  let pos = 0, neg = 0;
+  for (const w of words) {
+    if (POS_WORDS.has(w)) pos++;
+    if (NEG_WORDS.has(w)) neg++;
+  }
+  const raw = pos - neg;
+  const sentiment = raw > 0 ? 'POSITIVE' : (raw < 0 ? 'NEGATIVE' : 'NEUTRAL');
+  const sentimentScore = Math.max(-1, Math.min(1, raw / 4));
+  return { sentiment, sentimentScore };
+}
+
+function classifyTopic(text) {
+  if (!text || typeof text !== 'string') return 'MACRO';
+  const t = text.toLowerCase();
+  if (/\b(earnings|quarterly|results|revenue|ebitda|profit|eps|guidance|q1|q2|q3|q4|fiscal)\b/.test(t)) return 'EARNINGS';
+  if (/\b(m&a|merger|acquisition|acquire|acquires|acquired|takeover|buyout|bid|deal|spin-off|divest)\b/.test(t)) return 'M&A';
+  if (/\b(regulation|regulatory|sec|antitrust|ftc|doj|compliance|ban|sanction|monopoly)\b/.test(t)) return 'REGULATION';
+  if (/\b(lawsuit|litigation|sued|court|judge|settlement|patent dispute|trial|legal|appeal)\b/.test(t)) return 'LITIGATION';
+  if (/\b(dividend|buyback|share repurchase|debt offering|bond|capex|capital expenditure|credit rating|refinanc)\b/.test(t)) return 'CAPITAL ALLOCATION';
+  if (/\b(ceo|cfo|executive|board|director|appoint|resigns|resigned|step down|succession|leadership)\b/.test(t)) return 'MANAGEMENT';
+  if (/\b(launch|product|chip|ai|feature|platform|device|unveil|release|technology|service)\b/.test(t)) return 'PRODUCT';
+  return 'MACRO';
+}
+
+function formatRelativeTime(dateStr) {
+  try {
+    const diffMs = Date.now() - new Date(dateStr).getTime();
+    const diffHrs = Math.floor(diffMs / 3600000);
+    const diffMins = Math.floor(diffMs / 60000);
+    if (diffMins < 60) return `${Math.max(1, diffMins)}m ago`;
+    if (diffHrs < 24) return `${diffHrs}h ago`;
+    const diffDays = Math.floor(diffHrs / 24);
+    if (diffDays < 7) return `${diffDays}d ago`;
+    return dateStr.slice(0, 10);
+  } catch {
+    return dateStr || '';
+  }
+}
+
+function normalizeArticle(raw) {
+  const rawTitle = raw.title || 'Untitled';
+  const cleanTitle = rawTitle.replace(/\s+-\s+[^-]+$/, '').trim();
+  const textForScoring = `${cleanTitle} ${raw.description || ''}`;
+  const { sentiment, sentimentScore } = scoreSentiment(textForScoring);
+  const topic = classifyTopic(textForScoring);
+
+  return {
+    headline: cleanTitle,
+    source: raw.source?.name || 'NewsAPI',
+    publishedAt: raw.publishedAt || new Date().toISOString(),
+    timeAgo: formatRelativeTime(raw.publishedAt),
+    url: raw.url || '#',
+    summary: raw.description || '',
+    topic: topic,
+    sentiment: sentiment,
+    sentimentScore: sentimentScore,
+    prov: 'REPORTED'
+  };
+}
+
+function getCompanyName(ticker) {
+  const tk = ticker.toUpperCase();
+  const cached = companyCache.get(tk);
+  if (cached && cached.data && cached.data.name && cached.data.name !== tk) {
+    return cached.data.name;
+  }
+  const KNOWN_NAMES = {
+    'AAPL': 'Apple',
+    'MSFT': 'Microsoft',
+    'GOOGL': 'Alphabet',
+    'GOOG': 'Alphabet',
+    'NVDA': 'NVIDIA',
+    'AMZN': 'Amazon',
+    'META': 'Meta',
+    'TSLA': 'Tesla',
+    'IBM': 'IBM',
+    'IDEA': 'Vodafone Idea',
+    'RELIANCE': 'Reliance Industries',
+    'TCS': 'Tata Consultancy Services',
+    'HDFCBANK': 'HDFC Bank',
+    'INFY': 'Infosys',
+    'BHARTIARTL': 'Bharti Airtel'
+  };
+  return KNOWN_NAMES[tk] || tk;
+}
+
+async function fetchNewsArticles(ticker, companyName) {
+  const key = getEnvKey('NEWS_API_KEY');
+  if (!key) {
+    const err = new Error('NEWS_NOT_CONFIGURED');
+    err.status = 503;
+    throw err;
+  }
+
+  checkNewsDate();
+  const tk = ticker ? ticker.toUpperCase() : '';
+  const now = Date.now();
+
+  if (tk && newsCache.has(tk)) {
+    const cached = newsCache.get(tk);
+    if (now - cached.timestamp < NEWS_CACHE_TTL) {
+      return cached.data;
+    }
+  }
+
+  if (isNewsBudgetExhausted()) {
+    if (tk && newsCache.has(tk)) {
+      return { ...newsCache.get(tk).data, stale: true, staleReason: 'BUDGET_EXHAUSTED' };
+    }
+    const err = new Error('BUDGET_EXHAUSTED');
+    err.status = 429;
+    throw err;
+  }
+
+  let query = '';
+  if (companyName && tk && companyName.toUpperCase() !== tk) {
+    query = `"${companyName}" OR ${tk}`;
+  } else if (tk) {
+    query = tk;
+  } else {
+    query = 'business';
+  }
+
+  const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&language=en&sortBy=publishedAt&pageSize=20`;
+
+  newsRequestsToday++;
+  let res;
+  try {
+    res = await fetch(url, {
+      headers: { 'X-Api-Key': key },
+      signal: AbortSignal.timeout(8000)
+    });
+  } catch (netErr) {
+    newsLastError = netErr.message || 'NETWORK_TIMEOUT';
+    newsErrCount++;
+    if (tk && newsCache.has(tk)) {
+      return { ...newsCache.get(tk).data, stale: true, staleReason: 'TIMEOUT' };
+    }
+    throw netErr;
+  }
+
+  if (res.status === 429) {
+    newsLastError = 'RATE_LIMITED';
+    newsErrCount++;
+    if (tk && newsCache.has(tk)) {
+      return { ...newsCache.get(tk).data, stale: true, staleReason: 'RATE_LIMITED' };
+    }
+    const err = new Error('RATE_LIMITED');
+    err.status = 429;
+    throw err;
+  }
+
+  if (res.status === 426) {
+    newsLastError = 'UPGRADE_REQUIRED_LOCALHOST_ONLY';
+    newsErrCount++;
+    const err = new Error('NEWSAPI_LOCALHOST_ONLY');
+    err.status = 426;
+    throw err;
+  }
+
+  if (!res.ok) {
+    newsLastError = `UPSTREAM_ERROR_${res.status}`;
+    newsErrCount++;
+    if (tk && newsCache.has(tk)) {
+      return { ...newsCache.get(tk).data, stale: true, staleReason: 'UPSTREAM_ERROR' };
+    }
+    const err = new Error(`NEWS_UPSTREAM_ERROR_${res.status}`);
+    err.status = 502;
+    throw err;
+  }
+
+  const json = await res.json();
+  const rawArticles = Array.isArray(json.articles) ? json.articles : [];
+  const normalizedArticles = rawArticles.map(normalizeArticle);
+
+  const result = {
+    symbol: tk,
+    companyName: companyName || tk,
+    articles: normalizedArticles,
+    totalResults: json.totalResults || normalizedArticles.length,
+    prov: 'REPORTED',
+    stale: false
+  };
+
+  newsLastSuccess = new Date().toISOString();
+  newsLastError = null;
+  newsOkCount++;
+
+  if (tk) {
+    newsCache.set(tk, { data: result, timestamp: now });
+  }
+
+  return result;
+}
+
+async function fetchMarketNews() {
+  const key = getEnvKey('NEWS_API_KEY');
+  if (!key) {
+    const err = new Error('NEWS_NOT_CONFIGURED');
+    err.status = 503;
+    throw err;
+  }
+  checkNewsDate();
+  const now = Date.now();
+  if (marketNewsCache.data && (now - marketNewsCache.timestamp < 15 * 60 * 1000)) {
+    return marketNewsCache.data;
+  }
+
+  if (isNewsBudgetExhausted()) {
+    if (marketNewsCache.data) return { ...marketNewsCache.data, stale: true };
+    const err = new Error('BUDGET_EXHAUSTED');
+    err.status = 429;
+    throw err;
+  }
+
+  newsRequestsToday++;
+  const url = `https://newsapi.org/v2/top-headlines?category=business&language=en&pageSize=20`;
+  const res = await fetch(url, {
+    headers: { 'X-Api-Key': key },
+    signal: AbortSignal.timeout(8000)
+  });
+
+  if (!res.ok) {
+    if (marketNewsCache.data) return { ...marketNewsCache.data, stale: true };
+    const err = new Error(`NEWS_UPSTREAM_ERROR_${res.status}`);
+    err.status = res.status === 429 ? 429 : 502;
+    throw err;
+  }
+
+  const json = await res.json();
+  const rawArticles = Array.isArray(json.articles) ? json.articles : [];
+  const normalizedArticles = rawArticles.map(normalizeArticle);
+  const result = {
+    category: 'business',
+    articles: normalizedArticles,
+    prov: 'REPORTED',
+    stale: false
+  };
+  marketNewsCache.data = result;
+  marketNewsCache.timestamp = now;
+  return result;
+}
+
+/* =====================================================================
+   Analyst Estimates — FMP /stable/analyst-estimates (Section 1.1)
+   ===================================================================== */
+const estimatesCache = new Map();    // ticker → { data, timestamp }
+const estimatesInFlight = new Map(); // ticker → Promise  (single-flight dedup)
+
+const ESTIMATES_TTL_MS   = 30 * 60 * 1000; // 30 min
+const ESTIMATES_ERR_TTL  =  2 * 60 * 1000; //  2 min — don't re-hammer on error
+
+async function getAnalystEstimates(ticker) {
+  const tk = ticker.toUpperCase();
+  const key = getFmpKey();
+
+  if (!key) {
+    return { error: 'NOT_CONFIGURED', reason: 'Set FMP_API_KEY server-side', ticker: tk };
+  }
+
+  const now = Date.now();
+  const cached = estimatesCache.get(tk);
+
+  // Serve stale immediately and refresh in background (stale-while-revalidate)
+  if (cached) {
+    const ageMs  = now - cached.timestamp;
+    const ageMin = Math.round(ageMs / 60000);
+    if (ageMs < ESTIMATES_TTL_MS) {
+      // Fresh — serve as-is
+      return { ...cached.data, stale: false, ageMin: 0 };
+    } else if (cached.data && !cached.data.error) {
+      // Stale but valid — serve stale, kick background refresh
+      setImmediate(() => _fetchEstimatesUpstream(tk, key).catch(() => {}));
+      return { ...cached.data, stale: true, ageMin };
+    } else if (ageMs < ESTIMATES_ERR_TTL) {
+      // Cached error within cooldown — return it
+      return cached.data;
+    }
+  }
+
+  // Single-flight: if a request for this ticker is already in-flight, share it
+  if (estimatesInFlight.has(tk)) {
+    return await estimatesInFlight.get(tk);
+  }
+
+  const promise = _fetchEstimatesUpstream(tk, key);
+  estimatesInFlight.set(tk, promise);
+  try {
+    return await promise;
+  } finally {
+    estimatesInFlight.delete(tk);
+  }
+}
+
+async function _fetchEstimatesUpstream(tk, key) {
+  const now = Date.now();
+  const baseUrl = `https://financialmodelingprep.com/stable/analyst-estimates?symbol=${encodeURIComponent(tk)}&period=annual&apikey=${encodeURIComponent(key)}`;
+
+  let rawBody;
+  try {
+    recordFmpCall();
+    const res = await fetch(baseUrl, { signal: AbortSignal.timeout(8000) });
+    if (res.status === 402) {
+      const body = { error: 'UPGRADE_REQUIRED', reason: 'Analyst estimates for this ticker require an FMP paid plan', ticker: tk };
+      estimatesCache.set(tk, { data: body, timestamp: now });
+      return body;
+    }
+    if (res.status === 429) {
+      const cached = estimatesCache.get(tk);
+      if (cached && cached.data && !cached.data.error) {
+        const ageMin = Math.round((now - cached.timestamp) / 60000);
+        return { ...cached.data, stale: true, ageMin };
+      }
+      return { error: 'RATE_LIMITED', reason: 'FMP daily budget exhausted', ticker: tk };
+    }
+    if (!res.ok) {
+      const body = { error: 'NO_COVERAGE', reason: `No forward analyst estimates for ${tk} on FMP`, ticker: tk };
+      estimatesCache.set(tk, { data: body, timestamp: now });
+      return body;
+    }
+    rawBody = await res.json();
+  } catch (e) {
+    const cached = estimatesCache.get(tk);
+    if (cached && cached.data && !cached.data.error) {
+      const ageMin = Math.round((now - cached.timestamp) / 60000);
+      return { ...cached.data, stale: true, ageMin };
+    }
+    return { error: 'UPSTREAM_ERROR', reason: 'FMP unreachable', ticker: tk };
+  }
+
+  if (!Array.isArray(rawBody) || rawBody.length === 0) {
+    const body = { error: 'NO_COVERAGE', reason: `No forward analyst estimates for ${tk} on FMP`, ticker: tk };
+    estimatesCache.set(tk, { data: body, timestamp: now });
+    return body;
+  }
+
+  // Filter to forward years only, take first 3
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const forward = rawBody.filter(e => e.date > todayStr).slice(0, 3);
+
+  if (forward.length === 0) {
+    const body = { error: 'NO_COVERAGE', reason: `No forward analyst estimates for ${tk} on FMP`, ticker: tk };
+    estimatesCache.set(tk, { data: body, timestamp: now });
+    return body;
+  }
+
+  // Map fields exactly as verified in pre-flight
+  const years = forward.map((e, i) => {
+    const year = parseInt(e.date.slice(0, 4), 10);
+    const obj = {
+      label: `FY+${i + 1}`,
+      fiscalYear: year,
+      date: e.date,
+      revision: null
+    };
+    // Revenue — present in all covered tickers
+    if (e.revenueAvg != null) {
+      obj.revenue = { low: e.revenueLow, avg: e.revenueAvg, high: e.revenueHigh, prov: 'REPORTED' };
+    }
+    // EBITDA — present in pre-flight (verified)
+    if (e.ebitdaAvg != null) {
+      obj.ebitda = { low: e.ebitdaLow, avg: e.ebitdaAvg, high: e.ebitdaHigh, prov: 'REPORTED' };
+    }
+    // EPS
+    if (e.epsAvg != null) {
+      obj.eps = { low: e.epsLow, avg: e.epsAvg, high: e.epsHigh, prov: 'REPORTED' };
+    }
+    // Analyst counts (partial presence allowed)
+    const analysts = {};
+    if (e.numAnalystsRevenue != null) analysts.revenue = e.numAnalystsRevenue;
+    if (e.numAnalystsEps     != null) analysts.eps     = e.numAnalystsEps;
+    if (Object.keys(analysts).length > 0) obj.analysts = analysts;
+    return obj;
+  });
+
+  // Price-target consensus — secondary call, non-fatal
+  let priceTarget = null;
+  try {
+    recordFmpCall();
+    const ptRes = await fetch(
+      `https://financialmodelingprep.com/stable/price-target-consensus?symbol=${encodeURIComponent(tk)}&apikey=${encodeURIComponent(key)}`,
+      { signal: AbortSignal.timeout(6000) }
+    );
+    if (ptRes.ok) {
+      const ptBody = await ptRes.json();
+      const pt = Array.isArray(ptBody) ? ptBody[0] : ptBody;
+      if (pt && pt.targetConsensus != null) {
+        priceTarget = {
+          low:    pt.targetLow    ?? null,
+          avg:    pt.targetConsensus,
+          median: pt.targetMedian ?? null,
+          high:   pt.targetHigh   ?? null,
+          prov:   'REPORTED'
+        };
+      }
+    }
+  } catch { /* non-fatal */ }
+
+  const body = {
+    ticker: tk,
+    source: 'fmp',
+    lastUpdated: new Date(now).toISOString(),
+    stale: false,
+    ageMin: 0,
+    years,
+    ...(priceTarget ? { priceTarget } : {})
+  };
+
+  estimatesCache.set(tk, { data: body, timestamp: now });
+  return body;
+}
+
+/* =====================================================================
+   Recommendation Trend — Finnhub (Section 1.2)
+   ===================================================================== */
+const recCache = new Map();    // ticker → { data, timestamp }
+const recInFlight = new Map(); // ticker → Promise
+const REC_TTL_MS = 60 * 60 * 1000; // 1h
+
+async function getFinnhubRecommendation(ticker) {
+  const tk = ticker.toUpperCase();
+  const key = getEnvKey('FINNHUB_API_KEY');
+  if (!key) return { error: 'UNAVAILABLE' };
+
+  const now = Date.now();
+  const cached = recCache.get(tk);
+  if (cached && (now - cached.timestamp) < REC_TTL_MS) {
+    return cached.data;
+  }
+
+  if (recInFlight.has(tk)) return await recInFlight.get(tk);
+
+  const promise = (async () => {
+    try {
+      if (isFinnhubRateLimited()) throw new Error('RATE_LIMITED');
+      finnhubTimestamps.push(Date.now());
+      finnhubRequestsToday++;
+      const res = await fetch(
+        `https://finnhub.io/api/v1/stock/recommendation?symbol=${encodeURIComponent(tk)}&token=${encodeURIComponent(key)}`,
+        { signal: AbortSignal.timeout(6000) }
+      );
+      if (!res.ok) return { error: 'UNAVAILABLE' };
+      const raw = await res.json();
+      if (!Array.isArray(raw) || raw.length === 0) return { error: 'UNAVAILABLE' };
+
+      // Last 3 months, oldest first
+      const months = raw.slice(0, 3).reverse().map(m => ({
+        period: m.period,
+        strongBuy: m.strongBuy,
+        buy: m.buy,
+        hold: m.hold,
+        sell: m.sell,
+        strongSell: m.strongSell,
+        prov: 'REPORTED'
+      }));
+      const body = { ticker: tk, source: 'finnhub', months };
+      recCache.set(tk, { data: body, timestamp: now });
+      return body;
+    } catch {
+      return { error: 'UNAVAILABLE' };
+    }
+  })();
+
+  recInFlight.set(tk, promise);
+  try { return await promise; } finally { recInFlight.delete(tk); }
+}
+
+/* =====================================================================
+   Market Indices — FMP per-symbol (Section 1.3)
+   ===================================================================== */
+// 5 live symbols (verified in pre-flight); 3 permanently premium-gated on this plan.
+// To enable NSEI/BSESN/GDAXI after an FMP upgrade: move them to LIVE_INDEX_SYMBOLS.
+const LIVE_INDEX_SYMBOLS = [
+  { symbol: '^GSPC',  name: 'S&P 500',   ccy: 'USD' },
+  { symbol: '^DJI',   name: 'DOW Jones', ccy: 'USD' },
+  { symbol: '^IXIC',  name: 'NASDAQ',    ccy: 'USD' },
+  { symbol: '^FTSE',  name: 'FTSE 100',  ccy: 'GBP' },
+  { symbol: '^N225',  name: 'NIKKEI 225',ccy: 'JPY' }
+];
+const PREMIUM_INDEX_TILES = [
+  { symbol: '^NSEI',  name: 'NIFTY 50',  unavailable: true, reason: 'premium' },
+  { symbol: '^BSESN', name: 'SENSEX',    unavailable: true, reason: 'premium' },
+  { symbol: '^GDAXI', name: 'DAX',       unavailable: true, reason: 'premium' }
+];
+// Home-grid order: US first, then Europe/Asia, then India-tagged unavailables
+const INDEX_ORDER = ['^GSPC', '^DJI', '^IXIC', '^NSEI', '^BSESN', '^FTSE', '^GDAXI', '^N225'];
+
+let indicesCache = { data: null, timestamp: 0 };
+let indicesLastFetchTime = 0; // wall-clock guard
+let indicesInFlight = null;
+const INDICES_TTL_MS     = 5 * 60 * 1000;  // 5 min SWR
+const INDICES_MIN_GAP_MS = 60 * 1000;       // 60s minimum between upstream refreshes
+
+async function getMarketIndices() {
+  const key = getFmpKey();
+  if (!key) {
+    // Return structure even when unconfigured so UI can render UNAVAILABLE tiles
+    return buildIndexResponse(null);
+  }
+
+  const now = Date.now();
+
+  // Serve stale + background refresh (SWR)
+  if (indicesCache.data) {
+    const ageMs = now - indicesCache.timestamp;
+    if (ageMs < INDICES_TTL_MS) {
+      return { ...indicesCache.data, stale: false };
+    }
+    // Stale: serve immediately, trigger background refresh if gap allows
+    const canRefresh = (now - indicesLastFetchTime) >= INDICES_MIN_GAP_MS;
+    if (canRefresh && !indicesInFlight) {
+      setImmediate(() => _fetchIndicesUpstream(key).catch(() => {}));
+    }
+    const ageMin = Math.round(ageMs / 60000);
+    return { ...indicesCache.data, stale: true, ageMin };
+  }
+
+  // Cold — must wait for first fetch
+  if (indicesInFlight) return await indicesInFlight;
+
+  indicesInFlight = _fetchIndicesUpstream(key);
+  try { return await indicesInFlight; } finally { indicesInFlight = null; }
+}
+
+async function _fetchIndicesUpstream(key) {
+  indicesLastFetchTime = Date.now();
+  const now = indicesLastFetchTime;
+
+  // Parallel calls for the 5 live symbols
+  const results = await Promise.all(
+    LIVE_INDEX_SYMBOLS.map(async ({ symbol, name, ccy }) => {
+      try {
+        recordFmpCall();
+        const res = await fetch(
+          `https://financialmodelingprep.com/stable/quote?symbol=${encodeURIComponent(symbol)}&apikey=${encodeURIComponent(key)}`,
+          { signal: AbortSignal.timeout(8000) }
+        );
+        if (!res.ok) return { symbol, name, ccy, unavailable: true, reason: `HTTP ${res.status}` };
+        const body = await res.json();
+        const q = Array.isArray(body) ? body[0] : body;
+        if (!q || q.price == null) return { symbol, name, ccy, unavailable: true, reason: 'no data' };
+        return {
+          symbol,
+          name: q.name || name,
+          ccy,
+          price: q.price,
+          change: q.change,
+          changesPercentage: q.changePercentage ?? q.changesPercentage ?? null,
+          asOf: new Date(now).toISOString(),
+          stale: false
+        };
+      } catch {
+        return { symbol, name, ccy, unavailable: true, reason: 'fetch error' };
+      }
+    })
+  );
+
+  const liveMap = new Map(results.map(r => [r.symbol, r]));
+  const data = buildIndexResponse(liveMap);
+  indicesCache = { data, timestamp: now };
+  return { ...data, stale: false };
+}
+
+function buildIndexResponse(liveMap) {
+  const premiumMap = new Map(PREMIUM_INDEX_TILES.map(t => [t.symbol, t]));
+  const tiles = INDEX_ORDER.map(sym => {
+    if (liveMap && liveMap.has(sym)) return liveMap.get(sym);
+    if (premiumMap.has(sym)) return premiumMap.get(sym);
+    // Live symbol not yet fetched (liveMap null = unconfigured)
+    const live = LIVE_INDEX_SYMBOLS.find(l => l.symbol === sym);
+    return live
+      ? { symbol: sym, name: live.name, ccy: live.ccy, unavailable: true, reason: liveMap ? 'fetch error' : 'not_configured' }
+      : { symbol: sym, unavailable: true, reason: 'unknown' };
+  });
+  return { indices: tiles, asOf: new Date().toISOString() };
+}
+
+const server = http.createServer(async (req, res) => {
+  const cors = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+    'Content-Type': 'application/json'
+  };
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, cors);
+    return res.end();
+  }
+
+  if (req.method === 'GET' && req.url === '/api/status') {
+    res.writeHead(200, cors);
+    return res.end(JSON.stringify({
+      configured: true,
+      provider: 'NVIDIA NIM',
+      status: 'CONFIGURED · NVIDIA NIM',
+      activeModel: activeModel || MODELS[0]
+    }));
+  }
+
+  /* --- Route: Providers Status --- */
+  if (req.method === 'GET' && req.url === '/api/providers/status') {
+    checkNewsDate();
+    const list = PROVIDERS.map(p => {
+      p.checkDate?.();
+      const isRateLimited = p.isRateLimited ? p.isRateLimited() : false;
+      const isBudgetExhausted = p.isBudgetExhausted ? p.isBudgetExhausted() : false;
+      return {
+        id: p.id,
+        name: p.name,
+        role: p.role,
+        category: p.category,
+        tier: p.tier,
+        configured: p.configured(),
+        financials: p.financials,
+        budget: p.budget,
+        requestsToday: p.requestsToday || 0,
+        rateLimited: isRateLimited || isBudgetExhausted,
+        okCount: p.okCount || 0,
+        errCount: p.errCount || 0,
+        lastSuccess: p.lastSuccess,
+        lastError: p.lastError
+      };
+    });
+
+    // Append NewsAPI status
+    list.push({
+      id: 'newsapi',
+      name: 'NewsAPI',
+      role: 'news vertical',
+      category: 'news',
+      tier: 'free dev (100 req/day · localhost)',
+      configured: Boolean(getEnvKey('NEWS_API_KEY')),
+      financials: false,
+      budget: 100,
+      requestsToday: newsRequestsToday,
+      rateLimited: isNewsBudgetExhausted(),
+      okCount: newsOkCount,
+      errCount: newsErrCount,
+      lastSuccess: newsLastSuccess,
+      lastError: newsLastError
+    });
+
+    res.writeHead(200, cors);
+    return res.end(JSON.stringify(list));
+  }
+
+  /* --- Route 1: FMP Status (legacy compatibility) --- */
+  if (req.method === 'GET' && req.url === '/api/fmp/status') {
+    checkFmpDate();
+    const fmpP = PROVIDERS.find(p => p.id === 'fmp');
+    res.writeHead(200, cors);
+    return res.end(JSON.stringify({
+      configured: fmpP ? fmpP.configured() : Boolean(getFmpKey()),
+      requestsToday: fmpP ? fmpP.requestsToday : fmpRequestsToday
+    }));
+  }
+
+  /* --- Route 3: Peers (:ticker) --- */
+  const peersMatch = req.method === 'GET' && req.url.match(/^\/api\/peers\/([a-zA-Z0-9._-]+)$/);
+  if (peersMatch) {
+    const ticker = peersMatch[1].toUpperCase();
+    try {
+      const result = await getPeersFromChain(ticker);
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(result));
+    } catch (err) {
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify({ symbol: ticker, peers: [], error: err.message || 'PEERS_UNAVAILABLE' }));
+    }
+  }
+
+  /* --- Route 2: Company (:ticker) --- */
+  const companyMatch = req.method === 'GET' && req.url.match(/^\/api\/company\/([a-zA-Z0-9._-]+)$/);
+  if (companyMatch) {
+    const ticker = companyMatch[1].toUpperCase();
+    try {
+      const normalized = await getCompanyFromChain(ticker);
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(normalized));
+    } catch (err) {
+      if (err.message === 'NOT_FOUND' || err.status === 404) {
+        res.writeHead(404, cors);
+        return res.end(JSON.stringify({ error: 'NOT_FOUND', ticker }));
+      }
+      const anyConfigured = PROVIDERS.some(p => p.configured());
+      const status = !anyConfigured ? 503 : (err.status || 502);
+      res.writeHead(status, cors);
+      return res.end(JSON.stringify({
+        error: !anyConfigured ? 'NO_PROVIDERS_CONFIGURED' : (err.message || 'ALL_PROVIDERS_FAILED'),
+        ticker,
+        attempts: err.attempts || []
+      }));
+    }
+  }
+
+  /* --- Route: News (:ticker or market) --- */
+  const newsTickerMatch = req.method === 'GET' && req.url.match(/^\/api\/news\/([a-zA-Z0-9._-]+)$/);
+  if (newsTickerMatch) {
+    const ticker = newsTickerMatch[1].toUpperCase();
+    try {
+      const companyName = getCompanyName(ticker);
+      const data = await fetchNewsArticles(ticker, companyName);
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(data));
+    } catch (err) {
+      const status = err.status || (err.message === 'NEWS_NOT_CONFIGURED' ? 503 : 502);
+      res.writeHead(status, cors);
+      return res.end(JSON.stringify({ error: err.message || 'NEWS_UNAVAILABLE', ticker }));
+    }
+  }
+
+  if (req.method === 'GET' && (req.url === '/api/news' || req.url.startsWith('/api/news?'))) {
+    try {
+      const data = await fetchMarketNews();
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(data));
+    } catch (err) {
+      const status = err.status || (err.message === 'NEWS_NOT_CONFIGURED' ? 503 : 502);
+      res.writeHead(status, cors);
+      return res.end(JSON.stringify({ error: err.message || 'NEWS_UNAVAILABLE' }));
+    }
+  }
+
+  /* --- Route: Rates Status --- */
+  if (req.method === 'GET' && req.url === '/api/rates/status') {
+    const key = getFredKey();
+    res.writeHead(200, cors);
+    return res.end(JSON.stringify({
+      configured: Boolean(key),
+      lastFetch: fredCache.timestamp ? new Date(fredCache.timestamp).toISOString() : null,
+      seriesOk: fredCache.seriesOk || []
+    }));
+  }
+
+  /* --- Route: Live Rates --- */
+  if (req.method === 'GET' && (req.url === '/api/rates' || req.url.startsWith('/api/rates?'))) {
+    const key = getFredKey();
+    if (!key) {
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify({ configured: false, error: 'FRED_NOT_CONFIGURED' }));
+    }
+    const fresh = req.url.includes('fresh=1');
+    try {
+      const rates = await fetchFredRates(fresh);
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(rates));
+    } catch (err) {
+      const status = err.status || (err.message === 'FRED_NOT_CONFIGURED' ? 503 : 502);
+      res.writeHead(status, cors);
+      return res.end(JSON.stringify({
+        configured: Boolean(key),
+        error: err.message || 'FRED_UNAVAILABLE'
+      }));
+    }
+  }
+
+  /* --- Route: EDGAR Status --- */
+  if (req.method === 'GET' && req.url === '/api/edgar/status') {
+    checkEdgarDate();
+    const ua = getSecUserAgent();
+    const v = validateSecUserAgent(ua);
+    res.writeHead(200, cors);
+    return res.end(JSON.stringify({
+      configured: v.configured,
+      userAgentOk: v.userAgentOk,
+      requestsToday: edgarRequestsToday
+    }));
+  }
+
+  /* --- Route: EDGAR Filings (:ticker) --- */
+  const edgarMatch = req.method === 'GET' && req.url.match(/^\/api\/edgar\/filings\/([a-zA-Z0-9._-]+)$/);
+  if (edgarMatch) {
+    const ticker = edgarMatch[1].toUpperCase();
+    const ua = getSecUserAgent();
+    const v = validateSecUserAgent(ua);
+    if (!v.configured) {
+      res.writeHead(503, cors);
+      return res.end(JSON.stringify({
+        error: 'EDGAR_NOT_CONFIGURED',
+        userAgentOk: v.userAgentOk,
+        ticker,
+        filings: []
+      }));
+    }
+    try {
+      const result = await getNormalizedFilings(ticker);
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(result));
+    } catch (err) {
+      const status = err.status || (err.message === 'EDGAR_NOT_CONFIGURED' ? 503 : 502);
+      res.writeHead(status, cors);
+      return res.end(JSON.stringify({
+        error: err.message || 'EDGAR_UNAVAILABLE',
+        ticker,
+        filings: []
+      }));
+    }
+  }
+
+  /* --- Route: Recommendation Trend (:ticker) — must be checked BEFORE general estimates route --- */
+  const recMatch = req.method === 'GET' && req.url.match(/^\/api\/estimates\/recommendation\/([a-zA-Z0-9._-]+)$/);
+  if (recMatch) {
+    const ticker = recMatch[1].toUpperCase();
+    try {
+      const data = await getFinnhubRecommendation(ticker);
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(data));
+    } catch (err) {
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify({ error: 'UNAVAILABLE' }));
+    }
+  }
+
+  /* --- Route: Analyst Estimates (:ticker) --- */
+  const estimatesMatch = req.method === 'GET' && req.url.match(/^\/api\/estimates\/([a-zA-Z0-9._-]+)$/);
+  if (estimatesMatch) {
+    const ticker = estimatesMatch[1].toUpperCase();
+    try {
+      const data = await getAnalystEstimates(ticker);
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(data));
+    } catch (err) {
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify({ error: err.message || 'UPSTREAM_ERROR', reason: 'Estimates unavailable', ticker }));
+    }
+  }
+
+  /* --- Route: Market Indices --- */
+  if (req.method === 'GET' && (req.url === '/api/market/indices' || req.url.startsWith('/api/market/indices?'))) {
+    try {
+      const data = await getMarketIndices();
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify(data));
+    } catch (err) {
+      res.writeHead(200, cors);
+      return res.end(JSON.stringify({ error: err.message || 'INDICES_UNAVAILABLE' }));
+    }
+  }
+
+  /* --- static site --- */
+  if (req.method === 'GET') {
+    const file = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+    const mimeTypes = {
+      '.html': 'text/html; charset=utf-8',
+      '.css':  'text/css; charset=utf-8',
+      '.js':   'text/javascript; charset=utf-8',
+      '.mjs':  'text/javascript; charset=utf-8',
+      '.json': 'application/json',
+      '.png':  'image/png',
+      '.svg':  'image/svg+xml',
+      '.ico':  'image/x-icon'
+    };
+    try {
+      const data = fs.readFileSync(path.join(__dirname, file));
+      const ext = path.extname(file).toLowerCase();
+      const type = mimeTypes[ext] || 'application/octet-stream';
+      res.writeHead(200, { 'Content-Type': type }); return res.end(data);
+    } catch { res.writeHead(404); return res.end('not found'); }
+  }
+
+  /* --- AI analyst endpoint --- */
+  if (req.method === 'POST' && req.url === '/api/ai/analyst') {
+    if (limited(req.socket.remoteAddress)) {
+      res.writeHead(429, cors);
+      return res.end(JSON.stringify({ error: 'Rate limited — free NVIDIA tier is ~40 req/min. Wait a moment.' }));
+    }
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', async () => {
+      try {
+        const { messages, engineContext } = JSON.parse(body);
+        if (!Array.isArray(messages) || messages.length > 12 || !engineContext)
+          throw new Error('bad request');
+
+        let r = null;
+        let lastError = null;
+        const candidates = activeModel ? [activeModel, ...MODELS.filter(m => m !== activeModel)] : MODELS;
+
+        for (const m of candidates) {
+          try {
+            r = await fetch(`${NVIDIA_BASE}/chat/completions`, {
+              method: 'POST',
+              headers: { 'Authorization': `Bearer ${NVIDIA_KEY}`, 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                model: m,
+                temperature: 0.2,
+                max_tokens: 900,
+                messages: [
+                  { role: 'system', content: SYSTEM },
+                  { role: 'system', content:
+                      'ENGINE_CONTEXT — the ONLY valid source of numbers for this conversation:\n' +
+                      JSON.stringify(engineContext) },
+                  ...messages.map(x => ({ role: x.role, content: String(x.content).slice(0, 2000) })),
+                ],
+              }),
+              signal: AbortSignal.timeout(30_000),
+            });
+
+            if (r.status === 410 || r.status === 404) {
+              console.warn(`[NVIDIA NIM] Model ${m} unavailable (${r.status}), trying next fallback...`);
+              lastError = `Model ${m} unavailable (${r.status})`;
+              activeModel = null;
+              continue;
+            }
+
+            if (r.status === 429) {
+              res.writeHead(429, cors);
+              return res.end(JSON.stringify({ error: 'NVIDIA rate limit hit — retry shortly.' }));
+            }
+
+            if (!r.ok) {
+              const errTxt = await r.text();
+              console.warn(`[NVIDIA NIM] Model ${m} returned ${r.status}: ${errTxt}`);
+              lastError = `Upstream ${r.status}: ${errTxt}`;
+              activeModel = null;
+              continue;
+            }
+
+            activeModel = m;
+            break;
+          } catch (err) {
+            console.warn(`[NVIDIA NIM] Model ${m} request failed: ${err.message}`);
+            lastError = err.message;
+            activeModel = null;
+          }
+        }
+
+        if (!r || !r.ok) {
+          res.writeHead(502, cors);
+          return res.end(JSON.stringify({ error: lastError || 'All candidate models failed.' }));
+        }
+
+        const j = await r.json();
+        res.writeHead(200, cors);
+        res.end(JSON.stringify({
+          reply: j.choices?.[0]?.message?.content ?? 'No response.',
+          model: activeModel
+        }));
+      } catch (e) {
+        res.writeHead(400, cors); res.end(JSON.stringify({ error: String(e.message || e) }));
+      }
+    });
+    return;
+  }
+  res.writeHead(404, cors); res.end('not found');
+});
+
+server.listen(PORT, () =>
+  console.log(`VANTAGE running → http://localhost:${PORT}  (AI models: [${MODELS.join(', ')}] via NVIDIA NIM)`));
