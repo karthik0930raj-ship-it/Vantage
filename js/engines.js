@@ -146,6 +146,13 @@ export const h4=co=>co.hist[4];
 export function compsAnalysis(co,excl){
   const peers=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker&&!excl.has(c.ticker)&&c.prov===co.prov&&c.ltm?.basis===co.ltm?.basis&&(!co.ltm?.asOf||c.ltm?.asOf&&Math.abs(Date.parse(c.ltm.asOf)-Date.parse(co.ltm.asOf))<=100*86400000));
   const rows=peers.map(peerMultiples);
+  // Comparability score: 100 = identical scale, decaying one point per 1% of a
+  // decade of size difference. Peers are ordered by it — sector membership alone
+  // is too broad a screen for comp sets.
+  rows.forEach(r=>{const mc=r.p&&Number.isFinite(r.p.price)&&r.p.shares>0?r.p.price*r.p.shares:null;
+    const sc=mc&&co.price>0&&Number.isFinite(co.shares)?Math.abs(Math.log(mc/(co.price*co.shares))):null;
+    r.comparability=sc==null?null:Math.max(0,Math.round((1-sc/Math.LN10)*100));});
+  rows.sort((a,b)=>(b.comparability??-1)-(a.comparability??-1));
   const pool=k=>rows.map(r=>r[k]).filter(v=>v!=null&&isFinite(v)&&v>0);
   const st={evEbitda:stats6(pool('evEbitda')),evRev:stats6(pool('evRev')),pe:stats6(pool('pe'))};
   const subj={ebitda:co.ltm.ebitda,rev:co.ltm.revenue,ni:co.ltm.netIncome,claims:netClaims(co),sh:co.sharesDil};

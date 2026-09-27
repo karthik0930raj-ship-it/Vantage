@@ -65,7 +65,7 @@ Pulls the latest 10-K facts from SEC XBRL companyfacts (as-filed evidence) and c
 line-by-line to the provider (FMP) figures the terminal consumes. Reports are written to
 `reports/reconciliation-<TICKER>.md` with a `reports/RECONCILIATION.md` summary. As of
 2026-09-26, all provider-comparable lines for MSFT (FY2026), AAPL (FY2025) and NVDA (FY2026)
-reconcile to the filings at zero variance; the cover-page share count is filing-only.
+reconcile to the filings at zero variance; the cover-page share count is filing-only. Cited URLs can additionally be snapshotted with content digests: `curl -X POST localhost:3000/api/archive -d '{"url":"https://…"}'` returns a SHA-256 + fetch timestamp for the dossier's source register (archives are stored server-side and never served).
 
 ## Office exports (Excel + PowerPoint)
 
@@ -75,6 +75,8 @@ The Report tab exports, with zero dependencies (`js/office.js` — a minimal ZIP
 - **IC deck** (`.pptx`, 16:9) — thesis, valuation triangulation, range vs market, risk & decision, recommendation and next steps, all from the same calculation path as the app and workbook.
 
 ## Completed real-company case
+
+**The three-minute read: [docs/CASE-STORY.md](docs/CASE-STORY.md)** — the core case end-to-end without opening the application.
 
 `examples/case-MSFT.json` is a fully populated, current case: a dated source register (SEC 10-K FY2026 plus FMP endpoints, all with `accessedAt`), four live-sourced peers (GOOGL, META, NVDA, AMD — EV/EBITDA, EV/Revenue, P/E as of the build date), a five-year linked three-statement forecast opened from the as-filed balance sheet (DSO/DIO/DPO, tax rate and cost of debt are FY2026 actuals), a QoE bridge, the IRM-structured research notes and conclusion, a transaction-process track and a hash-chained version record. Rebuild it against live data with `node scripts/build-case-msft.cjs`. The revenue-growth fade is the one judgment input and is disclosed as such; the rating itself remains withheld until a named independent reviewer records (by design).
 

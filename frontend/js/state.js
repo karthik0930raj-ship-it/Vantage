@@ -9,7 +9,7 @@ import { threeStatement } from './research.js';
 /* =====================================================================
    STATE + ROUTER
    ===================================================================== */
-export const S={view:'home',t:null,tab:'overview',excl:new Set(),dcf:{},scen:{},mc:{},lbo:{},ma:{acq:'BHARTIARTL',prem:0.25,stock:0.35,syn:90,synMult:10,rate:0.08,cashYield:0.02,ppaAmort:0,integrationCost:0},irm:{},review:{},sel:{}};
+export const S={view:'home',t:null,tab:'overview',excl:new Set(),dcf:{},scen:{},mc:{},lbo:{},ma:{acq:'BHARTIARTL',prem:0.25,stock:0.35,syn:90,synMult:10,rate:0.08,cashYield:0.02,ppaAmort:0,integrationCost:0},irm:{},review:{},changes:{},sel:{}};
 
 export function baseFor(tk){
   if(!S.dcf[tk]){

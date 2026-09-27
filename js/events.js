@@ -9,6 +9,7 @@ import { drawPx, doMC } from './views/charts.js';
 import { exportCSV, exportCase, download } from './views/report.js';
 import { analysisWorkbook, analysisDeck } from './office.js';
 import { qoeSchedule } from './diligence.js';
+import { dcf } from './engines.js';
 import { toastMsg, showModal, closeModal, settingsHTML, WHY } from './settings.js';
 import { refreshLiveRates } from './loader.js';
 
@@ -115,6 +116,8 @@ document.addEventListener('input',e=>{
     render();return;
   }
   if(d.dcf&&co){const b=baseFor(S.t);const v=parseFloat(e.target.value);
+    const snap=()=>({g13:b.growth[0],g45:b.growth[3],m:b.margin[0],da:b.daPct,cx:b.capexPct,nwc:b.nwcPct,tax:b.tax,rf:b.rf,erp:b.erp,kd:b.preTaxDebt,tgr:b.tgr,xmult:b.exitMult,nd:b.netDebt,sh:b.shares,beta:co.beta});
+    const before=snap(),p0=dcf(b).price;
     const map={g13:()=>{const g=clamp(v/100,-0.2,0.4);b.growth=[g,g,g,b.growth[3],b.growth[4]]},
       g45:()=>{const g=clamp(v/100,-0.2,0.4);b.growth=[b.growth[0],b.growth[1],b.growth[2],g,g]},
       m:()=>{const m=clamp(v/100,-1,0.85);b.margin=b.margin.map(()=>m)},
@@ -125,6 +128,15 @@ document.addEventListener('input',e=>{
       tgr:()=>b.tgr=clamp(v/100,0,0.1),xmult:()=>b.exitMult=v||1,
       tvm:()=>b.tvMethod=e.target.value,nd:()=>b.netDebt=v,sh:()=>b.shares=v,beta:()=>{}};
     if(d.dcf==='beta'){if(Number.isFinite(v))co.beta=v}else map[d.dcf]?.();
+    // Assumption change log: old value, new value, author, date and the valuation
+    // impact (re-solved DCF price delta) — surfaced on the Model tab.
+    const after=snap();
+    if(d.dcf in before&&before[d.dcf]!==after[d.dcf]){
+      const p1=dcf(b).price;
+      S.changes[S.t]=[{field:d.dcf,old:+(before[d.dcf]??0).toFixed(4),new:+(after[d.dcf]??0).toFixed(4),
+        author:dossierFor(S.t).analyst||'analyst (unsigned)',date:new Date().toISOString().slice(0,10),
+        impact:+((p1??0)-(p0??0)).toFixed(3)},...(S.changes[S.t]||[])].slice(0,10);
+    }
     S.mc.res=null;render();return}
   if(d.sc&&co){const i=+d.sc,f=d.f,sc=scenFor(S.t);let v=parseFloat(e.target.value);
     if(f==='prob'){sc[i].prob=clamp(v,0,100)/100}else if(f==='gD')sc[i].ov.gD=clamp(v,-20,20)/100;

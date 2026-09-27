@@ -25,6 +25,7 @@ export const escapeHTML=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<'
 export const SCEN_PRIOR={bear:0.30,base:0.50,bull:0.20};
 export const provTag=p=>({REPORTED:'<span class="prov p-rep">REPORTED</span>',CALC:'<span class="prov p-calc">CALC</span>',
   EST:'<span class="prov p-est">EST</span>',AS:'<span class="prov p-as">ASSUM</span>',DEMO:'<span class="prov p-demo">DEMO</span>',
+  MGMT:'<span class="prov p-est">GUIDANCE</span>',CNS:'<span class="prov p-est">CONSENSUS</span>',
   NA:'<span class="prov p-na">N/A</span>',
   UNAVAILABLE:'<span class="prov p-na">UNAVAILABLE</span>'})[p]||'';
 

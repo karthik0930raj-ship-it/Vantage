@@ -2610,6 +2610,34 @@ const server = http.createServer(async (req, res) => {
     } catch { res.writeHead(404); return res.end('not found'); }
   }
 
+  /* --- Source archive endpoint: fetch a cited URL, hash it, store the content ---
+     Gives every registered source a tamper-evident snapshot: {url} -> {sha256,
+     fetchedAt, bytes}. Archives live in .archive/ (never served — outside the
+     static allowlist). Archiving is evidence capture, not authenticity verification. */
+  if (req.method === 'POST' && req.url === '/api/archive') {
+    let body = '';
+    req.on('data', c => body += c);
+    req.on('end', async () => {
+      try {
+        const { url } = JSON.parse(body);
+        if (typeof url !== 'string' || !/^https:\/\//i.test(url)) throw new Error('HTTPS URL required');
+        const r = await fetch(url, { headers: { 'User-Agent': 'VANTAGE source archiver (contact: research@vantage.local)' }, signal: AbortSignal.timeout(20000) });
+        if (!r.ok) throw new Error('upstream HTTP ' + r.status);
+        const buf = Buffer.from(await r.arrayBuffer());
+        const sha = require('node:crypto').createHash('sha256').update(buf).digest('hex');
+        const dir = path.join(__dirname, '.archive');
+        fs.mkdirSync(dir, { recursive: true });
+        fs.writeFileSync(path.join(dir, sha + '.snapshot'), buf.subarray(0, 200000));
+        res.writeHead(200, { ...cors, 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ sha256: sha, fetchedAt: new Date().toISOString(), bytes: buf.length, stored: Math.min(buf.length, 200000), truncated: buf.length > 200000 }));
+      } catch (e) {
+        res.writeHead(400, { ...cors, 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ error: e.message }));
+      }
+    });
+    return;
+  }
+
   /* --- AI analyst endpoint --- */
   if (req.method === 'POST' && req.url === '/api/ai/analyst') {
     if(!NVIDIA_KEY){res.writeHead(503,cors);return res.end(JSON.stringify({error:'AI provider not configured'}));}

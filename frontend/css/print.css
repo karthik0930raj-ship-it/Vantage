@@ -15,3 +15,16 @@
 @media print{
   #printable .panel[style],#printable [style*="linear-gradient"]{background:#fff!important;color:#0f172a!important;border-color:#d7dde5!important}
 }
+
+/* --- Deliberate IC/board print format --------------------------------
+   The Report tab prints as a paged document: the executive summary is page
+   1, every subsequent panel starts a new page, and panels never split
+   across pages. Yields a deliberate ~10-15 page IC pack. */
+@media print{
+  #printable{font-size:11.5px}
+  #printable .panel{page-break-inside:avoid;break-inside:avoid}
+  #printable .panel ~ .panel{page-break-before:always;break-before:page}
+  #printable .exec{page-break-after:always;break-after:page;border-bottom:2px solid #333}
+  #printable table.dt{font-size:10.5px}
+  #printable .note{font-size:10px}
+}

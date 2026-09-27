@@ -181,11 +181,21 @@ export function analysisWorkbook(a,extra={}){
     {name:'Scenarios & Decision',rows:scenTab},{name:'QoE',rows:qoeTab},{name:'Sources',rows:srcs},{name:'Process',rows:proc}]);
 }
 export function analysisDeck(a,extra={}){
-  const {co,dcfRes:d,compsRes:C,scen,ledgerRes,decision,review,methods,cwRes,rIndex}=a;
+  const {co,dcfRes:d,compsRes:C,scen,ledgerRes,decision,review,methods,cwRes,rIndex,sizing}=a;
   const px=v=>Number.isFinite(v)?v.toFixed(2):'N/A';
+  const prices=[d.price,C.blend,a.precPx,...scen.map(s=>s.price)].filter(Number.isFinite);
+  const central=Number.isFinite(ledgerRes.v_pw)?ledgerRes.v_pw:d.price??null;
+  const upside=Number.isFinite(central)&&co.price>0?(central/co.price-1)*100:null;
   return pptxBuild(`${co.name} (${co.ticker})`,
     `VANTAGE 2.0 · IRM 2026-01 · ${decision.rating} · ${new Date().toISOString().slice(0,10)} · ${co.prov} data`,
     [
+      {title:'Executive summary',bullets:[
+        `Recommendation: ${decision.dualRating||decision.rating}`,
+        `Price ${px(co.price)} · central fair value ${px(central)} (${Number.isFinite(upside)?(upside>=0?'+':'')+upside.toFixed(1)+'%':'N/A'})`,
+        `Range across methods: ${px(Math.min(...prices))} – ${px(Math.max(...prices))}`,
+        `Decision required: ${review.blockers.length?review.blockers.length+' open requirement(s), then independent review':'independent review record to authorize sizing'}`,
+        `Valuation date ${new Date().toISOString().slice(0,10)} · ${co.cur} absolute units · ${co.ltm?.basis||'—'} as of ${co.ltm?.asOf||'—'} · review status ${review.status}`
+      ],note:'One-page summary mirroring the Report tab; evidence lives in the workbook and dossier.'},
       {title:'Investment thesis',bullets:(extra.thesis||[]).length?extra.thesis:['See REVIEW — thesis sections must be completed before this deck is client-ready.'],note:'Analyst-authored; every claim traces to the source register.'},
       {title:'Valuation triangulation',bullets:[...methods.map(m=>`${m.name}: ${px(m.value)} (${m.conf} confidence)`),`Probability-weighted (V_PW): ${px(ledgerRes.v_pw)} · Confidence-weighted (V_CW): ${px(cwRes.v_cw)}`,`Scenario prices — ${scen.map(s=>`${s.nm} ${px(s.price)}`).join(' · ')}`],note:'Same calculation path as the workbook and app.'},
       {title:'Valuation range vs market',bullets:[`Market price: ${px(co.price)}`,`DCF base: ${px(d.price)} · Comps blend: ${px(C.blend)}`,`Dispersion D = ${Number.isFinite(a.D)?a.D.toFixed(2):'N/A'} · TV share ${Number.isFinite(d.tvShare)?(d.tvShare*100).toFixed(0)+'%':'N/A'} of EV`]},

@@ -23,7 +23,9 @@ import {
 } from '../irm.js';
 
 function footballFieldSVG(co, bars, minP, maxP, D) {
-  const W = 580, H = 190, padL = 145, padR = 25, padT = 20, padB = 25;
+  const W = 580, padL = 145, padR = 25, padT = 20, padB = 25;
+  bars=bars.filter(b=>Number.isFinite(b.lo)&&Number.isFinite(b.hi));
+  const H = Math.max(190, padT + padB + bars.length * 22);
   const range = Math.max(0.01, maxP - minP);
   const X = v => Math.round(padL + ((v - minP) / range) * (W - padL - padR));
   const pxX = Math.max(padL, Math.min(W - padR, X(co.price)));
@@ -36,7 +38,6 @@ function footballFieldSVG(co, bars, minP, maxP, D) {
   }).join('');
 
   const rowH = 22;
-  bars=bars.filter(b=>Number.isFinite(b.lo)&&Number.isFinite(b.hi));
   const barSvg = bars.map((b, i) => {
     const y = padT + i * rowH + 2;
     const x1 = Math.max(padL, X(b.lo));
@@ -133,7 +134,7 @@ export function tIrm() {
 
     <!-- STAGE 1: Data Foundation & Tie-Out QA -->
     <div style="margin-top:16px">
-      ${panel(`STAGE 1 — DATA FOUNDATION & TIE-OUT QA (§6) <span class="badge ${tieOutsRes.passed ? 'b-live' : 'b-demo'}">${tieOutsRes.passed ? '✓ TIE-OUTS VERIFIED' : '⚠ EXCEPTIONS DETECTED'}</span> ` + whyBtn('irmTieOuts', {}, 'Tie-Out QA'), `
+      ${panel(`STAGE 1 — DATA FOUNDATION & TIE-OUT QA (§6) <span class="badge ${tieOutsRes.passed ? 'b-live' : 'b-demo'}">${tieOutsRes.passed ? '✓ TIE-OUTS RECONCILED' : '⚠ EXCEPTIONS DETECTED'}</span> ` + whyBtn('irmTieOuts', {}, 'Tie-Out QA'), `
         <table class="dt">
           <tr><th>ID</th><th>Audit Check (§6.2)</th><th>Reconciliation Details</th><th>Result</th></tr>
           ${tieOutsRes.checks.map(c => `<tr>
@@ -245,13 +246,17 @@ export function tIrm() {
           </div>
         </div>
         ${(() => {
+          // Bars carry their method-confidence (Stage 7 weights) and the historical
+          // 52-week trading range anchors the field in what the market actually paid.
+          const cf=irm.conf||{};
           const ffBars = [
-            { name: 'Trading Comps Blend', lo: compsRes.blend, hi: compsRes.blend, color: '#2563eb' },
-            { name: 'Precedent Deals', lo: precPx, hi: precPx, color: '#3b82f6' },
-            { name: 'DCF (Gordon / Exit)', lo: dcfRes.price, hi: dcfRes.price, color: '#0ea5e9' },
-            { name: 'Scenarios (Bear–Bull)', lo: bearPx, hi: bullPx, color: '#6366f1' },
-            { name: 'Probability-Weighted', lo: ledgerRes.band[0], hi: ledgerRes.band[1], color: '#d97706' },
-            { name: 'Confidence-Weighted', lo: cwRes.v_cw, hi: cwRes.v_cw, color: '#10b981' }
+            { name: '52-week trading range', lo: co.lo52, hi: co.hi52, color: '#64748b' },
+            { name: `Trading comps · ${cf.comps||'?'} confidence`, lo: compsRes.blend, hi: compsRes.blend, color: '#2563eb' },
+            { name: `Precedent deals · ${cf.precedent||'?'} confidence`, lo: precPx, hi: precPx, color: '#3b82f6' },
+            { name: `DCF · ${cf.dcf||'?'} confidence`, lo: dcfRes.price, hi: dcfRes.price, color: '#0ea5e9' },
+            { name: 'Scenarios (bear–bull) · analyst assumption', lo: bearPx, hi: bullPx, color: '#6366f1' },
+            { name: 'Probability-weighted · calculated', lo: ledgerRes.band[0], hi: ledgerRes.band[1], color: '#d97706' },
+            { name: 'Confidence-weighted · calculated', lo: cwRes.v_cw, hi: cwRes.v_cw, color: '#10b981' }
           ];
           const allFFVals = [co.price, ...ffBars.flatMap(b => [b.lo, b.hi])].filter(v => v != null && isFinite(v) && v > 0);
           const minFF = Math.min(...allFFVals) * 0.85;

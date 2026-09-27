@@ -1,7 +1,7 @@
 import './browser-stub.js';
 import assert from 'node:assert/strict';
-import { qoeSchedule, revenueBuild, SECTOR_TEMPLATES, templateFor, validateForecastDrivers, quarterlyExpand, calendarize, processTracker, PROCESS_STAGES } from '../js/diligence.js';
-import { chainVersion, validateChain, attestApproval, checkAttestation } from '../js/research.js';
+import { qoeSchedule, revenueBuild, SECTOR_TEMPLATES, templateFor, validateForecastDrivers, quarterlyExpand, calendarize, processTracker, PROCESS_STAGES, dataExceptions } from '../js/diligence.js';
+import { chainVersion, validateChain, attestApproval, checkAttestation, validateDossier } from '../js/research.js';
 import { synergyPlan } from '../js/diligence.js';
 import { zip, xlsxBuild, pptxBuild, analysisWorkbook } from '../js/office.js';
 import { dcf } from '../js/engines.js';
@@ -88,4 +88,14 @@ assert.equal(checkAttestation(att,'sig-1','shared-secret').valid,true);
 assert.equal(checkAttestation(att,'sig-1','wrong-secret').valid,false);
 assert.equal(checkAttestation({...att,attestation:{...att.attestation,mac:'0'}},'sig-1','shared-secret').valid,false);
 assert.throws(()=>attestApproval(apr,'sig-1','Reviewer',''));count('reviewer attestation binds identity to state via HMAC');
-console.log(`\n${20} diligence/office/export tests passed.`);
+/* ---- Data exception report and source archival digests ---- */
+const dex=dataExceptions({hist:[
+  {date:'2023-12-31',revenue:1000,ebitda:200,netIncome:80,debt:100},
+  {date:'2024-12-31',revenue:1900,ebitda:180,netIncome:-50,debt:400},
+  {date:'2025-12-31',revenue:1950,ebitda:190,netIncome:60,debt:410}]});
+assert.ok(dex.exceptions.length>=3);assert.ok(dex.exceptions.some(e=>e.flag.includes('Revenue step change')));
+assert.equal(dataExceptions({hist:[]}).exceptions.length,0);count('data exception report flags breaks for filing review');
+assert.throws(()=>validateDossier({notes:{thesis:'',variantView:'',valuationRationale:'',downside:'',catalysts:'',alternatives:'',recommendation:'',nextSteps:''},analyst:'A',valuationDate:'',sources:[{id:'x',url:'https://e.com',period:'2025',accessedAt:'2026-09-27',archive:{sha256:'bad',fetchedAt:'now'}}],adjustments:[],diligence:[]}));
+const good={notes:{thesis:'',variantView:'',valuationRationale:'',downside:'',catalysts:'',alternatives:'',recommendation:'',nextSteps:''},analyst:'A',valuationDate:'',sources:[{id:'x',url:'https://e.com',period:'2025',accessedAt:'2026-09-27',archive:{sha256:'a'.repeat(64),fetchedAt:'2026-09-27T00:00:00Z'}}],adjustments:[],diligence:[]};
+assert.doesNotThrow(()=>validateDossier(good));count('archived sources require a real SHA-256 digest and fetch timestamp');
+console.log(`\n${22} diligence/office/export tests passed.`);

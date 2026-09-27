@@ -22,7 +22,9 @@ const LINES=[
   {label:'Net income',stmt:'is',tags:['NetIncomeLoss'],fmp:'netIncome'},
   {label:'Total assets',stmt:'bs',tags:['Assets'],fmp:'totalAssets'},
   {label:'Total liabilities',stmt:'bs',tags:['Liabilities'],fmp:'totalLiabilities'},
-  {label:'Stockholders equity',stmt:'bs',tags:['StockholdersEquity'],fmp:'totalStockholdersEquity'}];
+  {label:'Stockholders equity',stmt:'bs',tags:['StockholdersEquity'],fmp:'totalStockholdersEquity'},
+  {label:'Gross profit',stmt:'is',tags:['GrossProfit'],fmp:'grossProfit'},
+  {label:'Operating income',stmt:'is',tags:['OperatingIncomeLoss'],fmp:'operatingIncome'}];
 const money=v=>v==null?'—':(v<0?'-$':'$')+Math.abs(v).toLocaleString('en-US',{maximumFractionDigits:0});
 async function jget(url){const r=await fetch(url,{headers:{'User-Agent':UA}});if(!r.ok)throw new Error(`HTTP ${r.status} for ${url.split('?')[0]}`);return r.json();}
 function latestAnnual10K(facts,tags){

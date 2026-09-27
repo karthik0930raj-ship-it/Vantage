@@ -132,6 +132,36 @@ export function processTracker(entries = []) {
     why: current ? `Process at ${current.stage} (${current.date}); next stage ${next}.` : 'No process entries — record dated stage milestones for an auditable transaction track.' };
 }
 
+/* ---- Data exception report -------------------------------------------
+   Flags unexplained period-to-period breaks in the available history —
+   step changes that usually mean a restatement, corporate action or a
+   provider definition change. Confirms nothing by itself; it tells the
+   analyst what to check against the filings. */
+export function dataExceptions(co) {
+  const out = [];
+  const hs = co?.hist || [];
+  for (let i = 1; i < hs.length; i++) {
+    const a = hs[i - 1], b = hs[i];
+    const period = b?.date || `year ${i + 1}`;
+    if (Number.isFinite(a?.revenue) && Number.isFinite(b?.revenue) && a.revenue > 0) {
+      const g = b.revenue / a.revenue - 1;
+      if (Math.abs(g) > 0.5) out.push({ period, flag: `Revenue step change ${(g * 100).toFixed(0)}% — check restatement, corporate action or provider definition change` });
+    }
+    if (Number.isFinite(a?.ebitda) && Number.isFinite(b?.ebitda) && a?.revenue > 0 && b?.revenue > 0) {
+      const dm = b.ebitda / b.revenue - a.ebitda / a.revenue;
+      if (Math.abs(dm) > 0.10) out.push({ period, flag: `EBITDA margin swing ${(dm * 100).toFixed(0)}pp — verify one-off items and accounting changes` });
+    }
+    if (Number.isFinite(a?.netIncome) && Number.isFinite(b?.netIncome) && a.netIncome !== 0 && ((a.netIncome > 0) !== (b.netIncome > 0))) {
+      out.push({ period, flag: 'Net income sign flip — inspect exceptional items and discontinued operations' });
+    }
+    if (Number.isFinite(a?.debt) && Number.isFinite(b?.debt) && a.debt > 0 && (b.debt / a.debt > 3 || b.debt / a.debt < 1 / 3)) {
+      out.push({ period, flag: 'Debt more than tripled or collapsed — financing event or definition change?' });
+    }
+  }
+  return { exceptions: out,
+    why: out.length ? `${out.length} data exception(s) require review before this history supports a valuation` : 'No unexplained period-to-period breaks detected in the available history' };
+}
+
 /* ---- Synergies as operating initiatives, not a single number ---------
    Each initiative carries an owner, a realization year, a probability and a
    cost-to-achieve. Expected run-rate = Σ run-rate × probability; phase-in

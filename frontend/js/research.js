@@ -40,6 +40,7 @@ export function validateDossier(d){
   if(!d||typeof d!=='object'||Array.isArray(d)||!d.notes||!Array.isArray(d.sources)||!Array.isArray(d.adjustments)||!Array.isArray(d.diligence))throw new Error('Dossier requires notes, sources, adjustments and diligence arrays.');
   if(typeof d.analyst!=='string'||typeof d.valuationDate!=='string'||reviewSections.some(k=>typeof d.notes[k]!=='string'))throw new Error('Analyst, valuation date and every research note must be text.');
   if(d.sources.some(s=>!s||typeof s.id!=='string'||typeof s.url!=='string'||!/^https?:\/\//i.test(s.url)||!s.period||!s.accessedAt))throw new Error('Each source needs id, HTTP(S) URL, period and accessedAt.');
+  if(d.sources.some(s=>s.archive&&(!/^[0-9a-f]{64}$/.test(s.archive.sha256||'')||!s.archive.fetchedAt)))throw new Error('Archived sources need a 64-hex SHA-256 digest and a fetch timestamp (see POST /api/archive).');
   if(new Set(d.sources.map(s=>s.id)).size!==d.sources.length)throw new Error('Source IDs must be unique.');
   if(d.companyEvidence&&(!Number.isFinite(d.companyEvidence.debtMaturities18m)||d.companyEvidence.debtMaturities18m<0||typeof d.companyEvidence.goingConcern!=='boolean'||!d.sources.some(s=>s.id===d.companyEvidence.sourceId)))throw new Error('Company evidence requires nonnegative 18-month maturities, a boolean goingConcern and valid sourceId.');
   if(d.adjustments.some(a=>!Number.isFinite(a.amount)||!a.rationale||!d.sources.some(s=>s.id===a.sourceId)))throw new Error('Each earnings adjustment needs a finite amount, rationale and valid sourceId.');

@@ -9,7 +9,8 @@ import { precPrice } from './tabs-valuation.js';
 import { ratingDecision, positionSizing, riskIndex, computeDispersion } from '../irm.js';
 import { panel, render } from './shell.js';
 import { fetchFilings, FILINGS_CACHE, fetchNews, NEWS_CACHE } from '../loader.js';
-import { qoeSchedule, processTracker } from '../diligence.js';
+import { qoeSchedule, processTracker, dataExceptions } from '../diligence.js';
+import { execSummary, statusStrip } from './briefing.js';
 
 export function tNews(){
   const co = byTicker(S.t);
@@ -146,9 +147,9 @@ export function tModel(){
    ['Enterprise value',fM(co.price*co.shares+co.debt-co.cash,co.cur),'+ debt − cash'],
    ['Peer median EV/EBITDA',fX(C.st.evEbitda?.median),'peer set → stats engine'],
    ['Implied EV',fM(C.evEbitda?.ev,co.cur),'median × LTM EBITDA'],
-   ['Implied equity',fM(C.evEbitda?.eq,co.cur),'EV − net debt'],
+   ['Implied equity',fM(C.evEbitda?.eq,co.cur),'EV − net claims'],
    ['Implied share price',fN(C.evEbitda?.price,2),'÷ diluted shares'],
-   ['Blended comps value',fN(C.blend,2),'mean of implied prices'],
+   ['Blended comps value',fN(C.blend,2),'median of EV-method implied prices'],
    ['Probability-weighted value',fN(sum(scen.map(s=>s.price*s.prob)),2),'Σ scenario price × prob']];
   return`<div class="grid2">
    ${panel('MODEL CHECKS',checks.map(c=>`<div class="chk"><span>${c.l}<br><span class="faint" style="font-size:10.5px">${c.d}</span></span>
@@ -162,6 +163,11 @@ export function tModel(){
     ${[['Market data',100],['Financial statements',100],['Estimates',62],['Transactions',45],['Filings',0]]
      .map(([l,v])=>`<tr><td>${l}</td><td><div style="background:var(--border);height:8px;border-radius:4px;overflow:auto"><div style="width:${v}%;height:8px;background:${v>70?'var(--green)':v>30?'var(--yellow)':'var(--red)'}"></div></div></td><td class="num">${v}%</td></tr>`).join('')}</table>
     <div class="note">Estimates & transactions are demo proxies; filings require a live connection. Explains every gap shown as N/A elsewhere.</div>`)}
+    ${panel('DATA EXCEPTION REPORT',(() => {
+      const ex=dataExceptions(co);
+      return `<table class="dt"><tr><th>Period</th><th>Exception</th></tr>${ex.exceptions.map(e=>`<tr><td class="mono">${esc(e.period||'—')}</td><td style="text-align:left">${esc(e.flag)}</td></tr>`).join('')||'<tr><td colspan="2" class="faint">No unexplained period-to-period breaks detected in the available history.</td></tr>'}</table><div class="note">${esc(ex.why)}. Corporate actions (splits, discontinued operations) must be confirmed against filings before treating a break as an error.</div>`;
+    })())}
+    ${panel('ASSUMPTION CHANGE LOG (this session)',`<table class="dt"><tr><th>Field</th><th>Old → New</th><th>Author</th><th>Date</th><th>DCF price impact</th></tr>${(S.changes[S.t]||[]).map(c=>`<tr><td class="mono">${esc(c.field)}</td><td class="mono">${esc(c.old)} → ${esc(c.new)}</td><td>${esc(c.author)}</td><td class="mono">${esc(c.date)}</td><td class="num ${c.impact>=0?'pos':'neg'}">${c.impact>=0?'+':''}${fN(c.impact,2)}</td></tr>`).join('')||'<tr><td colspan="5" class="faint">No assumption changes recorded this session. Every DCF input edit is logged here with old value, new value, author, date and re-solved price impact.</td></tr>'}</table><div class="note">Change records are session-local and re-verified on export; the version chain in REVIEW provides the durable record.</div>`)}
     ${panel('PROVIDER RESOLUTION CHAIN', (() => {
       const providers = window.__providers || [];
       const fmp = providers.find(p => p.id === 'fmp');
@@ -208,6 +214,7 @@ export function tReport(){
   const qoe=qoeSchedule(co.ltm?.ebitda??0,a.dossier.adjustments||[]),proc=processTracker(a.dossier.process||[]);
   const metric=(label,value)=>`<tr><td>${label}</td><td>${fN(value,2)}</td><td>${Number.isFinite(value)&&co.price>0?fP(value/co.price-1):'N/A'}</td></tr>`;
   return `<div id="printable">
+    ${execSummary(a)}${statusStrip(a)}
     ${panel('VALUATION & DECISION REVIEW',`<h2>${esc(co.name)} · ${esc(co.ticker)}</h2>${reviewSummary(a)}<div class="note">${esc(decision.rating)} · Investment sizing withheld until review is complete. Model version: VANTAGE 2.0 · ${esc(co.cur)} · ${esc(co.ltm?.basis||'UNAVAILABLE')} reference period ending ${esc(co.ltm?.asOf||'unavailable')}.</div>`)}
     ${panel('VALUATION RANGE & DOWNSIDE',`<table class="dt"><tr><th>Method</th><th>Value / share</th><th>Upside to current price</th></tr>${metric('Current price',co.price)}${metric('DCF base',d.price)}${metric('Trading comps',C.blend)}${metric('Verified precedents',a.precPx)}${scen.map(s=>metric(`${s.nm} (${fP(s.prob,1)})`,s.price)).join('')}${metric('Probability-weighted',ledgerRes.v_pw)}</table><div class="note">${d.error?esc(d.error):`Terminal value ${fP(d.tvShare)} of EV. WACC ${fP(b.wacc)}. CAPM cost of equity ${fP(decision.Re)}. Annualized return illustration uses ${a.irm.horizonYears} years to fair-value realization; this is an explicit assumption, not a forecast price target.`}</div>`)}
     ${panel('REVIEW FINDINGS',`<ul>${review.blockers.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>No automated blockers; inspect the independent review record.</li>'}</ul><div class="note">${review.warnings.map(esc).join('<br>')}</div>`)}

@@ -167,6 +167,7 @@ test('Comps blend is a median of EV-method prices; P/E stands alone and needs no
   const r2=compsAnalysis(noClaims,new Set());
   near(r2.pe.price,10);assert.equal(r2.evEbitda,null);
   UNIVERSE[target.ticker]=target;
+  assert.ok(Number.isFinite(compsAnalysis(target,new Set()).rows[0].comparability));
 });
 test('LBO distribution schedule: dated cash flows drive the IRR',()=>{
   const r=lboRun({...lbo,years:2,sweep:0,distributionPct:1});

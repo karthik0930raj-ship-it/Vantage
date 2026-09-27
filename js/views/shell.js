@@ -133,7 +133,14 @@ export function homeHTML(){
 
 export function coHTML(){
   const co=byTicker(S.t);
-  const tabs=[['overview','OVERVIEW'],['markets','MARKETS'],['financials','FINANCIALS'],['estimates','ESTIMATES'],['peers','PEERS'],['comps','COMPS'],['valuation','VALUATION'],['dcf','DCF'],['lbo','LBO'],['ma','M&A'],['risks','RISKS'],['news','NEWS'],['filings','FILINGS'],['model','MODEL'],['review','REVIEW'],['report','REPORT'],['irm','IRM RATING']];
+  // Module routing: the sector determines which modules are offered. Financial-sector
+  // companies get no LBO or M&A screens (FCFF/LBO are blocked for them by design);
+  // the IRM track drives the rest. Nothing is hidden that the engines still support.
+  const sector=(co.sector||'').toLowerCase();
+  const financial=/bank|financial|insurance/.test(sector);
+  const all=[['overview','OVERVIEW'],['markets','MARKETS'],['financials','FINANCIALS'],['estimates','ESTIMATES'],['peers','PEERS'],['comps','COMPS'],['valuation','VALUATION'],['dcf','DCF'],['lbo','LBO'],['ma','M&A'],['risks','RISKS'],['news','NEWS'],['filings','FILINGS'],['model','MODEL'],['review','REVIEW'],['report','REPORT'],['irm','IRM RATING']];
+  const hidden=new Set(financial?['lbo','ma']:[]);
+  const tabs=all.filter(([k])=>!hidden.has(k));
   return`<div id="cohdr">
     <div><span class="nm">${co.name}</span><br><span class="tk">${co.ticker} · ${co.exch} · ${co.country} · ${co.sector}</span></div>
     <div><span class="px num">${co.cur==='INR'?'₹':co.cur==='USD'?'$':co.cur==='GBP'?'£':''}${fN(co.price,2)}</span> <span class="ch num ${co.chg>=0?'pos':'neg'}">${co.chg>=0?'▲':'▼'} ${fN(Math.abs(co.chg),2)} (${fP(co.chg/co.price,2)})</span></div>
