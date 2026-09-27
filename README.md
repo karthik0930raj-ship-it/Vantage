@@ -124,12 +124,14 @@ Every dossier action can append to a SHA-256 hash chain (`chainVersion` / `valid
 
 ## Model conventions
 
-**DCF:** five annual periods, end-year discounting, FCFF, Gordon growth or EBITDA exit
-multiple; nonpositive terminal FCFF or EBITDA blocks the respective terminal value. Explicit
-negative forecast margins are supported; capital claims include preferred, minorities,
-pension/lease adjustments and non-operating assets where supplied. Review lease/pension
-treatment to avoid double counting; review point-in-time dilution even when the provider
-supplies weighted-average diluted shares.
+**DCF:** five annual periods, end-year discounting by default with an explicit mid-year
+option, FCFF, Gordon growth or EBITDA exit multiple; nonpositive terminal FCFF or EBITDA
+blocks the respective terminal value. The equity bridge deducts net *claims* (debt +
+preferred + minorities + pension + leases − non-operating assets) and the label matches.
+Default exit multiples come from the same-sector peer median and terminal growth from a
+nominal-growth anchor (risk-free − 1.5pp, capped 3%) — both analyst-editable. Explicit
+negative forecast margins are supported; review point-in-time dilution even when the
+provider supplies weighted-average diluted shares.
 
 **Linked statements:** opening accounts must balance. Forecasts link earnings, working-capital
 days, capex, debt movements, distributions and equity funding — no cash or equity plug.

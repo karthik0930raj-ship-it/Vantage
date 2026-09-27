@@ -26,6 +26,7 @@ export function tLbo(){
      ${inp('Debt interest rate %','rate',(L.rate*100).toFixed(1),0.5,'%',null)}
      ${inp('Mandatory amort %','amort',(L.amort*100).toFixed(1),0.5,'%',null)}
      ${inp('Cash sweep %','sweep',(L.sweep*100).toFixed(0),5,'%',null)}
+     ${inp('Annual distribution % of excess cash','distributionPct',((L.distributionPct??0)*100).toFixed(0),5,'%',null)}
      ${inp('Hold period (years)','years',L.years,1,'y',null)}
      ${inp('Exit EV/EBITDA ×','exitMult',L.exitMult,0.5,'x',null)}
      ${inp('Revenue growth %','growth',(L.growth*100).toFixed(1),0.5,'%',null)}
@@ -38,8 +39,8 @@ export function tLbo(){
      ${inp('Minimum interest coverage','minCoverage',L.minCoverage,0.25,'x')}
      <div class="note">Entry EV = market EV ${fM(i.entryEv,co.cur)} (incl. 2% fees in sponsor equity). D&A, working capital and covenant limits are explicit assumptions. Interest uses beginning debt. Amortization is a percentage of original term debt. No tax benefit is assumed for losses.</div>`)}
    ${panel('DEBT SCHEDULE & RETURNS '+provTag('CALC'),`<table class="dt">
-     <tr><th>Yr</th><th>Revenue</th><th>EBITDA</th><th>Interest</th><th>CF avail</th><th>Paydown</th><th>End debt</th><th>Cash</th><th>Funding gap / covenant</th></tr>
-     ${r.rows.map(x=>`<tr><td>${x.y}</td><td>${fM(x.rev,co.cur)}</td><td>${fM(x.ebitda,co.cur)}</td><td>${fM(x.interest,co.cur)}</td><td>${fM(x.cfd,co.cur)}</td><td>${fM(x.mand+x.sweep,co.cur)}</td><td>${fM(x.endDebt,co.cur)}</td><td>${fM(x.cash,co.cur)}</td><td>${x.shortfall>0?fM(x.shortfall,co.cur):x.covenantBreach?'BREACH':'OK'}</td></tr>`).join('')}
+     <tr><th>Yr</th><th>Revenue</th><th>EBITDA</th><th>Interest</th><th>CF avail</th><th>Paydown</th><th>Distributed</th><th>End debt</th><th>Cash</th><th>Funding gap / covenant</th></tr>
+     ${r.rows.map(x=>`<tr><td>${x.y}</td><td>${fM(x.rev,co.cur)}</td><td>${fM(x.ebitda,co.cur)}</td><td>${fM(x.interest,co.cur)}</td><td>${fM(x.cfd,co.cur)}</td><td>${fM(x.mand+x.sweep,co.cur)}</td><td>${fM(x.dist??0,co.cur)}</td><td>${fM(x.endDebt,co.cur)}</td><td>${fM(x.cash,co.cur)}</td><td>${x.shortfall>0?fM(x.shortfall,co.cur):x.covenantBreach?'BREACH':'OK'}</td></tr>`).join('')}
     </table>
     <div class="statgrid" style="margin-top:12px">
       <div class="stat"><div class="l">Sponsor equity</div><div class="v">${fM(r.eq0,co.cur)}</div></div>

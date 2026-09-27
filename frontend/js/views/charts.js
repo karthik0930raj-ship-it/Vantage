@@ -94,13 +94,16 @@ export function afterTab(){
     if(!S.mc.res && !S.mc.running)doMC(5000,false)}
 }
 
+// Preset simulation volatilities — disclosed assumptions, not estimated distributions;
+// the Monte Carlo note renders these exact values so the UI never quotes a stale figure.
+export const MC_DEFAULTS={growthSd:0.015,mSd:0.02,waccSd:0.01,gMean:null,gSd:0.005,seed:202601};
 export function doMC(runs,toast=true){
   if(S.mc.running) return;
   if(dcf(baseFor(S.t)).error||baseFor(S.t).forecastRows)return;
   const b=baseFor(S.t);
   S.mc.running=true;S.mc.runs=runs;S.mc.res=null;render();
   const ticker=S.t;
-  setTimeout(()=>{if(S.t!==ticker){S.mc.running=false;return;}S.mc.res=monteCarlo(b,{growthSd:0.015,mSd:0.02,waccSd:0.01,gMean:b.tgr,gSd:0.005,seed:202601},runs);
+  setTimeout(()=>{if(S.t!==ticker){S.mc.running=false;return;}S.mc.res=monteCarlo(b,{...MC_DEFAULTS,gMean:b.tgr},runs);
     S.mc.running=false;
     if(toast)toastMsg(`Monte Carlo complete — ${S.mc.res.runs.toLocaleString()} valid runs`, 'ok');render();},30);
 }

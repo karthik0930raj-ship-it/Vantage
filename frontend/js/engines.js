@@ -5,44 +5,64 @@ import { selStat, customMult } from './state.js';
 /* =====================================================================
    ENGINES (pure — identical to server-side lib/finance modules)
    ===================================================================== */
-export function capm(o){ // {rf,beta,erp,preTaxDebt,tax,mktCap,debt,sizePremium?,crp?,betaProv?}
+export function capm(o){ // {rf,beta,erp,preTaxDebt,tax,mktCap,debt,debtMarket?,sizePremium?,crp?,betaProv?}
   if(!['rf','beta','erp','preTaxDebt','tax','mktCap','debt'].every(k=>Number.isFinite(o[k]))||o.mktCap<=0||o.debt<0||o.tax<0||o.tax>=1)return{error:'Valid capital structure, tax and discount-rate inputs required',wacc:null,re:null,why:'Discount rate unavailable'};
   const sp=Number.isFinite(o.sizePremium)?o.sizePremium:0,crp=Number.isFinite(o.crp)?o.crp:0;
+  const debtUsed=Number.isFinite(o.debtMarket)&&o.debtMarket>0?o.debtMarket:o.debt;
   const re=o.rf+o.beta*o.erp+sp+crp, rd=o.preTaxDebt*(1-o.tax);
-  const V=o.mktCap+o.debt, we=o.mktCap/V, wd=1-we;
-  return{re,rd,we,wd,wacc:we*re+wd*rd,
-    why:`Cost of equity = Rf + β×ERP${sp?` + size premium ${fP(sp)}`:''}${crp?` + country risk ${fP(crp)}`:''} = ${fP(o.rf)} + ${o.beta.toFixed(2)}${o.betaProv?` (${o.betaProv})`:''} × ${fP(o.erp)}${sp?` + ${fP(sp)}`:''}${crp?` + ${fP(crp)}`:''} = ${fP(re)}. After-tax cost of debt = ${fP(o.preTaxDebt)}×(1−${fP(o.tax)}) = ${fP(rd)}. WACC = ${fP(we,0)}×${fP(re)} + ${fP(wd,0)}×${fP(rd)} = ${fP(we*re+wd*rd)}. Equity uses market capitalization; reported debt is a book-value proxy. Review debt fair value and target leverage.`};
+  const V=o.mktCap+debtUsed, we=o.mktCap/V, wd=1-we;
+  return{re,rd,we,wd,debtUsed,wacc:we*re+wd*rd,
+    why:`Cost of equity = Rf + β×ERP${sp?` + size premium ${fP(sp)}`:''}${crp?` + country risk ${fP(crp)}`:''} = ${fP(o.rf)} + ${o.beta.toFixed(2)}${o.betaProv?` (${o.betaProv})`:''} × ${fP(o.erp)}${sp?` + ${fP(sp)}`:''}${crp?` + ${fP(crp)}`:''} = ${fP(re)}. After-tax cost of debt = ${fP(o.preTaxDebt)}×(1−${fP(o.tax)}) = ${fP(rd)}. WACC = ${fP(we,0)}×${fP(re)} + ${fP(wd,0)}×${fP(rd)} = ${fP(we*re+wd*rd)} at market-value weights${Number.isFinite(o.debtMarket)&&o.debtMarket>0?' (debt at approximated market value = interest ÷ market yield)':' (book debt as proxy — review market value for material debt)'}. Size premium ${sp?`of ${fP(sp)} per ${SIZE_PREMIUM_SOURCE.name} (${SIZE_PREMIUM_SOURCE.asOf})`:'omitted — review for micro-cap subjects'}. Review debt fair value and target leverage.`};
 }
 // Duff & Phelps style size premium buckets — an explicit, disclosed premium instead of an omitted one.
 export function sizePremiumFor(mktCap){if(!Number.isFinite(mktCap)||mktCap<=0)return 0;
   if(mktCap>10e9)return 0;if(mktCap>2e9)return 0.005;if(mktCap>300e6)return 0.015;return 0.025}
-// Bottom-up beta: median peer beta, unlevered at peer median D/E and relevered to the subject (Hamada).
+// Size-premium buckets are an approximation of the Duff & Phelps / Kroll Cost of
+// Capital size study. They are NOT licensed data: verify against the study at the
+// valuation date before any external use.
+export const SIZE_PREMIUM_SOURCE={name:'Duff & Phelps / Kroll Cost of Capital — size-study buckets (approximation)',asOf:'static approximation; re-verify at valuation date',buckets:'>10B: 0bps · 2–10B: 50bps · 300M–2B: 150bps · <300M: 250bps'};
+// Bottom-up beta: un-lever EVERY peer at its own tax rate and capital structure, take
+// the median asset beta, then re-lever to the subject at the subject's tax and D/E.
 export function equityBeta(co,peers=[]){
-  const peerBetas=peers.map(p=>p.beta).filter(Number.isFinite);
   const raw=co.beta;
-  if(!peerBetas.length||!Number.isFinite(co.tax)||!(co.price*co.shares>0)||!Number.isFinite(co.debt))return{beta:Number.isFinite(raw)?raw:null,prov:Number.isFinite(raw)?'REPORTED':'UNAVAILABLE',n:0};
-  const medianBeta=[...peerBetas].sort((a,b)=>a-b)[Math.floor(peerBetas.length/2)];
-  const peerDe=peers.map(p=>Number.isFinite(p.debt)&&p.price*p.shares>0?p.debt/(p.price*p.shares):null).filter(Number.isFinite);
-  const peerDE=peerDe.length?[...peerDe].sort((a,b)=>a-b)[Math.floor(peerDe.length/2)]:0.3;
-  const betaU=medianBeta/(1+(1-co.tax)*peerDE);
+  const usable=peers.filter(p=>Number.isFinite(p.beta)&&p.beta>0);
+  if(!usable.length||!Number.isFinite(co.tax)||!(co.price*co.shares>0)||!Number.isFinite(co.debt))return{beta:Number.isFinite(raw)?raw:null,prov:Number.isFinite(raw)?'REPORTED':'UNAVAILABLE',n:0};
+  const assetBetas=usable.map(p=>{
+    const tax=Number.isFinite(p.tax)?p.tax:co.tax;
+    const de=Number.isFinite(p.debt)&&p.price*p.shares>0?p.debt/(p.price*p.shares):null;
+    return de==null?null:p.beta/(1+(1-tax)*de);
+  }).filter(Number.isFinite).sort((a,b)=>a-b);
+  if(!assetBetas.length)return{beta:Number.isFinite(raw)?raw:null,prov:Number.isFinite(raw)?'REPORTED':'UNAVAILABLE',n:0};
+  const betaU=assetBetas[Math.floor(assetBetas.length/2)];
   const de=co.debt/(co.price*co.shares);
-  return{beta:clamp(betaU*(1+(1-co.tax)*de),0.3,2.5),prov:`BOTTOM-UP · median of ${peerBetas.length} peer betas relevered (Hamada)`,n:peerBetas.length};
+  return{beta:clamp(betaU*(1+(1-co.tax)*de),0.3,2.5),prov:`BOTTOM-UP · median of ${assetBetas.length} peer asset betas (each un-levered at its own tax/leverage) re-levered to subject (Hamada)`,n:assetBetas.length};
 }
-// Financial-institution equity value: justified P/B and Gordon DDM from reported ROE and payout.
-// Debt is raw material for banks, so this replaces the FCFF bridge rather than adjusting it.
-export function bankEquity(co,re){
+// Financial-institution equity value: justified P/B and Gordon DDM from ROE and payout.
+// opts: {normalizedRoe} overrides reported ROE (reviewer judgment, disclosed);
+// {requiredEquityPct} adds back capital above the requirement at book (excess-capital
+// treatment); {wPB,wDDM} are EXPLICIT method weights — equal weighting is a reviewer
+// choice, not a default (the DDM is a cross-check unless weighted in).
+export function bankEquity(co,re,opts={}){
   const h=co.hist?.[4],ni=Number.isFinite(co.ltm?.netIncome)?co.ltm.netIncome:h?.netIncome,eq=h?.equity;
   if(!Number.isFinite(re)||re<=0||!Number.isFinite(ni)||ni<=0||!Number.isFinite(eq)||eq<=0||!(co.sharesDil>0))return{error:'Bank valuation requires reported net income, book equity and diluted shares'};
-  const roe=ni/eq,bvps=eq/co.sharesDil,eps=ni/co.sharesDil;
+  const histRoes=(co.hist||[]).map(x=>Number.isFinite(x?.netIncome)&&Number.isFinite(x?.equity)&&x.equity>0?x.netIncome/x.equity:null).filter(Number.isFinite);
+  const roe=Number.isFinite(opts.normalizedRoe)?opts.normalizedRoe
+    :histRoes.length>=3?histRoes.sort((a,b)=>a-b)[Math.floor(histRoes.length/2)]
+    :ni/eq;
+  const excess=Number.isFinite(opts.requiredEquityPct)&&Number.isFinite(h?.assets)&&h.assets>0?Math.max(0,eq-h.assets*opts.requiredEquityPct):0;
+  const eqAdj=eq-excess,bvps=eqAdj/co.sharesDil,eps=ni/co.sharesDil;
   const dps=Number.isFinite(co.divYield)&&co.divYield>0&&co.price>0?co.divYield*co.price:null;
   const payout=Number.isFinite(dps)&&dps>0?clamp(dps/eps,0,0.95):null;
   const g=payout!=null?clamp(roe*(1-payout),0,Math.max(0.001,re-0.005)):null;
   const pb=re>g?(roe-g)/(re-g):null; // justified P/B is well-defined whenever Re > g, including ROE ≥ Re
-  const pbPrice=Number.isFinite(pb)?pb*bvps:null;
+  const pbPrice=Number.isFinite(pb)?(pb*eqAdj+excess)/co.sharesDil:null;
   const ddmPrice=dps!=null&&g!=null&&re>g?dps*(1+g)/(re-g):null;
-  const value=[pbPrice,ddmPrice].filter(Number.isFinite);
-  return{roe,g:g!=null?g:null,payout,bvps,pb,ddmPrice,pbPrice,value:value.length?sum(value)/value.length:null,
-    why:`ROE = ${fP(roe)}; payout ${payout!=null?fP(payout):'N/A'} → sustainable g = ROE×(1−payout) = ${g!=null?fP(g):'N/A'}. Justified P/B = (ROE−g)/(Re−g) = ${fN(pb,2)}× BVPS ${fN(bvps,2)} = ${fN(pbPrice,2)}. DDM = D₀(1+g)/(Re−g) = ${fN(ddmPrice,2)}. ${pb==null?'Re ≤ g — no finite justified multiple; DDM requires a sustainable-growth review.':'Both methods averaged for the base value.'}`};
+  const wPB=Number.isFinite(opts.wPB)?opts.wPB:1,wDDM=Number.isFinite(opts.wDDM)?opts.wDDM:0;
+  const parts=[[pbPrice,wPB],[ddmPrice,wDDM]].filter(([v,w])=>Number.isFinite(v)&&w>0);
+  const wSum=parts.reduce((s,[,w])=>s+w,0);
+  const value=wSum>0&&parts.length?parts.reduce((s,[v,w])=>s+v*w,0)/wSum:null;
+  return{roe,normalized:Boolean(Number.isFinite(opts.normalizedRoe)||histRoes.length>=3),g:g!=null?g:null,payout,bvps,pb,ddmPrice,pbPrice,excess,wPB,wDDM,value,
+    why:`ROE ${Number.isFinite(opts.normalizedRoe)?`= ${fP(opts.normalizedRoe)} (reviewer-normalized)`:histRoes.length>=3?`= ${fP(roe)} (median of ${histRoes.length} reported years)`:`= ${fP(ni/eq)} (reported FY — supply normalizedROE or 3+ years of history)`}; payout ${payout!=null?fP(payout):'N/A'} → g = ${g!=null?fP(g):'N/A'}. Justified P/B ${pb!=null?fN(pb,2):'N/A'}× franchise BVPS ${fN(bvps,2)}${excess?` + excess capital ${fM(excess,co.cur)} at book (requirement ${(opts.requiredEquityPct*100).toFixed(1)}% of assets)`:''} → ${fN(pbPrice,2)}/sh. DDM cross-check ${fN(ddmPrice,2)}/sh. Weights P/B ${wPB} : DDM ${wDDM} — a reviewer choice, disclosed. ${pb==null?'Re ≤ g — no finite justified multiple; DDM requires a sustainable-growth review.':''}`};
 }
 export function riskFree(cur){const o={INR:[0.070,0.075],USD:[0.044,0.055],GBP:[0.042,0.055],EUR:[0.025,0.055]}[cur]||[0.045,0.055];return{rf:o[0],erp:o[1],src:({INR:'India',USD:'US',GBP:'UK',EUR:'Euro area'}[cur]||cur)+' 10-year sovereign yield (assumption; verify currency and date)'}}
 
@@ -53,41 +73,56 @@ export function dcf(a){ // full FCFF DCF, 5y horizon
   if(a.tvMethod==='GORDON'&&(!Number.isFinite(a.tgr)||a.tgr<=-1))return{error:'Valid terminal growth required'};
   if(a.tvMethod==='EXIT'&&!(a.exitMult>0))return{error:'Positive exit multiple required'};
   if(!(a.wacc>0.001))return{error:'WACC must be positive'};
+  if(a.waccPath&&(!Array.isArray(a.waccPath)||a.waccPath.length!==5||!a.waccPath.every(w=>Number.isFinite(w)&&w>0.001)))return{error:'A WACC path requires five positive annual rates'};
+  if(a.midYear!=null&&typeof a.midYear!=='boolean')return{error:'midYear must be boolean when supplied'};
   if(a.tvMethod==='GORDON'&&a.tgr>=a.wacc)return{error:`Terminal growth ${fP(a.tgr)} must be below WACC ${fP(a.wacc)}`};
   if(!(a.shares>0))return{error:'Share count must be positive'};
   if(a.baseRevenue==null||!(a.baseRevenue>0))return{error:'Base revenue unavailable'};
   const rows=[];let rev=a.baseRevenue,nwc=a.baseRevenue*a.nwcPct;
+  const wFor=y=>Number.isFinite(a.waccPath?.[y-1])?a.waccPath[y-1]:a.wacc;
   for(let y=1;y<=5;y++){
     const g=a.growth[y-1],m=a.margin[y-1];rev*=1+g;
     const ebitda=rev*m,da=rev*a.daPct,ebit=ebitda-da;
     const tax=Math.max(ebit,0)*a.tax,nopat=ebit-tax,capex=rev*a.capexPct;
     const tn=rev*a.nwcPct,dn=tn-nwc;nwc=tn;
-    const fcf=nopat+da-capex-dn,df=1/Math.pow(1+a.wacc,y);
+    const w=wFor(y),fcf=nopat+da-capex-dn,df=1/Math.pow(1+w,a.midYear?y-0.5:y);
     rows.push({y,rev,g,m,ebitda,da,ebit,tax,nopat,capex,dn,fcf,df,pv:fcf*df});
   }
   if(a.forecastRows){
     if(a.forecastRows.length!==5||a.forecastRows.some(r=>!Number.isFinite(r.fcff)||!Number.isFinite(r.ebitda)))return{error:'Five valid linked forecast years required'};
-    a.forecastRows.forEach((r,i)=>{const df=1/Math.pow(1+a.wacc,i+1),nopat=r.fcff-r.da-r.cfi+r.deltaNwc;rows[i]={...rows[i],rev:r.revenue,g:r.revenue/(i?a.forecastRows[i-1].revenue:a.baseRevenue)-1,m:r.ebitda/r.revenue,ebitda:r.ebitda,da:r.da,ebit:r.ebit,tax:r.ebit-nopat,nopat,fcf:r.fcff,dn:r.deltaNwc,capex:-r.cfi,df,pv:r.fcff*df};});
+    a.forecastRows.forEach((r,i)=>{const df=1/Math.pow(1+wFor(i+1),a.midYear?i+0.5:i+1),nopat=r.fcff-r.da-r.cfi+r.deltaNwc;rows[i]={...rows[i],rev:r.revenue,g:r.revenue/(i?a.forecastRows[i-1].revenue:a.baseRevenue)-1,m:r.ebitda/r.revenue,ebitda:r.ebitda,da:r.da,ebit:r.ebit,tax:r.ebit-nopat,nopat,fcf:r.fcff,dn:r.deltaNwc,capex:-r.cfi,df,pv:r.fcff*df};});
   }
   const pvF=sum(rows.map(r=>r.pv));
   let tv,tf;
   if(a.tvMethod==='GORDON'){if(rows[4].fcf<=0)return{error:'Negative terminal FCFF requires an explicit recovery forecast; perpetuity valuation blocked',rows};tv=rows[4].fcf*(1+a.tgr)/(a.wacc-a.tgr);tf='TV = FCFF₅×(1+g)/(WACC−g)'}
   else{if(rows[4].ebitda<=0)return{error:'Nonpositive terminal EBITDA cannot carry an exit-multiple terminal value; model a recovery or use the Gordon method',rows};tv=rows[4].ebitda*a.exitMult;tf='TV = EBITDA₅ × exit multiple'}
-  const pvTv=tv/Math.pow(1+a.wacc,5),evv=pvF+pvTv,eq=evv-a.netDebt,price=Math.max(0,eq)/a.shares;
+  // Mid-year convention: explicit FCFFs discount at t−0.5; a Gordon TV (a perpetuity of
+  // mid-year flows) discounts at 4.5; an exit-multiple TV is a year-end transaction at t=5.
+  const tvT=a.tvMethod==='GORDON'&&a.midYear?4.5:5;
+  const pvTv=tv/Math.pow(1+a.wacc,tvT),evv=pvF+pvTv,eq=evv-a.netDebt,price=Math.max(0,eq)/a.shares;
   return{rows,pvF,tv,pvTv,evv,eq,price,equityShortfall:Math.max(0,-eq),tvShare:pvTv/evv,warn:eq<0?'Enterprise value does not cover net claims; common equity floored at zero. Recovery analysis required.':pvTv/evv>0.8?`Terminal value is ${fP(pvTv/evv,0)} of EV — valuation dominated by terminal assumptions`:
     (pvTv/evv>0.65?`Terminal value is ${fP(pvTv/evv,0)} of EV — highly sensitive to WACC/TGR`:null),
-    why:{formula:`EV = Σ PV(FCFF y1–5) + PV(TV); Equity = EV − Net Debt; Price = Equity ÷ Diluted Shares. ${tf}`,
+    why:{formula:`EV = Σ PV(FCFF y1–5) + PV(TV); Equity = EV − Net Claims; Price = Equity ÷ Diluted Shares. ${tf}${a.midYear?' Mid-year convention (FCFF at t−0.5; Gordon TV at 4.5, exit TV at 5.0).':' End-year discounting.'}${a.waccPath?' Year-varying WACC path applied.':''}`,
       steps:[['PV of FCFF (Y1–5)',fM(pvF,a.cur)],['PV of terminal value',fM(pvTv,a.cur)+' ('+fP(pvTv/evv,0)+' of EV)'],
-        ['Enterprise value',fM(evv,a.cur)],['Less: net debt','('+fM(a.netDebt,a.cur)+')'],['Equity value',fM(eq,a.cur)],
+        ['Enterprise value',fM(evv,a.cur)],['Less: net claims','('+fM(a.netDebt,a.cur)+')'],['Equity value',fM(eq,a.cur)],
         ['÷ diluted shares',fS(a.shares)],['Implied price per share',fN(price)]]}};
 }
 export function dcfDefaults(co){
   const h=co.hist,g=cagr(h[0]?.revenue,h[4]?.revenue,4);
   const gBase=g??0,margin=safeDiv(co.ltm?.ebitda,co.ltm?.revenue)??safeDiv(h[4]?.ebitda,h[4]?.revenue)??0;
+  // Defaults derive from observable data where it exists: the exit multiple from the
+  // same-sector peer median (UNIVERSE), and a margin path that glides halfway to the
+  // historical median instead of holding LTM flat. Both remain analyst-editable.
+  const peerEvs=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker&&c.ltm?.ebitda>0&&Number.isFinite(c.debt)&&Number.isFinite(c.cash))
+    .map(c=>(c.price*c.shares+c.debt-c.cash)/c.ltm.ebitda).filter(v=>Number.isFinite(v)&&v>0).sort((a,b)=>a-b);
+  const peerExit=peerEvs.length?Math.round(clamp(peerEvs[Math.floor(peerEvs.length/2)],5,25)*2)/2:null;
+  const mHist=[...(h||[])].map(x=>x?.revenue>0&&Number.isFinite(x?.ebitda)?x.ebitda/x.revenue:null).filter(Number.isFinite).sort((a,b)=>a-b);
+  const mTarget=mHist.length?margin+(mHist[Math.floor(mHist.length/2)]-margin)/2:margin;
   return{sector:co.sector,baseRevenue:co.ltm?.revenue??h[4]?.revenue,growth:[gBase,gBase*0.9,gBase*0.85,gBase*0.7,gBase*0.6],
-    margin:Array(5).fill(margin),
+    margin:Array.from({length:5},(_,i)=>+(margin+(mTarget-margin)*(i+1)/5).toFixed(4)),
     daPct:co.daPct,capexPct:co.capexPct,nwcPct:0.03,tax:co.tax,wacc:null,tgr:0.03,
-    tvMethod:'GORDON',exitMult:10,netDebt:netClaims(co),shares:co.sharesDil,cur:co.cur};
+    tvMethod:'GORDON',exitMult:peerExit??10,exitMultProv:peerExit!=null?`ASSUM · ${peerEvs.length}-peer median EV/EBITDA (${peerExit}x), rounded`:'ASSUM · default 10x — no same-sector peer data',
+    netDebt:netClaims(co),shares:co.sharesDil,cur:co.cur};
 }
 export function netClaims(co){
   if(!Number.isFinite(co.debt)||!Number.isFinite(co.cash))return null;
@@ -116,12 +151,17 @@ export function compsAnalysis(co,excl){
   const subj={ebitda:co.ltm.ebitda,rev:co.ltm.revenue,ni:co.ltm.netIncome,claims:netClaims(co),sh:co.sharesDil};
   const implied=(mult,metric,equity)=>{const value=mult*metric,eq=equity?value:value-subj.claims,ev=equity?null:value;return{ev,eq,price:Math.max(0,eq)/subj.sh}};
   const bank=/bank|financial|insurance/i.test(co.sector);
-  const mk=(key,stat,metric)=>{const s=st[key];if(!s||!(metric>0)||!(subj.sh>0)||subj.claims==null||bank&&key!=='pe')return null;const m=customMult[key]??s[stat];if(!m||!isFinite(m))return null;return{mult:m,...implied(m,metric,key==='pe'),p25:implied(s.p25,metric,key==='pe'),p75:implied(s.p75,metric,key==='pe')}};
+  const mk=(key,stat,metric)=>{const s=st[key];if(!s||!(metric>0)||!(subj.sh>0)||(subj.claims==null&&key!=='pe')||bank&&key!=='pe')return null;const m=customMult[key]??s[stat];if(!m||!isFinite(m))return null;return{mult:m,...implied(m,metric,key==='pe'),p25:implied(s.p25,metric,key==='pe'),p75:implied(s.p75,metric,key==='pe')}};
   const res={rows,st,peers,
     evEbitda:mk('evEbitda',selStat,subj.ebitda),evRev:mk('evRev',selStat,subj.rev),
     pe:(subj.ni>0?mk('pe',selStat,subj.ni):null)};
-  const blend=[res.evEbitda?.price,res.evRev?.price,res.pe?.price].filter(v=>Number.isFinite(v));
-  res.blend=blend.length?sum(blend)/blend.length:null;
+  // The blend no longer averages across bases: EV/EBITDA and EV/Revenue share the
+  // enterprise basis (median of the available pair); P/E is an equity-basis method and
+  // is reported separately instead of being averaged in (banks: P/E is the blend).
+  const evPrices=[res.evEbitda?.price,res.evRev?.price].filter(v=>Number.isFinite(v)&&v>=0).sort((x,y)=>x-y);
+  res.blendBasis=bank?'P/E':'median of EV-method implied prices';
+  res.blend=bank?(Number.isFinite(res.pe?.price)?res.pe.price:null)
+    :(evPrices.length?evPrices[Math.floor(evPrices.length/2)]:null);
   return res;
 }
 
@@ -142,7 +182,7 @@ export function scenarios(co,base){
   const beta=Number.isFinite(co?.beta)?co.beta:1;
   const wDn=clamp(0.005+0.015*Math.max(0,beta-1),0.005,0.03);
   const wUp=-clamp(0.004+0.008*Math.max(0,beta-1),0.004,0.015);
-  const mk=(nm,cls,prob,ov)=>({nm,cls,prob,ov});
+  const mk=(nm,cls,prob,ov)=>({nm,cls,prob,ov,nObs:gArr.length});
   return[
    mk('BEAR','pi-bear',SCEN_PRIOR.bear,{gD:-gDn,mD:clamp(mDn,-0.20,-0.02),wacc:wDn,tgr:0.02}),
    mk('BASE','pi-base',SCEN_PRIOR.base,{gD:0,mD:0,wacc:0,tgr:base.tgr}),
@@ -180,17 +220,23 @@ export function monteCarlo(base,d,runs,cur){
   px.sort((a,b)=>a-b);const q=p=>qtile(px,p);
   return{runs:px.length,skip,seed:d.seed??202601,mean:px.length?sum(px)/px.length:null,median:q(.5),p5:q(.05),p25:q(.25),p75:q(.75),p95:q(.95),px};
 }
+function npv(flows,r){return flows.reduce((s,f,i)=>s+f/Math.pow(1+r,i),0)}
+function irrFlows(flows){let lo=-0.9999,hi=10,flo=npv(flows,lo);const fhi=npv(flows,hi);
+  if(!Number.isFinite(flo)||!Number.isFinite(fhi)||flo*fhi>0)return null;
+  for(let i=0;i<200;i++){const m=(lo+hi)/2,fm=npv(flows,m);if(Math.abs(fm)<1e-9)return m;if(flo*fm<=0)hi=m;else{lo=m;flo=fm}}
+  return(lo+hi)/2}
 export function lboRun(i){
   const required=['entryEv','debtPct','feesPct','rev0','tax','capexPct','rate','amort','sweep','years','exitMult','growth','margin','daPct','nwcPct'];
   if(!required.every(k=>Number.isFinite(i[k]))||i.entryEv<=0||i.rev0<=0||i.years<1||i.years>20||!Number.isInteger(i.years)||i.growth<=-1||i.exitMult<=0||['debtPct','feesPct','tax','capexPct','rate','amort','sweep','daPct'].some(k=>i[k]<0||i[k]>1)||i.debtPct>=1||i.tax>=1)return{error:'Complete valid LBO operating and financing assumptions required',rows:[],irr:null,moic:null};
   const openingDebt=i.entryEv*i.debtPct,minCash=i.minCash??0,revolverLimit=i.revolverLimit??0;
   const targetCash0=Number.isFinite(i.targetCash0)&&i.targetCash0>=0?i.targetCash0:null;
+  const distPct=Number.isFinite(i.distributionPct)?clamp(i.distributionPct,0,1):0; // share of post-sweep excess cash distributed annually
   if(!Number.isFinite(minCash)||minCash<0||!Number.isFinite(revolverLimit)||revolverLimit<0)return{error:'Invalid liquidity assumptions',rows:[],irr:null,moic:null};
   // Cash-free/debt-free option: acquired cash stays in the business and offsets the sponsor's
   // minimum-cash funding; sponsor equity only tops up to the required minimum (never funds twice).
   const cash0=targetCash0!=null?Math.max(minCash,targetCash0):minCash;
   const topUp=targetCash0!=null?Math.max(0,minCash-targetCash0):minCash;
-  let debt=openingDebt,cash=cash0,revolver=0,breached=false;
+  let debt=openingDebt,cash=cash0,revolver=0,breached=false,distTotal=0;
   const eq0=i.entryEv-openingDebt+i.entryEv*i.feesPct+topUp;
   let rev=i.rev0,nwc=rev*i.nwcPct,rows=[];
   for(let y=1;y<=i.years;y++){
@@ -204,16 +250,23 @@ export function lboRun(i){
     available-=mand;debt-=mand;
     const revolverPay=Math.min(revolver,Math.max(0,available-minCash));revolver-=revolverPay;available-=revolverPay;
     const sweep=Math.min(debt,Math.max(0,available-minCash)*i.sweep);debt-=sweep;cash=available-sweep;
+    // Optional distribution schedule: pay out a fixed share of post-sweep excess cash
+    // each year — a dividend-recap path that single-exit IRR cannot represent.
+    const dist=Math.max(0,cash-minCash)*distPct;cash-=dist;distTotal+=dist;
     const totalDebt=debt+revolver,leverage=ebitda>0?totalDebt/ebitda:null,coverage=interest>0?ebitda/interest:null;
     const covenantBreach=(i.maxLeverage!=null&&(leverage==null||leverage>i.maxLeverage))||(i.minCoverage!=null&&interest>0&&(coverage==null||coverage<i.minCoverage));
     breached=breached||shortfall>1e-8||covenantBreach;
-    rows.push({y,rev,ebitda,interest,dAndA,ebit,taxes,ni,dn,cfd,mand,mandDue,sweep,draw,revolverPay,revolver,cash,shortfall,leverage,coverage,covenantBreach,endDebt:totalDebt});
+    rows.push({y,rev,ebitda,interest,dAndA,ebit,taxes,ni,dn,cfd,mand,mandDue,sweep,draw,revolverPay,revolver,cash,dist,shortfall,leverage,coverage,covenantBreach,endDebt:totalDebt});
   }
   const exitEv=rows.at(-1).ebitda*i.exitMult,exitDebt=debt+revolver,exitEq=Math.max(0,exitEv-exitDebt+cash);
-  const moic=breached?null:exitEq/eq0,irr=moic==null?null:Math.pow(moic,1/i.years)-1;
+  const moic=breached?null:exitEq/eq0,moicTotal=breached?null:(exitEq+distTotal)/eq0;
+  // IRR from the dated cash-flow schedule (equity in, distributions y1..T−1, then the
+  // final year's distribution together with the exit at t=T). With no distributions
+  // this reduces to MOIC^(1/n)−1 exactly.
+  const irr=breached?null:irrFlows([-eq0,...rows.slice(0,-1).map(r=>r.dist),exitEq+(rows.at(-1).dist??0)]);
   const entryEbitda=i.rev0*i.margin,entryMultiple=entryEbitda>0?i.entryEv/entryEbitda:null;
   const attribution=entryMultiple==null?null:{operatingGrowth:(rows.at(-1).ebitda-entryEbitda)*entryMultiple,multipleChange:rows.at(-1).ebitda*(i.exitMult-entryMultiple),deleveraging:openingDebt-exitDebt,cashBuild:cash-cash0,acquiredCash:targetCash0??0,fees:-i.entryEv*i.feesPct};
-  return{eq0,rows,exitEv,exitEq,moic,irr,exitDebt,openingDebt,exitCash:cash,breached,attribution,warning:breached?'Returns withheld: liquidity shortfall or covenant breach. Model refinancing, restructuring or additional equity.':null};
+  return{eq0,rows,exitEv,exitEq,moic,moicTotal,distTotal,irr,exitDebt,openingDebt,exitCash:cash,breached,attribution,warning:breached?'Returns withheld: liquidity shortfall or covenant breach. Model refinancing, restructuring or additional equity.':null};
 }
 export function maRun(co,acq,prem,stockPct,synBase,synMult,options={}){
   if(!co||!acq||co.cur!==acq.cur)return{error:'Select an acquirer in the same currency. Cross-currency transactions require a reviewed FX and funding model.'};

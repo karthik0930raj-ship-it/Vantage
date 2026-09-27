@@ -117,3 +117,22 @@ export function validateChain(dossier){
   return{valid:!bad.length&&!!chain.length,checked:chain.length,invalid:bad,
     why:chain.length?`${chain.length} version(s) checked; ${bad.length?`chain broken or tampered at seq ${bad.join(', ')}`:'chain intact — any retro-edit of a recorded entry invalidates every later hash.'}`:'No versions recorded.'};
 }
+
+/* ---- Reviewer attestation: a signed claim, not proof -----------------
+   The reviewer signs the exact reviewed-state signature with a shared
+   secret (HMAC via SHA-256). A local name alone proves nothing; the
+   attestation binds the identity claim to the model state so a different
+   reviewer or a changed model cannot reuse it. It is still workflow
+   evidence — not independent verification. */
+export function attestApproval(approval,signature,reviewer,secret){
+  if(typeof secret!=='string'||!secret)throw new Error('An attestation requires a reviewer secret.');
+  if(typeof reviewer!=='string'||!reviewer)throw new Error('An attestation requires a reviewer identity.');
+  const mac=sha256(`IRM-ATTEST|${reviewer}|${secret}|${signature}`);
+  return{...approval,attestation:{mac,at:new Date().toISOString()}};
+}
+export function checkAttestation(approval,signature,secret){
+  const a=approval?.attestation;
+  if(!a||typeof secret!=='string'||!secret)return{valid:false,why:'No attestation recorded.'};
+  const expect=sha256(`IRM-ATTEST|${approval.reviewer}|${secret}|${signature}`);
+  return{valid:a.mac===expect,why:a.mac===expect?`Attestation binds reviewer "${approval.reviewer}" to this exact model state. It is workflow evidence, not independent verification.`:'Attestation mismatch — reviewer identity, secret or model state differs.'};
+}

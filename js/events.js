@@ -133,6 +133,7 @@ document.addEventListener('input',e=>{
   if(d.lbo&&co){const L=S.lbo[S.t];const v=parseFloat(e.target.value);
     const map={debtPct:()=>L.debtPct=clamp(v,0,90)/100,rate:()=>L.rate=clamp(v,0,30)/100,
       amort:()=>L.amort=clamp(v,0,30)/100,sweep:()=>L.sweep=clamp(v,0,100)/100,
+      distributionPct:()=>L.distributionPct=clamp(v,0,100)/100,
       years:()=>L.years=clamp(Math.round(v),1,10),exitMult:()=>L.exitMult=v||8,
       growth:()=>L.growth=clamp(v,-20,30)/100,margin:()=>L.margin=clamp(v,-100,85)/100,daPct:()=>L.daPct=clamp(v,0,100)/100,nwcPct:()=>L.nwcPct=clamp(v,-30,50)/100,minCash:()=>L.minCash=Math.max(0,v),revolverLimit:()=>L.revolverLimit=Math.max(0,v),maxLeverage:()=>L.maxLeverage=Math.max(0,v),minCoverage:()=>L.minCoverage=Math.max(0,v)};
     map[d.lbo]?.();render();return}

@@ -1,7 +1,8 @@
 import './browser-stub.js';
 import assert from 'node:assert/strict';
 import { qoeSchedule, revenueBuild, SECTOR_TEMPLATES, templateFor, validateForecastDrivers, quarterlyExpand, calendarize, processTracker, PROCESS_STAGES } from '../js/diligence.js';
-import { chainVersion, validateChain } from '../js/research.js';
+import { chainVersion, validateChain, attestApproval, checkAttestation } from '../js/research.js';
+import { synergyPlan } from '../js/diligence.js';
 import { zip, xlsxBuild, pptxBuild, analysisWorkbook } from '../js/office.js';
 import { dcf } from '../js/engines.js';
 const count=n=>console.log(`PASS ${n}`);
@@ -73,4 +74,18 @@ assert.equal(dec(deck.slice(0,4)),'PK\x03\x04');
 const deckTxt=dec(deck);
 assert.ok(deckTxt.includes('ppt/presentation.xml'));assert.ok(deckTxt.includes('slideMaster1.xml'));
 assert.ok(deckTxt.includes('Title'));assert.ok((deckTxt.match(/ppt\/slides\/slide\d+\.xml/g)||[]).length>=6);count('pptx package carries presentation, master, layout and slides');
-console.log(`\n${17} diligence/office/export tests passed.`);
+/* ---- Synergy initiatives and reviewer attestation ---- */
+const sp=synergyPlan([
+  {name:'Procurement',runRate:100,probability:.5,year:1,owner:'COO',sourceId:'s1'},
+  {name:'Pricing',runRate:100,probability:.25,year:2,owner:'CRO',costToAchieve:40,sourceId:'s2'},
+  {name:'Bad line',runRate:-5,probability:2,year:0},
+]);
+assert.equal(sp.expected,75);assert.equal(sp.phasing(1),25);assert.equal(sp.phasing(2),62.5);
+assert.equal(sp.costToAchieve,40);assert.equal(sp.invalid,1);assert.equal(sp.ownerless,0);count('synergies as initiatives: expected value, phasing, cost-to-achieve');
+const apr={reviewer:'Reviewer',signature:'sig-1'};
+const att=attestApproval(apr,'sig-1','Reviewer','shared-secret');
+assert.equal(checkAttestation(att,'sig-1','shared-secret').valid,true);
+assert.equal(checkAttestation(att,'sig-1','wrong-secret').valid,false);
+assert.equal(checkAttestation({...att,attestation:{...att.attestation,mac:'0'}},'sig-1','shared-secret').valid,false);
+assert.throws(()=>attestApproval(apr,'sig-1','Reviewer',''));count('reviewer attestation binds identity to state via HMAC');
+console.log(`\n${20} diligence/office/export tests passed.`);

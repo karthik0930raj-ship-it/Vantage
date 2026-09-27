@@ -1,6 +1,7 @@
 import { byTicker, UNIVERSE } from './data.js';
 import { dcfDefaults, riskFree, capm, scenarios, equityBeta, sizePremiumFor } from './engines.js';
 import { driverInputs } from './irm.js';
+import { clamp } from './utils.js';
 import { render } from './views/shell.js';
 import { fetchCompanyData, loadCompsPeers, LIVE_RATES } from './loader.js';
 import { threeStatement } from './research.js';
@@ -30,6 +31,10 @@ export function baseFor(tk){
     }
     S.dcf[tk].erp = rfFallback.erp;
     S.dcf[tk].preTaxDebt = co.cur==='INR'?0.085:0.055;
+    // Terminal growth anchored to nominal growth (risk-free − 1.5pp), capped at 3%:
+    // a data-anchored default set once at init, analyst-editable afterwards.
+    S.dcf[tk].tgr = clamp((rfFallback.rf ?? 0.045) - 0.015, 0.015, 0.03);
+    S.dcf[tk].midYear = false; // end-year by default; reviewer opts into mid-year per assignment
   }
   const b=S.dcf[tk];
   const model=S.review[tk]?.threeStatement;
@@ -49,7 +54,11 @@ export function baseFor(tk){
       b.beta=betaRes.beta;b.betaProv=betaRes.prov;
     }
     b.sizePremium=sizePremiumFor(co.price*co.shares);
-    b.wacc=capm({rf:b.rf,beta:b.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:b.tax,mktCap:co.price*co.shares,debt:co.debt,sizePremium:b.sizePremium,betaProv:b.betaProv}).wacc;
+    // Market-value debt approximation: interest expense ÷ pre-tax cost of debt (par when
+    // the modeled cost equals the realized rate). Terminal growth anchored to nominal
+    // growth (rf − 1.5pp), capped at 3% — data-anchored defaults, both analyst-editable.
+    b.debtMarket=Number.isFinite(co.hist?.[4]?.interest)&&co.hist[4].interest>0?co.hist[4].interest/b.preTaxDebt:null;
+    b.wacc=capm({rf:b.rf,beta:b.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:b.tax,mktCap:co.price*co.shares,debt:co.debt,debtMarket:b.debtMarket,sizePremium:b.sizePremium,betaProv:b.betaProv}).wacc;
   }
   return S.dcf[tk];
 }
@@ -80,6 +89,7 @@ export function irmFor(tk){
         { p: co.debt > co.cash * 4 ? 3 : 1, i: 2, label: 'Equity Dilution Overhang' }
       ],
       conf: { comps: 'LOW', precedent: 'LOW', dcf: 'LOW' },
+      bankWDDM: 0, // DDM weight in the bank blend — P/B-primary until a reviewer weights the DDM in
       bMax: 0.01,
       sigmaTarget: 0.10,
       nav: 100000000,

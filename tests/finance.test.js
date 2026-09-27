@@ -85,9 +85,17 @@ test('Bottom-up beta unlevers peer median and relevers to the subject (Hamada)',
   assert.equal(equityBeta({tax:.25,price:0,shares:0,debt:0},[]).beta,null);
 });
 test('Size premium buckets are explicit and monotone',()=>{assert.equal(sizePremiumFor(20e9),0);assert.equal(sizePremiumFor(5e9),.005);assert.equal(sizePremiumFor(1e9),.015);assert.equal(sizePremiumFor(1e8),.025);});
-test('Bank equity: justified P/B and DDM average to a hand-derived value',()=>{
-  const v=bankEquity({hist:Array.from({length:5},()=>({equity:550,netIncome:110})),ltm:{netIncome:110},sharesDil:100,divYield:.05,price:10},.175);
-  near(v.roe,.2);near(v.value,8,1e-6);assert.ok(v.why.includes('Justified P/B'));
+test('Bank equity: P/B-primary by default, DDM only when the reviewer weights it in',()=>{
+  const co={hist:Array.from({length:5},()=>({equity:550,netIncome:110})),ltm:{netIncome:110},sharesDil:100,divYield:.05,price:10};
+  const v=bankEquity(co,.175);
+  near(v.value,7.5862069,1e-4);near(v.pb,1.3793103,1e-6);assert.ok(v.why.includes('Justified P/B'));
+  near(bankEquity(co,.175,{wDDM:1}).value,8,1e-6);
+  near(bankEquity(co,.175,{normalizedRoe:.15}).value,4.0243902,1e-4);
+  const ex=bankEquity({...co,hist:Array.from({length:5},()=>({equity:550,netIncome:110,assets:5000}))},.175,{requiredEquityPct:.08});
+  assert.equal(ex.excess,150);
+  // Excess capital returns at book while the franchise is valued on required equity only —
+  // so total value falls versus valuing all capital at the franchise multiple.
+  near(ex.pbPrice,(1.3793103*400+150)/100,1e-4);assert.ok(ex.why.includes('excess capital'));
   assert.ok(bankEquity({hist:[],ltm:{}},.175).error);
 });
 test('Risk index escalates on a single catastrophic item',()=>{
@@ -133,5 +141,39 @@ test('Auditor flags cash conversion and accrual quality from reported cash flow'
 test('Kelly sizing consumes a Monte Carlo sample when supplied',()=>{
   const r=positionSizing({outcomes:[],sample:Array(100).fill(1),bMax:.01,lMax:1,lambda:.05,kappa:.15,sigmaTarget:.1,beta:1,sigmaMarket:.2,adv:20e6,nav:1e8,buffer:.1});
   near(r.s2,.05);assert.ok(r.engines[1].detail.includes('Monte Carlo'));
+});
+test('Beta un-levers each peer at its own tax and leverage before the median',()=>{
+  const r=equityBeta({beta:1.5,tax:.25,price:10,shares:100,debt:250},[{beta:1.0,debt:100,price:10,shares:100,tax:.25},{beta:1.2,debt:300,price:10,shares:100,tax:.20}]);
+  near(r.beta,1.1491935,1e-6);assert.ok(r.prov.includes('asset betas'));
+});
+test('CAPM can weight debt at an approximated market value',()=>{
+  const r=capm({rf:.04,beta:1.2,erp:.05,preTaxDebt:.06,tax:.25,mktCap:800,debt:200,debtMarket:400});
+  near(r.re,.10);near(r.wacc,2/3*.10+1/3*.045,1e-9);assert.ok(r.why.includes('market value'));
+});
+test('Mid-year convention discounts FCFF at t−0.5 and the Gordon TV at 4.5',()=>{
+  const mid=dcf({...base,midYear:true}),end=dcf(base);
+  near(mid.rows[0].df,1/Math.sqrt(1.1),1e-9);
+  assert.ok(mid.price>end.price);
+  near(mid.pvTv,mid.tv/Math.pow(1.1,4.5),1e-6);
+  near(dcf({...base,midYear:true,tvMethod:'EXIT'}).pvTv,dcf({...base,tvMethod:'EXIT'}).pvTv,1e-9);
+});
+test('Comps blend is a median of EV-method prices; P/E stands alone and needs no claims bridge',()=>{
+  UNIVERSE[target.ticker]=target;
+  const r=compsAnalysis(target,new Set());
+  near(r.evEbitda.price,8.5);near(r.evRev.price,8.5);near(r.blend,8.5);
+  assert.ok(r.blendBasis.includes('EV-method'));
+  const noClaims={...target,debt:null,cash:null};
+  UNIVERSE[noClaims.ticker]=noClaims;
+  const r2=compsAnalysis(noClaims,new Set());
+  near(r2.pe.price,10);assert.equal(r2.evEbitda,null);
+  UNIVERSE[target.ticker]=target;
+});
+test('LBO distribution schedule: dated cash flows drive the IRR',()=>{
+  const r=lboRun({...lbo,years:2,sweep:0,distributionPct:1});
+  near(r.distTotal,107.25);near(r.moicTotal,(460+107.25)/420);near(r.exitEq,460);
+  const npv=-420+52.5/(1+r.irr)+514.75/Math.pow(1+r.irr,2);
+  assert.ok(Math.abs(npv)<1e-6);assert.ok(r.irr>0.17&&r.irr<0.172);
+  const flat=lboRun({...lbo,years:2,sweep:0});
+  near(flat.irr,(flat.exitEq/flat.eq0)**0.5-1);
 });
 console.log(`\n${count} financial and data-control tests passed.`);

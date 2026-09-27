@@ -10,11 +10,12 @@ export function analysisFor(ticker){
   const evidence=e&&dossier.sources.some(s=>s.id===e.sourceId)?{debtMaturities18m:e.debtMaturities18m,goingConcern:e.goingConcern}:{};
   const co={...byTicker(ticker),...evidence},base=baseFor(ticker),irm=irmFor(ticker);
   const dcfRes=dcf(base),compsRes=compsAnalysis(co,S.excl);
-  const discount=capm({rf:base.rf,beta:base.beta??co.beta,erp:base.erp,preTaxDebt:base.preTaxDebt,tax:base.tax,mktCap:co.price*co.shares,debt:co.debt,sizePremium:base.sizePremium,betaProv:base.betaProv});
+  const discount=capm({rf:base.rf,beta:base.beta??co.beta,erp:base.erp,preTaxDebt:base.preTaxDebt,tax:base.tax,mktCap:co.price*co.shares,debt:co.debt,debtMarket:base.debtMarket,sizePremium:base.sizePremium,betaProv:base.betaProv});
   // Financial institutions: FCFF is blocked by design, so the base value comes from the
-  // justified P/B / Gordon DDM path on reported ROE and payout instead.
+  // justified P/B path (P/B-primary; the DDM is a cross-check unless a reviewer weights
+  // it in via irm.bankWDDM). Scenario paths normalize ROE to the stressed income.
   const bank=/bank|financial|insurance/i.test(co.sector||'');
-  const bankVal=bank&&Number.isFinite(discount.re)?bankEquity(co,discount.re):null;
+  const bankVal=bank&&Number.isFinite(discount.re)?bankEquity(co,discount.re,{wDDM:irm.bankWDDM??0}):null;
   const raw=base.forecastRows?scenFor(ticker).map(s=>{
     const model=threeStatement({...dossier.threeStatement,years:dossier.threeStatement.years.map(y=>({...y,growth:y.growth+s.ov.gD,ebitdaMargin:y.ebitdaMargin+s.ov.mD}))});
     const r=model.error||!model.passed?{error:model.error||'Scenario liquidity fails. Model funding before valuing this scenario.'}:dcf({...base,forecastRows:model.rows,wacc:base.wacc+s.ov.wacc,tgr:s.ov.tgr});
@@ -23,9 +24,9 @@ export function analysisFor(ticker){
   if(bankVal&&!raw.some(s=>Number.isFinite(s.price))){
     // Bank scenarios: ±20% reported net income (dividends held, so payout absorbs the shock)
     // against Re ±2pp. Value stays on the reported-equity basis the DCF cannot provide here.
-    const ni=co.ltm?.netIncome??co.hist?.[4]?.netIncome??0;
+    const ni=co.ltm?.netIncome??co.hist?.[4]?.netIncome??0,baseRoe=ni>0&&Number.isFinite(co.hist?.[4]?.equity)&&co.hist[4].equity>0?ni/co.hist[4].equity:null;
     [[0.8,0.02],[1,0],[1.2,-0.01]].forEach(([mult,reD],i)=>{
-      const v=bankEquity({...co,ltm:{...co.ltm,netIncome:ni*mult}},discount.re+reD);
+      const v=bankEquity({...co,ltm:{...co.ltm,netIncome:ni*mult}},discount.re+reD,{normalizedRoe:Number.isFinite(baseRoe)?baseRoe*mult:null,wDDM:0});
       if(Number.isFinite(v?.value)){raw[i].price=v.value;raw[i].r={};}
     });
   }

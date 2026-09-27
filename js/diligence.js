@@ -131,3 +131,19 @@ export function processTracker(entries = []) {
   return { entries: sorted, invalid: bad.map(e => `${e.date || 'undated'}/${e.stage || 'unknown stage'}`), currentStage: current?.stage || null, nextStage: next,
     why: current ? `Process at ${current.stage} (${current.date}); next stage ${next}.` : 'No process entries — record dated stage milestones for an auditable transaction track.' };
 }
+
+/* ---- Synergies as operating initiatives, not a single number ---------
+   Each initiative carries an owner, a realization year, a probability and a
+   cost-to-achieve. Expected run-rate = Σ run-rate × probability; phase-in
+   ramps over two years from the initiative's realization year. */
+export function synergyPlan(items = []) {
+  const valid = items.filter(i => Number.isFinite(i.runRate) && i.runRate >= 0 && Number.isFinite(i.probability) && i.probability > 0 && i.probability <= 1 && Number.isFinite(i.year) && i.year >= 1);
+  const invalid = items.length - valid.length;
+  const expected = valid.reduce((s, i) => s + i.runRate * i.probability, 0);
+  const phasing = y => valid.reduce((s, i) => s + (y >= i.year ? i.runRate * i.probability * Math.min(1, (y - i.year + 1) / 2) : 0), 0);
+  const costToAchieve = valid.reduce((s, i) => s + (Number.isFinite(i.costToAchieve) ? i.costToAchieve : 0), 0);
+  const ownerless = valid.filter(i => !i.owner).length;
+  const unsourced = valid.filter(i => !i.sourceId).length;
+  return { items: valid, invalid, expected, phasing, costToAchieve, ownerless, unsourced,
+    why: `Expected run-rate synergies ${expected} from ${valid.length} initiative(s) at stated probabilities; cost-to-achieve ${costToAchieve}. ${invalid ? invalid + ' invalid entr(ies) excluded. ' : ''}${ownerless ? ownerless + ' initiative(s) lack an owner. ' : ''}${unsourced ? unsourced + ' lack a source ID.' : 'All sourced.'}` };
+}

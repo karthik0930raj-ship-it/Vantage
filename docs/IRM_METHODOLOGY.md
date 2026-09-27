@@ -65,6 +65,21 @@ sponsor equity before fees; it does not declare feasibility. Capital claims use 
 definition everywhere (DCF bridge, rating triggers, precedent bridge): debt + preferred +
 minorities + pension + leases − non-operating assets (`netClaims`).
 
+Discounting is end-year by default with an explicit mid-year option (`midYear`: FCFF at
+t−0.5, Gordon TV at 4.5, exit-multiple TV at 5.0) and an optional year-varying WACC path.
+WACC weights may use an approximated market value of debt (interest ÷ market yield) instead
+of book. The size-premium approximation (`SIZE_PREMIUM_SOURCE` in js/engines.js) is a static
+placeholder — verify against the licensed study at the valuation date.
+
+The comps blend is the **median of EV-method implied prices only** (EV/EBITDA with
+EV/Revenue as fallback context); P/E is an equity-basis method, reported separately and
+never averaged into an enterprise-basis blend. Banks use P/E as the blend by necessity.
+Synergies enter as initiatives — owner, realization year, probability, cost-to-achieve —
+with expected run-rate = Σ run-rate × probability and a two-year ramp from each
+initiative's realization year. LBO returns may include a distribution schedule
+(`distributionPct`): IRR is solved on the dated cash flows (equity in, distributions,
+exit at t=T), reducing to MOIC^(1/n)−1 when no distributions exist.
+
 ## §12 Probability ledger & expectancy
 
 Cromwell-guarded projection preserves the 10% floor and total mass. V_PW = Σ wᵢ·Vᵢ with a

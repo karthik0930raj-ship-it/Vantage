@@ -4,6 +4,7 @@ import { byTicker } from '../data.js';
 import { compsAnalysis, dcf, runScen, sensGrid, reverse, capm } from '../engines.js';
 import { fM, fX, fP, fN, fS, provTag, sum, mulberry, hsh, stats6, safeDiv } from '../utils.js';
 import { whyBtn, panel } from './shell.js';
+import { MC_DEFAULTS } from './charts.js';
 
 export function tComps(){
   const co=byTicker(S.t),C=compsAnalysis(co,S.excl);
@@ -105,7 +106,7 @@ export function mcHTML(co,b){
      <tr><td>P(price &lt; market) — overvalued</td><td class="neg">${fP(r.px.filter(p=>p<=co.price).length/r.runs,1)}</td></tr>
      <tr><td>Invalid draws skipped</td><td class="faint">${r.skip}</td></tr></table>`)}
    </div>
-   <div class="note">Distributions: growth σ ${'1.5pp'}, margin σ 2pp, WACC σ 1pp, TGR σ 0.5pp around your base case; Seed 202601; correlated growth/margin shocks held across forecast years; invalid draws skipped. Illustrative assumptions, not calibrated investment probabilities. ${whyBtn('mc',{})}</div>`
+   <div class="note">Distributions: growth σ ${fP(MC_DEFAULTS.growthSd,1)}, margin σ ${fP(MC_DEFAULTS.mSd,1)}, WACC σ ${fP(MC_DEFAULTS.waccSd,1)}, TGR σ ${fP(MC_DEFAULTS.gSd,1)} around your base case; Seed ${MC_DEFAULTS.seed}; correlated growth/margin shocks held across forecast years; WACC and TGR share a rate factor (ρ 0.5); invalid draws skipped. Preset assumptions, not estimated distributions. ${whyBtn('mc',{})}</div>`
   :`<div class="note">Press RUN — each draw re-solves the full 5-year DCF with perturbed assumptions.</div>`}`;
 }
 
