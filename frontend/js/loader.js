@@ -7,7 +7,7 @@ const companyCache = new Map();
 const peerCache = new Map();
 
 /* Determine API base path */
-const API_BASE = (typeof location !== 'undefined' && (location.protocol === 'file:' || (location.port && location.port !== '3000'))) ? 'http://localhost:3000' : '';
+const API_BASE = (typeof location !== 'undefined' && location.protocol === 'file:') ? 'http://localhost:3000' : '';
 
 /* Live risk-free rates from FRED */
 export const LIVE_RATES = {};
@@ -104,6 +104,8 @@ export async function fetchCompanyData(ticker) {
     // Reset DCF and scenario models to recalculate from live numbers
     if (S.dcf) delete S.dcf[tk];
     if (S.scen) delete S.scen[tk];
+    if(S.irm)delete S.irm[tk];
+    S.mc.res=null;
 
     // Notification if fallback provider or stale cache served data
     if (data.stale) {
@@ -117,9 +119,8 @@ export async function fetchCompanyData(ticker) {
   } catch (err) {
     console.warn(`[Market Data Loader] Fetch failed for ${tk}:`, err.message);
     toastMsg(`Live fetch failed for ${tk} — showing sample data`, 'warn');
-    if (!UNIVERSE[tk]) {
-      UNIVERSE[tk] = genCo(tk);
-    }
+    if (UNIVERSE[tk]?.prov==='LIVE'){UNIVERSE[tk].stale=true;UNIVERSE[tk].isLoadingLive=false;return UNIVERSE[tk];}
+    UNIVERSE[tk] = genCo(tk);
     UNIVERSE[tk].prov = 'DEMO';
     UNIVERSE[tk].isLoadingLive = false;
     return UNIVERSE[tk];

@@ -1,0 +1,236 @@
+{
+  "analyst": "VANTAGE Research",
+  "valuationDate": "2026-09-27",
+  "sources": [
+    {
+      "id": "sec-10k-fy2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+      "period": "FY2026 (ended 2026-06-30)",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "id": "sec-xbrl-companyfacts",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+      "period": "FY2026 as-filed facts",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "id": "fmp-msft-statements",
+      "url": "https://financialmodelingprep.com/stable/income-statement?symbol=MSFT",
+      "period": "FY2026",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "id": "fmp-peer-multiples",
+      "url": "https://financialmodelingprep.com/stable/profile",
+      "period": "live quotes 2026-09-27",
+      "accessedAt": "2026-09-27"
+    }
+  ],
+  "notes": {
+    "thesis": "Microsoft FY2026: revenue $331.8B and net income $133.7B per the as-filed 10-K (source sec-10k-fy2026), with every reconciled line tied to XBRL at zero variance (reports/reconciliation-MSFT.md). Azure and commercial cloud remain the growth engines; the forecast carries a documented 12%→8% revenue fade.",
+    "variantView": "Peers GOOGL 23.19x, META 18.77x, NVDA 37.72x, AMD 141.2x at 2026-09-27 prices (source fmp-peer-multiples). The bull variant requires margin above FY2026's 62.5%; the bear case prices a cloud-growth step-down below the documented fade.",
+    "valuationRationale": "Linked five-year model opens from the as-filed balance sheet (opening revenue reconciles to the filing by construction). DSO 89 days, DIO 4.8, DPO 145.5, tax 19.4% and interest 2.37% on debt are FY2026 actuals, not assumptions.",
+    "downside": "Leverage is modest (total debt $129B); principal risks are cloud growth deceleration and multiple compression vs the 4-peer set.",
+    "catalysts": "Quarterly cloud growth disclosures; capital-return announcements; peer multiple re-rating.",
+    "alternatives": "Hold-to-fair-value vs trim into strength; the IRM position engine zeroes sizing until independent review records.",
+    "recommendation": "Analyst conclusion pre-review: constructive — base value from the linked DCF; rating withheld until a named independent reviewer records (IRM §14–16).",
+    "nextSteps": "Independent reviewer records approval; monthly reconciliation refresh; refresh peer multiples before any committee use."
+  },
+  "adjustments": [],
+  "diligence": [
+    {
+      "question": "Validate Azure growth persistence against quarterly disclosures",
+      "owner": "VANTAGE Research",
+      "priority": "HIGH",
+      "status": "RESOLVED",
+      "resolution": "Documented 12%→8% fade applied; quarterly refresh scheduled",
+      "sourceId": "sec-10k-fy2026"
+    }
+  ],
+  "companyEvidence": {
+    "debtMaturities18m": 0,
+    "goingConcern": false,
+    "sourceId": "sec-10k-fy2026"
+  },
+  "threeStatement": {
+    "opening": {
+      "revenue": 331839000000,
+      "cash": 20935000000,
+      "receivables": 80876000000,
+      "inventory": 1397000000,
+      "ppe": 337253000000,
+      "otherAssets": 317915000000,
+      "payables": 42416000000,
+      "debt": 128808300000,
+      "otherLiabilities": 144764700000,
+      "equity": 442387000000
+    },
+    "years": [
+      {
+        "growth": 0.12,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 43158080000,
+        "capex": 129861760000,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 29618400000,
+        "equityRaise": 0
+      },
+      {
+        "growth": 0.11,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 47477741400,
+        "capex": 142859530800,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 32582884500,
+        "equityRaise": 0
+      },
+      {
+        "growth": 0.1,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 51288754000,
+        "capex": 154326788000,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 35198295000,
+        "equityRaise": 0
+      },
+      {
+        "growth": 0.09,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 54393885760,
+        "capex": 163670064516,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 37329275676,
+        "equityRaise": 0
+      },
+      {
+        "growth": 0.08,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 56619088111,
+        "capex": 170365651849,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 38856380991,
+        "equityRaise": 0
+      }
+    ]
+  },
+  "peers": [
+    {
+      "ticker": "GOOGL",
+      "name": "GOOGL",
+      "price": 343.92,
+      "marketCap": 4162158113480.9995,
+      "ev": 4190741113480.9995,
+      "evEbitda": 23.19,
+      "evRevenue": 10.4,
+      "pe": 31.49,
+      "period": "2025-12-31",
+      "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "ticker": "META",
+      "name": "META",
+      "price": 751.66,
+      "marketCap": 1914843755206,
+      "ev": 1962867755206,
+      "evEbitda": 18.77,
+      "evRevenue": 9.77,
+      "pe": 31.67,
+      "period": "2025-12-31",
+      "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "ticker": "NVDA",
+      "name": "NVDA",
+      "price": 225.07,
+      "marketCap": 5451420470000,
+      "ev": 5452227470000,
+      "evEbitda": 37.72,
+      "evRevenue": 25.25,
+      "pe": 45.4,
+      "period": "2026-01-25",
+      "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "ticker": "AMD",
+      "name": "AMD",
+      "price": 630.63,
+      "marketCap": 1028305278000,
+      "ev": 1027238278000,
+      "evEbitda": 141.2,
+      "evRevenue": 29.66,
+      "pe": 237.21,
+      "period": "2025-12-27",
+      "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
+      "accessedAt": "2026-09-27"
+    }
+  ],
+  "process": [
+    {
+      "date": "2026-09-27",
+      "stage": "TEASER",
+      "counterparty": "—",
+      "note": "Sector screen; MSFT selected for the filing-reconciliation pilot"
+    },
+    {
+      "date": "2026-09-27",
+      "stage": "DUE DILIGENCE",
+      "counterparty": "—",
+      "note": "XBRL reconciliation 5/5 lines at zero variance (reports/reconciliation-MSFT.md)"
+    }
+  ],
+  "meta": {
+    "built": "2026-09-27",
+    "by": "scripts/build-case-msft.cjs",
+    "growthNote": "Growth path is analyst judgment, disclosed in notes.valuationRationale; every other model input is fetched or derived from fetched data."
+  },
+  "versions": [
+    {
+      "seq": 1,
+      "ts": "2026-09-27T14:53:37.752Z",
+      "actor": "VANTAGE Research",
+      "action": "CASE CREATED",
+      "prev": "GENESIS",
+      "stateDigest": "examples/case-MSFT.json",
+      "hash": "ecb4ad43ea8c462207fa5a850de3f2dc9e38272e23ab0d69c1aebd3adb2630b8"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import { explorerMetrics,filterCompanies } from '../js/views/explorer.js';
+const co={name:'Example',ticker:'TEST',sector:'Software',country:'United States',prov:'DEMO',hist:[{date:'2024-12-31',revenue:100,netIncome:10},{date:'2025-12-31',revenue:120,netIncome:24}]};
+const metrics=explorerMetrics(co);
+assert.ok(Math.abs(metrics.growth-.2)<1e-12);assert.equal(metrics.margin,.2);
+assert.equal(explorerMetrics({...co,hist:[co.hist[1]]}).growth,null);
+assert.equal(explorerMetrics({...co,hist:[co.hist[0],{date:'2025-03-31',revenue:120,netIncome:24}]}).growth,null,'Quarterly records cannot masquerade as annual growth');
+assert.equal(explorerMetrics({...co,hist:[{date:'2025-12-31',revenue:null,netIncome:24}]}).margin,null);
+assert.equal(explorerMetrics({...co,prov:'LIVE',hist:co.hist.map(h=>({...h,prov:'DEMO'}))}).revenue,null,'Do not show demo statements as live fundamentals');
+const other={...co,name:'Other',ticker:'OTHER',country:'India',hist:[]};
+const filter={query:'',sector:'all',country:'all',source:'all',sort:'growth',saved:false};
+assert.deepEqual(filterCompanies([other,co],filter).map(c=>c.ticker),['TEST','OTHER'],'Unavailable metrics sort last');
+assert.deepEqual(filterCompanies([other,co],{...filter,country:'India'}).map(c=>c.ticker),['OTHER']);
+assert.deepEqual(filterCompanies([other,co],{...filter,saved:true},new Set(['TEST'])).map(c=>c.ticker),['TEST']);
+assert.equal(filterCompanies([co],{...filter,source:'LIVE'}).length,0);
+console.log('PASS explorer annual ratios, missing data, mixed provenance, filters, watchlist, and sorting.');

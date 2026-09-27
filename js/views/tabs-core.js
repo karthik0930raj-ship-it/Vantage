@@ -21,7 +21,7 @@ export function tOverview(){
     ['Market cap',fM(co.price*co.shares,co.cur), getProvTag(co,'marketCap','CALC')],
     ['Enterprise value',fM(co.price*co.shares+nd,co.cur), getProvTag(co,'enterpriseValue','CALC')],
     ['Shares outstanding',fS(co.shares), getProvTag(co,'shares','DEMO')],
-    ['EV / LTM EBITDA',fX(safeDiv(co.price*co.shares+nd,co.ltm.ebitda)), getProvTag(co,'evLtmEbitda','CALC')],
+    ['EV / Reference EBITDA',fX(safeDiv(co.price*co.shares+nd,co.ltm.ebitda)), getProvTag(co,'evLtmEbitda','CALC')],
     ['Revenue (LTM)',fM(co.ltm.revenue,co.cur), getProvTag(co,'ltmRevenue','CALC')],
     ['EBITDA (LTM)',fM(co.ltm.ebitda,co.cur), getProvTag(co,'ltmEbitda','CALC')],
     ['EBITDA margin (FY)',fP(safeDiv(h[4].ebitda,h[4].revenue)), getProvTag(co,'ebitdaMargin','CALC')],
@@ -53,7 +53,7 @@ export function histTable(){
     const v = f(x);
     return `<td>${v != null && v !== 'NaN' ? v : 'N/A'}</td>`;
   }).join('')}</tr>`;
-  return`<table class="dt"><tr><th>Metric</th>${h.map((_,i)=>`<th>FY${y()-5+i%5-(i===4?0:0)}${i===4?' (L4Q basis)':''}</th>`).join('')}</tr>
+  return`<table class="dt"><tr><th>Metric</th>${h.map(x=>`<th>${x.date||'Unavailable period'}</th>`).join('')}</tr>
    ${row('Revenue','revenue',x=>fM(x.revenue,co.cur),'DEMO')}
    ${row('EBITDA','ebitda',x=>fM(x.ebitda,co.cur),'CALC')}
    ${row('EBITDA margin','ebitdaMargin',x=>fP(safeDiv(x.ebitda,x.revenue)),'CALC')}
@@ -71,7 +71,7 @@ export function histTable(){
 export function tMarkets(){
   const co=byTicker(S.t);
   return`<div class="grid2">
-   ${panel(`PRICE HISTORY — ${co.prov==='LIVE'?'FMP live quote':'1Y synthetic walk (DEMO)'}`,`<canvas id="pxchart" height="300"></canvas>
+   ${panel(`PRICE HISTORY — ${co.prov==='LIVE'?'historical series unavailable':'1Y synthetic walk (DEMO)'}`,`<canvas id="pxchart" height="300"></canvas>
      <div class="mcbar" style="justify-content:center;margin-top:6px">${['1M','3M','1Y'].map(tf=>`<button class="abtn ${tf==='1Y'?'on':''}" data-tf="${tf}">${tf}</button>`).join('')}</div>`)}
    ${panel('TRADING SNAPSHOT',`<table class="dt">
      ${[['Last price',fN(co.price,2)+getProvTag(co,'price','DEMO')],
@@ -82,7 +82,7 @@ export function tMarkets(){
         ['Beta',co.beta.toFixed(2)+getProvTag(co,'beta','DEMO')],
         ['Market cap',fM(co.price*co.shares,co.cur)+getProvTag(co,'marketCap','CALC')],
         ['Enterprise value',fM(co.price*co.shares+co.debt-co.cash,co.cur)+getProvTag(co,'enterpriseValue','CALC')],
-        ['EV / LTM EBITDA',fX(safeDiv(co.price*co.shares+co.debt-co.cash,co.ltm.ebitda))+getProvTag(co,'evLtmEbitda','CALC')]]
+        ['EV / Reference EBITDA',fX(safeDiv(co.price*co.shares+co.debt-co.cash,co.ltm.ebitda))+getProvTag(co,'evLtmEbitda','CALC')]]
       .map(([l,v])=>`<tr><td>${l}</td><td>${v}</td></tr>`).join('')}</table>
      <div class="note">In LIVE mode this panel carries live quote data directly from FMP. Technical indicators never feed the fundamental engines unless explicitly selected.</div>`)}
   </div>`;
@@ -102,7 +102,7 @@ export function tFinancials(){
        ['Net income','netIncome',x=>fM(x.netIncome,co.cur),'CALC']]
      .map(([l,field,f,p])=>`<tr><td>${l}${getProvTag(co,field,p)}</td>${co.hist.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}
     <tr class="hl"><td>LTM Revenue ${getProvTag(co,'ltmRevenue','CALC')}</td><td colspan="5" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">LTM = FY0 + YTD − prior YTD</td><td>${fM(ltm(co.hist[4].revenue,co.ytd,co.priorYtd),co.cur)}</td></tr>
-    <tr class="hl"><td>LTM EBITDA ${getProvTag(co,'ltmEbitda','CALC')}</td><td colspan="5" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">same construction</td><td>${fM(ltm(co.hist[4].ebitda,co.ebitdaYtd,co.ebitdaPriorYtd),co.cur)}</td></tr>
+    <tr class="hl"><td>Reference EBITDA ${getProvTag(co,'ltmEbitda','CALC')}</td><td colspan="5" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">same construction</td><td>${fM(ltm(co.hist[4].ebitda,co.ebitdaYtd,co.ebitdaPriorYtd),co.cur)}</td></tr>
    </table>${whyBtn('ltm',{})}`)}
    ${panel('BALANCE SHEET & CASH FLOW (latest FY)',`<table class="dt">
     ${[['Gross debt','debt',fM(co.debt,co.cur),'DEMO'],
@@ -172,7 +172,6 @@ function _renderEstimatesPanel(ticker, est, rec) {
     const cells = years.map(y => {
       const m = y[field];
       if (!m) return `<td>${unavTag()}</td>`;
-      const co = window.__estimates?.[ticker] ? null : null; // unused; currency from data
       return `<td><span style="color:var(--dim);font-size:10px">L: </span>${fmtV(m.low)}<br>
               <span style="color:var(--fg)"><b>${fmtV(m.avg)}</b></span><br>
               <span style="color:var(--dim);font-size:10px">H: </span>${fmtV(m.high)}<br>

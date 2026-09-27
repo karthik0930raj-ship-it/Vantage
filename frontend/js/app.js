@@ -10,9 +10,9 @@ import './events.js';
    VANTAGE — entry point
    ===================================================================== */
 
-/* probe the AI proxy and market data provider chain */
-export const API_BASE = (typeof location !== 'undefined' && (location.protocol === 'file:' || (location.port && location.port !== '3000'))) ? 'http://localhost:3000' : '';
-window.__llmStatus = 'CONFIGURED · NVIDIA NIM';
+/* Probe data providers without invoking paid model inference. */
+export const API_BASE = (typeof location !== 'undefined' && location.protocol === 'file:') ? 'http://localhost:3000' : '';
+window.__llmStatus = 'NOT CHECKED';
 window.__fmp = { configured: false, requestsToday: 0 };
 window.__providers = [];
 window.__fred = { configured: false, lastFetch: null, seriesOk: [] };
@@ -158,21 +158,6 @@ export async function probeEdgar() {
     updateProvidersModal();
   }
 }
-
-fetch(API_BASE + '/api/ai/analyst', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ engineContext: { probe: true }, messages: [{ role: 'user', content: 'ping' }] })
-})
-  .then(r => r.json())
-  .then(j => {
-    window.__llmStatus = j.reply ? 'CONFIGURED · NVIDIA NIM' : ('ERROR · ' + (j.error || 'no reply'));
-    updateProvidersModal();
-  })
-  .catch(() => {
-    window.__llmStatus = 'OFFLINE — run server.js';
-    updateProvidersModal();
-  });
 
 probeProviders();
 probeFred();

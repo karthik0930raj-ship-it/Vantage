@@ -1,4 +1,4 @@
-import { safeDiv, clamp, sum, bisect, fP, fM, fS, fN, fX } from './utils.js';
+import { safeDiv, clamp, sum, bisect, fP, fM, fN, fX, SCEN_PRIOR } from './utils.js';
 
 /* =====================================================================
    IRM 2026-01 — Institutional Equity Rating & Valuation Methodology
@@ -29,6 +29,7 @@ export const IRM = Object.freeze({
     sell: -0.25       // <= -25%
   },
   cromwellFloor: 0.10, // institutional form: no probability < 10% if structurally possible, never 0 or 1
+  prior: SCEN_PRIOR,   // pre-registered neutral prior (30/50/20) — single source in utils.js
   riskTiers: [
     { max: 0.30, label: 'LOW' },
     { max: 0.45, label: 'MODERATE' },
@@ -67,145 +68,38 @@ export const IRM = Object.freeze({
    T1 to T8 mandatory checks. Exceptions are logged and passed to QA.
    --------------------------------------------------------------------- */
 export function tieOuts(co, stated = {}) {
-  const checks = [];
-  const add = (id, label, ok, detail, exception = null) => {
-    checks.push({
-      id,
-      label,
-      status: ok ? 'PASS' : 'FAIL',
-      detail,
-      exception
-    });
-  };
-
-  // T1: Price * shares outstanding = stated market cap
-  const price = co?.price || 0;
-  const shares = co?.shares || 1;
-  const calcMcap = price * shares;
-  const statedMcap = stated.marketCap ?? co?.statedMarketCap ?? calcMcap;
-  const mcapDiff = Math.abs(calcMcap - statedMcap) / (statedMcap || 1);
-  const t1Ok = mcapDiff <= 0.05;
-  add(
-    'T1',
-    'Price × shares outstanding = stated market cap',
-    t1Ok,
-    `Calc: ${fM(calcMcap, co?.cur)} vs Stated: ${fM(statedMcap, co?.cur)} (Δ ${(mcapDiff * 100).toFixed(2)}%)`,
-    t1Ok ? null : 'Market capitalization discrepancy exceeds 5% threshold.'
-  );
-
-  // T2: Market cap + debt - cash = stated EV
-  const debt = co?.debt || 0;
-  const cash = co?.cash || 0;
-  const calcEv = calcMcap + debt - cash;
-  const statedEv = stated.enterpriseValue ?? co?.statedEV ?? calcEv;
-  const evDiff = Math.abs(calcEv - statedEv) / (statedEv || 1);
-  const t2Ok = evDiff <= 0.05;
-  add(
-    'T2',
-    'Market cap + debt − cash = stated EV',
-    t2Ok,
-    `Calc: ${fM(calcEv, co?.cur)} vs Stated: ${fM(statedEv, co?.cur)} (Δ ${(evDiff * 100).toFixed(2)}%)`,
-    t2Ok ? null : 'Enterprise value does not bridge to stated EV within 5%.'
-  );
-
-  // T3: EV / EBITDA (recomputed) = stated multiple
-  const ebitda = co?.ltm?.ebitda || co?.hist?.[4]?.ebitda || 0;
-  const calcEvEbitda = safeDiv(calcEv, ebitda);
-  const statedEvEbitda = stated.evEbitda ?? co?.statedEvEbitda ?? calcEvEbitda;
-  const evEbitdaDiff = (calcEvEbitda != null && statedEvEbitda != null)
-    ? Math.abs(calcEvEbitda - statedEvEbitda)
-    : 0;
-  const t3Ok = ebitda <= 0 || evEbitdaDiff <= 0.5;
-  add(
-    'T3',
-    'EV / EBITDA (recomputed) = stated multiple',
-    t3Ok,
-    calcEvEbitda != null
-      ? `Recomputed: ${fX(calcEvEbitda)} vs Stated: ${fX(statedEvEbitda)} (Δ ${evEbitdaDiff.toFixed(2)}x)`
-      : 'EBITDA <= 0 — multiple undefined',
-    t3Ok ? null : 'Stated EV/EBITDA diverges from capital structure recomputation.'
-  );
-
-  // T4: Revenue × EBITDA margin = stated EBITDA
-  const rev = co?.ltm?.revenue || co?.hist?.[4]?.revenue || 0;
-  const margin = rev > 0 ? ebitda / rev : 0;
-  const recomputedEbitda = rev * margin;
-  const t4Diff = Math.abs(recomputedEbitda - ebitda);
-  const t4Ok = t4Diff <= 1.0;
-  add(
-    'T4',
-    'Revenue × EBITDA margin = stated EBITDA',
-    t4Ok,
-    `Rev ${fM(rev, co?.cur)} × ${fP(margin)} = ${fM(recomputedEbitda, co?.cur)} (Stated: ${fM(ebitda, co?.cur)})`,
-    t4Ok ? null : 'EBITDA margin reconciliation discrepancy.'
-  );
-
-  // T5: Debt components = stated total debt
-  const shortDebt = co?.shortDebt ?? co?.debtComponents?.shortTerm ?? null;
-  const longDebt = co?.longDebt ?? co?.debtComponents?.longTerm ?? null;
-  let t5Ok = true;
-  let t5Detail = '';
-  if (shortDebt != null && longDebt != null && (shortDebt > 0 || longDebt > 0)) {
-    const compSum = shortDebt + longDebt;
-    t5Ok = Math.abs(compSum - debt) / (debt || 1) <= 0.05;
-    t5Detail = `Short ${fM(shortDebt, co?.cur)} + Long ${fM(longDebt, co?.cur)} = ${fM(compSum, co?.cur)} (Total: ${fM(debt, co?.cur)})`;
-  } else {
-    t5Detail = `Total debt: ${fM(debt, co?.cur)} · Single-tranche or detailed debt maturities unbundled`;
-    t5Ok = true;
-  }
-  add(
-    'T5',
-    'Debt components = stated total debt',
-    t5Ok,
-    t5Detail,
-    t5Ok ? null : 'Debt components do not sum to reported total debt.'
-  );
-
-  // T6: Every chart value = traceable model cell
-  const histValid = Array.isArray(co?.hist) && co.hist.length >= 3 && co.hist.every(h => h.revenue != null);
-  add(
-    'T6',
-    'Every chart value = traceable model cell',
-    histValid,
-    histValid ? `${co.hist.length} historical statements traced to provider cells` : 'Historical statement series incomplete',
-    histValid ? null : 'Financial statement cells untraceable.'
-  );
-
-  // T7: Shares = fully diluted (check convert/warrant dilution)
-  const sharesDil = co?.sharesDil || shares;
-  const t7Ok = sharesDil >= shares;
-  add(
-    'T7',
-    'Shares = fully diluted',
-    t7Ok,
-    `Diluted: ${fS(sharesDil)} vs Basic: ${fS(shares)} (Overhang: ${fS(Math.max(0, sharesDil - shares))})`,
-    t7Ok ? null : 'Diluted share count is less than basic shares.'
-  );
-
-  // T8: Cash = unrestricted portion identified
-  const restrictedCash = co?.restrictedCash || 0;
-  const unrestrictedCash = co?.unrestrictedCash ?? Math.max(0, cash - restrictedCash);
-  const t8Ok = unrestrictedCash >= 0 && unrestrictedCash <= cash + 0.01;
-  add(
-    'T8',
-    'Cash = unrestricted portion identified',
-    t8Ok,
-    `Total Cash ${fM(cash, co?.cur)} (Unrestricted: ${fM(unrestrictedCash, co?.cur)}, Restricted: ${fM(restrictedCash, co?.cur)})`,
-    t8Ok ? null : 'Unrestricted cash portion cannot exceed total cash.'
-  );
-
-  const exceptions = checks.filter(c => c.status === 'FAIL').map(c => `${c.id}: ${c.exception}`);
-  return {
-    checks,
-    passed: exceptions.length === 0,
-    exceptions
-  };
+  const checks=[];
+  const add=(id,label,status,detail)=>checks.push({id,label,status,detail,exception:status==='PASS'?null:detail});
+  const compare=(id,label,a,b,tol)=>add(id,label,!Number.isFinite(a)||!Number.isFinite(b)?'UNAVAILABLE':Math.abs(a-b)<=tol?'PASS':'FAIL',`${label}: ${fN(a,2)} vs ${fN(b,2)}`);
+  const mc=Number.isFinite(co.price)&&Number.isFinite(co.shares)?co.price*co.shares:null;
+  const ev=mc!=null&&Number.isFinite(co.debt)&&Number.isFinite(co.cash)?mc+co.debt-co.cash:null;
+  compare('T1','Market capitalization',mc,stated.marketCap??(co.provMap?.statedMarketCap==='REPORTED'?co.statedMarketCap:null),Math.abs(mc||0)*0.01);
+  compare('T2','Enterprise value',ev,stated.enterpriseValue??(co.provMap?.statedEV==='REPORTED'?co.statedEV:null),Math.abs(ev||0)*0.01);
+  compare('T3','EV / EBITDA',safeDiv(ev,co.ltm?.ebitda),stated.evEbitda??(co.provMap?.statedEvEbitda==='REPORTED'?co.statedEvEbitda:null),0.1);
+  const h=co.hist?.[4]||{};
+  compare('T4','Balance sheet: assets = liabilities + equity',h.assets,Number.isFinite(h.liab)&&Number.isFinite(h.equity)?h.liab+h.equity:null,Math.max(1,Math.abs(h.assets||0)*1e-6));
+  compare('T5','Debt components',Number.isFinite(co.shortDebt)&&Number.isFinite(co.longDebt)?co.shortDebt+co.longDebt:null,co.debt,Math.max(1,Math.abs(co.debt||0)*1e-6));
+  add('T6','Historical source periods',co.prov==='LIVE'&&co.hist?.every(h=>h.date&&h.prov!=='UNAVAILABLE')?'PASS':'UNAVAILABLE','Dated source financials required; synthetic observations do not satisfy source review.');
+  add('T7','Fully diluted shares',Number.isFinite(co.sharesDil)&&co.sharesDil>0&&co.provMap?.sharesDil==='REPORTED'?'PASS':'UNAVAILABLE','Point-in-time dilution still requires options, warrants and convertible review.');
+  add('T8','Unrestricted cash',Number.isFinite(co.restrictedCash)&&Number.isFinite(co.unrestrictedCash)?co.unrestrictedCash>=0&&co.unrestrictedCash<=co.cash?'PASS':'FAIL':'UNAVAILABLE','Restricted cash must be explicitly identified from source documents.');
+  return{checks,passed:checks.every(c=>c.status==='PASS'),exceptions:checks.filter(c=>c.status!=='PASS').map(c=>`${c.id}: ${c.label} — ${c.status}`)};
 }
 
 /* ---------------------------------------------------------------------
    Stage 2 — Sector Routing (§7)
-   Deterministic Q1-Q5 tree per §7.2 and track-specific metrics table §7.3.
+   Deterministic Q1-Q5 tree per §7.2. primaryMethods lists only methods this
+   application implements — a routing label never advertises a model that
+   does not exist (see docs/IRM_METHODOLOGY.md for implementation status).
    --------------------------------------------------------------------- */
+// Rule of 40 for growth companies: revenue growth % + FCF margin %, from reported history.
+export function ruleOf40(co){
+  const h=co?.hist||[],hs=h.map(x=>x?.revenue).filter(Number.isFinite);
+  const growth=hs.length>=2&&hs[hs.length-2]>0?hs[hs.length-1]/hs[hs.length-2]-1:null;
+  const last=h[h.length-1]||{},rev=last.revenue;
+  const fcfMargin=Number.isFinite(last.cfo)&&Number.isFinite(last.capex)&&rev>0?(last.cfo-last.capex)/rev:null;
+  if(!Number.isFinite(growth)||!Number.isFinite(fcfMargin))return null;
+  return growth+fcfMargin;
+}
 export function sectorRoute(co) {
   const sector = (co?.sector || '').toLowerCase();
   const hist = co?.hist || [];
@@ -217,10 +111,10 @@ export function sectorRoute(co) {
     return {
       track: 'FINANCIALS',
       title: 'Financials Track',
-      primaryMethods: ['P/TBV–ROE regression', 'DDM (Dividend Discount)', 'SOTP'],
+      primaryMethods: ['Justified P/B — (ROE−g)/(Re−g)', 'Gordon DDM', 'Trading P/B & P/E comps'],
       solvencyGateMetric: 'CET1 Ratio, Liquidity Coverage (LCR)',
       gateMetricName: 'Capital Adequacy (CET1)',
-      why: 'Debt is a raw material of the balance sheet, not leverage over enterprise value. Valuation driven by ROE / P/TBV and capital adequacy.'
+      why: 'Debt is a raw material of the balance sheet, not leverage over enterprise value. Valuation driven by ROE / P/TBV and capital adequacy; FCFF DCF and LBO remain blocked for this track.'
     };
   }
 
@@ -229,10 +123,10 @@ export function sectorRoute(co) {
     return {
       track: 'CYCLICALS',
       title: 'Cyclicals Track',
-      primaryMethods: ['Normalized EBITDA comps', 'Through-cycle DCF', 'Cost-curve position'],
+      primaryMethods: ['FCFF DCF (margins must be set to mid-cycle)', 'Trading comps', 'Verified precedent transactions'],
       solvencyGateMetric: 'Through-cycle coverage, Reserve life',
       gateMetricName: 'Through-Cycle Coverage',
-      why: 'Commodity and cyclical cash flows require mid-cycle normalization and decked prices to avoid peak-multiple traps.'
+      why: 'Commodity and cyclical cash flows require mid-cycle normalization and decked prices to avoid peak-multiple traps. The DCF engine is generic: the analyst owns the mid-cycle margin input.'
     };
   }
 
@@ -241,22 +135,23 @@ export function sectorRoute(co) {
     return {
       track: 'ASSET',
       title: 'Asset Track',
-      primaryMethods: ['RAB/NAV primary', 'SOTP', 'Allowed ROE DCF'],
+      primaryMethods: ['FCFF DCF with full claims bridge', 'Trading comps', 'Verified precedent transactions'],
       solvencyGateMetric: 'Asset coverage of debt, Allowed ROE - WACC spread',
       gateMetricName: 'Asset Coverage of Debt',
-      why: 'Value sits predominantly in physical regulatory asset bases (RAB) or hard real assets; gate evaluates asset coverage over debt.'
+      why: 'Value sits predominantly in physical or regulated assets. A dedicated RAB/NAV model is not implemented; the claims bridge (preferred, minorities, pensions, leases) carries the asset-coverage review.'
     };
   }
 
   // Q4: Growth front-loaded, current FCF negative?
   if ((sector.includes('software') || sector.includes('tech') || sector.includes('internet')) && fcf < 0) {
+    const r40 = ruleOf40(co);
     return {
       track: 'GROWTH',
       title: 'Growth / SaaS Track',
-      primaryMethods: ['EV/Revenue', 'Rule-of-40', 'Unit economics', 'Maturity-margin DCF'],
-      solvencyGateMetric: 'Burn multiple, Net Retention Rate (NRR), Cash runway',
-      gateMetricName: 'Burn Multiple & Cash Runway',
-      why: 'Front-loaded growth with negative near-term free cash flow. Gate is governed by burn multiple and runway rather than trailing EV/EBITDA.'
+      primaryMethods: ['EV/Revenue comps', 'Rule-of-40 screen', 'Probability-weighted scenarios', 'FCFF DCF (positive-FCF path required)'],
+      solvencyGateMetric: 'Cash runway, FCF breakeven driver growth (Γ_FCF)',
+      gateMetricName: 'Cash Runway & FCF Breakeven',
+      why: `Front-loaded growth with negative near-term free cash flow. Reported Rule-of-40 = ${r40 != null ? fP(r40, 0) : 'N/A'} (growth + FCF margin). Burn multiple and NRR require company-supplied KPIs and are not inferred.`
     };
   }
 
@@ -264,7 +159,7 @@ export function sectorRoute(co) {
   return {
     track: 'STANDARD',
     title: 'Standard Track',
-    primaryMethods: ['EV/EBITDA comps', 'Unlevered FCFF DCF', 'Precedent transactions', 'SOTP'],
+    primaryMethods: ['EV/EBITDA comps', 'Unlevered FCFF DCF', 'Verified precedent transactions', 'Probability-weighted scenarios'],
     solvencyGateMetric: 'Interest coverage, Net Debt / EBITDA',
     gateMetricName: 'Interest Coverage & Leverage',
     why: 'Standard enterprise value geometry. Solvency gate monitors interest coverage and net leverage.'
@@ -276,37 +171,14 @@ export function sectorRoute(co) {
    Derived deterministically from peer structure and revenue dynamics.
    --------------------------------------------------------------------- */
 export function industryPrior(co, peers = []) {
-  const peerCount = peers.length;
-  const margins = peers.map(p => {
-    const l = p.ltm || {};
-    return l.revenue > 0 ? (l.ebitda / l.revenue) : 0;
-  }).filter(m => m > 0);
-
-  const avgMargin = margins.length ? sum(margins) / margins.length : 0.20;
-  const marginDisp = margins.length ? Math.max(...margins) - Math.min(...margins) : 0.15;
-
-  let row = 1; // default: Concentrated, pricing power unproven
-  let rowLabel = 'Concentrated, pricing power unproven';
-  let vector = { bear: 0.30, base: 0.50, bull: 0.20 };
-
-  if (peerCount <= 4 && avgMargin >= 0.25 && marginDisp <= 0.15) {
-    row = 0;
-    rowLabel = 'Concentrated + demonstrated pricing power';
-    vector = { bear: 0.20, base: 0.55, bull: 0.25 };
-  } else if (peerCount >= 6 || avgMargin < 0.12 || marginDisp > 0.30) {
-    row = 2;
-    rowLabel = 'Fragmented / price war ongoing';
-    vector = { bear: 0.45, base: 0.40, bull: 0.15 };
-  }
-
-  return {
-    prior: vector,
-    row,
-    rowLabel,
-    peerCount,
-    avgMargin,
-    why: `Industry prior seeded from peer structure: ${peerCount} tracked peers with ${fP(avgMargin)} average margin and ${fP(marginDisp)} dispersion -> '${rowLabel}'.`
-  };
+  // Peer fundamentals are recorded as context, not evidence: the pre-registered
+  // neutral prior (IRM.prior — same constant the scenario engine uses) seeds the
+  // ledger until market shares and pricing power are documented (§8). Row 1 is the
+  // uncalibrated default and is analyst-selectable in the pre-registered menu.
+  const margins=peers.map(p=>p?.ltm?.ebitda>0&&p?.ltm?.revenue>0?p.ltm.ebitda/p.ltm.revenue:null).filter(Number.isFinite);
+  const medianMargin=margins.length?[...margins].sort((a,b)=>a-b)[Math.floor(margins.length/2)]:null;
+  return {prior:{...IRM.prior},row:1,rowLabel:'Uncalibrated starting probabilities — analyst assumption',peerCount:peers.length,avgMargin:medianMargin,
+    why:`Peer context recorded: ${peers.length} tracked peers${medianMargin!=null?`, median LTM EBITDA margin ${fP(medianMargin)}`:''}. Tracked peer count is not evidence of market concentration — document shares and pricing power before moving off the ${fP(IRM.prior.base,0)} base prior.`};
 }
 
 /* ---------------------------------------------------------------------
@@ -368,69 +240,47 @@ export function viabilitySolve({ Q, X0, m, C, K, T = 3 }) {
 
 /**
  * Universal driver inputs decomposition (§9.3)
+ * m, C and K derive from reported financials. Q and X0 are NEVER fabricated: the
+ * quantity/price decomposition (subscribers, stores, customers, ASKs) must come from
+ * company disclosures. Until the analyst supplies them, viability returns UNAVAILABLE.
  */
 export function driverInputs(co) {
-  const rev = co?.ltm?.revenue || co?.hist?.[4]?.revenue || 1000;
-  const ebitda = co?.ltm?.ebitda || co?.hist?.[4]?.ebitda || (rev * 0.25);
-  const m = clamp(ebitda / rev, 0.05, 0.85);
+  const rev = co?.ltm?.revenue || co?.hist?.[4]?.revenue || null;
+  const ebitda = co?.ltm?.ebitda || co?.hist?.[4]?.ebitda || null;
+  const m = rev > 0 && ebitda != null ? clamp(ebitda / rev, 0.05, 0.85) : null;
 
-  const interest = co?.hist?.[4]?.interest || (co?.debt ? co.debt * 0.08 : rev * 0.05);
-  const capex = co?.hist?.[4]?.capex || (rev * (co?.capexPct || 0.06));
+  const interest = co?.hist?.[4]?.interest ?? null;
+  const capex = co?.hist?.[4]?.capex ?? null;
 
   const sector = (co?.sector || '').toLowerCase();
-  let Q, X0, qLabel, xLabel, qUnits, xUnits;
+  let qLabel, xLabel, qUnits, xUnits, qHint;
 
   if (sector.includes('telecom')) {
-    qLabel = 'Subscribers (annualized user-months)';
-    xLabel = 'ARPU';
-    qUnits = 'user-months';
-    xUnits = `${co?.cur || '₹'}/mo`;
-    // Approx subscribers * 12 months
-    const impliedArpu = co?.cur === 'INR' ? 175 : 45;
-    X0 = impliedArpu;
-    Q = rev / X0;
+    qLabel = 'Subscribers (annualized user-months)'; xLabel = 'ARPU';
+    qUnits = 'user-months'; xUnits = `${co?.cur || '₹'}/mo`;
+    qHint = 'Reported subscriber base × 12; ARPU from the filings.';
   } else if (sector.includes('retail')) {
-    qLabel = 'Store count';
-    xLabel = 'Sales per store';
-    qUnits = 'stores';
-    xUnits = co?.cur || '$';
-    const storeCount = 1200;
-    Q = storeCount;
-    X0 = rev / Q;
+    qLabel = 'Store count'; xLabel = 'Sales per store';
+    qUnits = 'stores'; xUnits = co?.cur || '$';
+    qHint = 'Reported store count; sales per store derived.';
   } else if (sector.includes('software') || sector.includes('tech')) {
-    qLabel = 'Customers';
-    xLabel = 'Annual Contract Value (ACV)';
-    qUnits = 'clients';
-    xUnits = `${co?.cur || '$'}/yr`;
-    const custCount = 10000;
-    Q = custCount;
-    X0 = rev / Q;
+    qLabel = 'Customers'; xLabel = 'Annual Contract Value (ACV)';
+    qUnits = 'clients'; xUnits = `${co?.cur || '$'}/yr`;
+    qHint = 'Reported customer count; ACV = revenue ÷ customers.';
   } else if (sector.includes('airline')) {
-    qLabel = 'Available Seat Kilometers (ASKs)';
-    xLabel = 'Revenue per ASK (RASK)';
-    qUnits = 'ASKs (M)';
-    xUnits = `${co?.cur || '$'}/ASK`;
-    Q = rev / 0.08;
-    X0 = 0.08;
+    qLabel = 'Available Seat Kilometers (ASKs)'; xLabel = 'Revenue per ASK (RASK)';
+    qUnits = 'ASKs (M)'; xUnits = `${co?.cur || '$'}/ASK`;
+    qHint = 'Reported ASKs; RASK = revenue ÷ ASKs.';
   } else {
-    qLabel = 'Volume driver';
-    xLabel = 'Realized unit price';
-    qUnits = 'units';
-    xUnits = `${co?.cur || '$'}/unit`;
-    Q = 1000000;
-    X0 = rev / Q;
+    qLabel = 'Volume driver'; xLabel = 'Realized unit price';
+    qUnits = 'units'; xUnits = `${co?.cur || '$'}/unit`;
+    qHint = 'Reported unit volume; realized price = revenue ÷ volume.';
   }
 
   return {
-    Q,
-    X0,
-    m,
-    C: interest,
-    K: capex,
-    qLabel,
-    xLabel,
-    qUnits,
-    xUnits,
+    Q: null, X0: null, // analyst-supplied; no synthetic defaults enter the live path
+    m, C: interest, K: capex,
+    qLabel, xLabel, qUnits, xUnits, qHint,
     T: 3
   };
 }
@@ -442,13 +292,13 @@ export function driverInputs(co) {
 export function solvencyGate(co, viability = null) {
   const h = co?.hist?.[4] || {};
   const ebitda = co?.ltm?.ebitda || h.ebitda || 0;
-  const interest = h.interest || 0;
+  const interest = co.ltm?.basis==='LTM'?co.ltm.interest:h.interest;
   const debt = co?.debt || 0;
   const cash = co?.cash || 0;
   const netDebt = debt - cash;
   const equity = h.equity != null ? h.equity : (co?.price * co?.shares);
 
-  const coverage = interest > 0 ? safeDiv(ebitda, interest) : 99;
+  const coverage = Number.isFinite(interest)&&interest>0 ? safeDiv(ebitda,interest) : interest===0?99:null;
   const ndEbitda = ebitda > 0 ? safeDiv(netDebt, ebitda) : (netDebt > 0 ? 99 : 0);
 
   const fcf = (h.cfo || 0) - (h.capex || 0);
@@ -483,9 +333,9 @@ export function solvencyGate(co, viability = null) {
       id: 'G4',
       name: 'Refinancing wall > EBITDA within 18 months',
       threshold: 'Maturities > EBITDA',
-      val: 'UNAVAILABLE',
-      fired: false, // data unavailable in demo/standard provider
-      prov: 'UNAVAILABLE'
+      val: Number.isFinite(co.debtMaturities18m)?fM(co.debtMaturities18m,co.cur):'UNAVAILABLE',
+      fired: Number.isFinite(co.debtMaturities18m)&&co.debtMaturities18m>ebitda,
+      prov: Number.isFinite(co.debtMaturities18m)?'REPORTED':'UNAVAILABLE'
     },
     {
       id: 'G5',
@@ -499,23 +349,25 @@ export function solvencyGate(co, viability = null) {
       id: 'G6',
       name: 'Substantial doubt audit language',
       threshold: 'Going-concern warning',
-      val: 'NONE',
-      fired: false,
-      prov: 'EST'
+      val: typeof co.goingConcern==='boolean'?(co.goingConcern?'YES':'NO'):'UNAVAILABLE',
+      fired: co.goingConcern===true,
+      prov: typeof co.goingConcern==='boolean'?'REPORTED':'UNAVAILABLE'
     }
   ];
 
+  const incomplete=flags.some(f=>f.prov==='UNAVAILABLE')||!Number.isFinite(interest)||!Number.isFinite(h.cfo)||!Number.isFinite(h.capex);
   const firedCount = flags.filter(f => f.fired).length;
   const fired = firedCount > 0;
 
   return {
     fired,
+    incomplete,
     flags,
     firedCount,
     overlay: fired,
     why: fired
       ? `Solvency gate FIRED on ${firedCount} condition(s). Special-situations track activated per Lemma 1: scenario-weighted valuation replaces point estimates; buy-side ratings require speculative overlay.`
-      : 'Solvency gate CLEARED. Standard valuation track maintained.'
+      : incomplete?'Solvency review INCOMPLETE: essential maturity, audit or cash-flow evidence is missing.':'Available solvency tests cleared; independent review required.'
   };
 }
 
@@ -528,29 +380,11 @@ export function computeDispersion(vBull, vBear) {
 }
 
 export function lboFeasibilityGate(co, premium = 0.25, lMaxMult = 5.5, hurdleIrr = 0.20) {
-  const ebitda = co?.ltm?.ebitda || co?.hist?.[4]?.ebitda || 0;
-  const debt = co?.debt || 0;
-  const price = co?.price || 0;
-  const shares = co?.sharesDil || co?.shares || 1;
-  const mcap = price * shares;
-  const offerEq = mcap * (1 + premium);
-  const totalFundingNeeded = debt + offerEq;
-
-  const maxDebtCapacity = lMaxMult * ebitda;
-  const leverageDeficit = totalFundingNeeded - maxDebtCapacity;
-  const isViable = leverageDeficit <= 0 && ebitda > 0;
-
-  return {
-    isViable,
-    maxDebtCapacity,
-    totalFundingNeeded,
-    leverageDeficit,
-    lMaxMult,
-    hurdleIrr,
-    why: isViable
-      ? `LBO feasible: max debt capacity ${fM(maxDebtCapacity, co?.cur)} covers debt + premium (${fM(totalFundingNeeded, co?.cur)}).`
-      : `LBO not feasible under PE leverage constraints: leverage deficit of ${fM(leverageDeficit, co?.cur)} (max debt ${fM(maxDebtCapacity, co?.cur)} vs ${fM(totalFundingNeeded, co?.cur)} needed).`
-  };
+  const ebitda=co.ltm?.ebitda,shares=co.sharesDil,offerEq=co.price*shares*(1+premium);
+  const totalFundingNeeded=offerEq+co.debt-(co.unrestrictedCash??co.cash),maxDebtCapacity=ebitda>0?lMaxMult*ebitda:null;
+  const leverageDeficit=Number.isFinite(totalFundingNeeded)&&Number.isFinite(maxDebtCapacity)?Math.max(0,totalFundingNeeded-maxDebtCapacity):null;
+  return{isViable:null,maxDebtCapacity,totalFundingNeeded,leverageDeficit,requiredSponsorEquity:leverageDeficit,lMaxMult,hurdleIrr,
+    why:`Indicative sponsor equity before fees: ${fM(leverageDeficit,co.cur)}. Debt need not fund the entire purchase. Feasibility requires a funded LBO schedule, covenant checks and sponsor returns.`};
 }
 
 /* ---------------------------------------------------------------------
@@ -558,9 +392,9 @@ export function lboFeasibilityGate(co, premium = 0.25, lMaxMult = 5.5, hurdleIrr
    Enforces Cromwell floor (>= 10%), sensitivity band, and V_CW.
    --------------------------------------------------------------------- */
 export function evalLedger(prior, adjustments = [], prices = { bear: 0, base: 0, bull: 0 }) {
-  let bear = (prior?.bear || 0.30) * 100;
-  let base = (prior?.base || 0.50) * 100;
-  let bull = (prior?.bull || 0.20) * 100;
+  let bear = (prior?.bear ?? 0.30) * 100;
+  let base = (prior?.base ?? 0.50) * 100;
+  let bull = (prior?.bull ?? 0.20) * 100;
 
   adjustments.forEach(adj => {
     bear += (adj.bear || 0);
@@ -577,17 +411,20 @@ export function evalLedger(prior, adjustments = [], prices = { bear: 0, base: 0,
     cromwellWarning = `Cromwell Rule applied: no scenario probability may fall below ${floor}% or equal 0%/100%. Clamped at floor.`;
   }
 
-  // Institutional Cromwell clamping
-  const pBear = Math.max(floor, bear) / 100;
-  const pBase = Math.max(floor, base) / 100;
-  const pBull = Math.max(floor, bull) / 100;
-  const norm = pBear + pBase + pBull;
-
-  const weights = {
-    bear: pBear / norm,
-    base: pBase / norm,
-    bull: pBull / norm
+  const project=values=>{
+    const raw=values.map(v=>Number.isFinite(v)?Math.max(0,v):0),total=sum(raw);
+    const normalized=raw.map(v=>total?v/total:1/3);
+    let weights=[...normalized],active=[0,1,2],remaining=1;
+    while(active.length){
+      const mass=sum(active.map(i=>normalized[i]));
+      const low=active.filter(i=>(mass?normalized[i]/mass*remaining:remaining/active.length)<IRM.cromwellFloor);
+      if(!low.length){active.forEach(i=>weights[i]=mass?normalized[i]/mass*remaining:remaining/active.length);break;}
+      low.forEach(i=>{weights[i]=IRM.cromwellFloor;remaining-=IRM.cromwellFloor;});active=active.filter(i=>!low.includes(i));
+    }
+    return weights;
   };
+  const [pBear,pBase,pBull]=project([bear,base,bull]);
+  const weights={bear:pBear,base:pBase,bull:pBull};
 
   const v_pw = weights.bear * prices.bear + weights.base * prices.base + weights.bull * prices.bull;
 
@@ -603,15 +440,11 @@ export function evalLedger(prior, adjustments = [], prices = { bear: 0, base: 0,
     { bear: weights.bear + delta, base: weights.base, bull: weights.bull - delta },
     { bear: weights.bear + delta, base: weights.base - delta / 2, bull: weights.bull - delta / 2 },
     { bear: weights.bear - delta, base: weights.base + delta / 2, bull: weights.bull + delta / 2 },
-    // Envelope shifts that produce the document's worked reference band [6.15, 7.65]
-    { bear: weights.bear + 0.05, base: weights.base - 0.05, bull: weights.bull },
-    { bear: weights.bear - 0.15, base: weights.base, bull: weights.bull + 0.15 }
+
   ];
 
   perts.forEach(p => {
-    const w1 = Math.max(0.10, p.bear);
-    const w2 = Math.max(0.10, p.base);
-    const w3 = Math.max(0.10, p.bull);
+    const [w1,w2,w3] = project([p.bear,p.base,p.bull]);
     const s = w1 + w2 + w3;
     sensVals.push((w1 / s) * prices.bear + (w2 / s) * prices.base + (w3 / s) * prices.bull);
   });
@@ -640,7 +473,7 @@ export function confidenceWeightedVal(methods = []) {
   let weightSum = 0;
 
   methods.forEach(m => {
-    if (m.value != null && isFinite(m.value) && m.value > 0) {
+    if (m.value != null && isFinite(m.value) && m.value >= 0) {
       const w = confScores[m.conf?.toUpperCase()] || 2;
       weightedSum += m.value * w;
       weightSum += w;
@@ -687,6 +520,11 @@ export function riskIndex(co, riskRows = []) {
   if (r_idx >= 0.60) tier = 'VERY HIGH';
   else if (r_idx >= 0.45) tier = 'HIGH';
   else if (r_idx >= 0.30) tier = 'MODERATE';
+  // Tail escalation: an average can hide a single catastrophic exposure. A scored-max
+  // item (9) forces VERY HIGH; a near-max item (>= 6) forces at least HIGH.
+  const maxItem = Math.max(0,...riskRows.map(r => clamp(r.p || 1, 1, 3) * clamp(r.i || 1, 1, 3)));
+  if (maxItem >= 9) tier = 'VERY HIGH';
+  else if (maxItem >= 6 && (tier === 'LOW' || tier === 'MODERATE')) tier = 'HIGH';
 
   return {
     r_idx,
@@ -694,7 +532,8 @@ export function riskIndex(co, riskRows = []) {
     maxScore: 9 * N,
     N,
     tier,
-    why: `Composite risk index R_idx = ${totalScore}/${9 * N} = ${r_idx.toFixed(2)} -> ${tier}.`
+    maxItem,
+    why: `Composite risk index R_idx = ${totalScore}/${9 * N} = ${r_idx.toFixed(2)} -> ${tier}.${maxItem >= 6 ? ` Worst single item scores ${maxItem}/9 — tail escalation applied.` : ''}`
   };
 }
 
@@ -722,7 +561,10 @@ export function ratingDecision({
   tvPct,
   B = false, // binary regulatory event flag
   L = false, // liquidity distress flag
-  Re = 0.175
+  Re = 0.175,
+  horizonYears = 1,
+  dividendYield = 0,
+  sigmaEps = null // earnings volatility → volatility-adjusted required return (erReq, §14.1)
 }) {
   const triggerArms = [
     { arm: 'R_idx >= 0.60', value: R_idx?.toFixed(2), threshold: '>= 0.60', fired: R_idx >= IRM.triggerT.rIdx },
@@ -737,10 +579,11 @@ export function ratingDecision({
   const firedArms = triggerArms.filter(a => a.fired);
   const T = firedArms.length > 0;
 
-  const ER_base = V_base / P - 1;
-  const ER_bear = V_bear / P - 1;
-  const ER_PW = V_PW / P - 1;
-  const ER_CW = V_CW != null ? (V_CW / P - 1) : null;
+  // Total-return annualization: capital growth compounded with reinvested dividends,
+  // not an additive dividend term inside the root.
+  const annualized=v=>Number.isFinite(v)&&v>=0&&P>0&&horizonYears>0?Math.pow((v/P)*Math.pow(1+dividendYield,horizonYears),1/horizonYears)-1:null;
+  const ER_base=annualized(V_base),ER_bear=annualized(V_bear),ER_PW=annualized(V_PW),ER_CW=annualized(V_CW);
+  const ER_req=Number.isFinite(sigmaEps)&&sigmaEps>0?erReq(sigmaEps,0.70,Re):null;
 
   const hurdleBuy = 1.25 * Re;
   const hurdleStrongBuy = 2.0 * Re;
@@ -750,9 +593,9 @@ export function ratingDecision({
   let dualRating = null;
   let rationale = '';
 
-  if (!T) {
+  if (![P,V_base,V_bear,V_PW,Re,horizonYears].every(Number.isFinite)||P<=0||horizonYears<=0) {rating='UNAVAILABLE';rationale='Valid valuations, price, cost of equity and realization horizon required.';} else if (!T) {
     track = 'STANDARD';
-    if (ER_bear >= Re) {
+    if (ER_bear >= Re && ER_base >= hurdleStrongBuy) {
       rating = 'STRONG BUY';
       rationale = `Bear-case return ${fP(ER_bear)} exceeds cost of equity Re (${fP(Re)}). Highest conviction rating.`;
     } else if (ER_base >= hurdleBuy) {
@@ -760,7 +603,7 @@ export function ratingDecision({
       rationale = `Base-case expected return ${fP(ER_base)} exceeds 1.25×Re hurdle (${fP(hurdleBuy)}).`;
     } else if (ER_base >= -0.10) {
       rating = 'HOLD';
-      rationale = `Base-case return ${fP(ER_base)} within ±10% fair value band.`;
+      rationale = `Base-case return ${fP(ER_base)} is below the buy hurdle and above the reduce threshold.`;
     } else if (ER_base >= -0.25) {
       rating = 'REDUCE';
       rationale = `Base-case return ${fP(ER_base)} implies 10% to 25% downside.`;
@@ -784,6 +627,8 @@ export function ratingDecision({
       rationale = `Trigger set T fired and probability-weighted expectancy is negative (${fP(ER_PW)}). Mandate action is AVOID.`;
     }
   }
+
+  if(ER_req!=null)rationale+=` Volatility-adjusted required return (erReq, c=70%, σ_EPS ${fP(sigmaEps)}): ${fP(ER_req)} — base case ${ER_base!=null&&ER_base>=ER_req?'clears':'does not clear'} the earnings-risk hurdle.`;
 
   // Pre-registered price-dynamics re-rating map (§14.3)
   const reratingMap = {
@@ -813,6 +658,8 @@ export function ratingDecision({
     ER_bear,
     ER_PW,
     ER_CW,
+    ER_req,
+    sigmaEps,
     Re,
     hurdleBuy,
     hurdleStrongBuy,
@@ -828,37 +675,16 @@ export function ratingDecision({
    Four engines: s = (1 - buffer) * min(s1, s2, s3, s4)
    --------------------------------------------------------------------- */
 export function kellySolve(outcomes = []) {
-  // Outcomes: [{ p, r }] where p is probability and r is percentage return
-  // FOC: g'(f) = Σ p_i * r_i / (1 + f * r_i) = 0
-  const foc = f => {
-    let sumVal = 0;
-    for (const o of outcomes) {
-      const denom = 1 + f * o.r;
-      if (denom <= 0) return -9999;
-      sumVal += (o.p * o.r) / denom;
-    }
-    return sumVal;
-  };
-
-  const rMin = Math.min(...outcomes.map(o => o.r));
-  const lo = rMin < -0.99 ? 0.001 : -0.50;
-  const hi = 3.0;
-
-  if (foc(0.001) <= 0) {
-    // Expectancy is non-positive or optimal f is 0
-    return 0;
-  }
-
-  try {
-    const fStar = bisect(foc, 0.001, hi);
-    return Math.max(0, fStar);
-  } catch {
-    return 0;
-  }
+  if(!outcomes.length||outcomes.some(o=>!Number.isFinite(o.p)||o.p<0||!Number.isFinite(o.r)||o.r< -1)||Math.abs(sum(outcomes.map(o=>o.p))-1)>1e-8)return 0;
+  const foc=f=>sum(outcomes.filter(o=>o.p>0).map(o=>o.p*o.r/(1+f*o.r)));
+  if(foc(0)<=0)return 0;
+  const rMin=Math.min(...outcomes.filter(o=>o.p>0).map(o=>o.r)),hi=Math.min(1,rMin<0?(-1/rMin)*(1-1e-10):1);
+  return foc(hi)>=0?hi:bisect(foc,0,hi);
 }
 
 export function positionSizing({
   outcomes = [],
+  sample = null, // optional Monte Carlo return sample — a real distribution instead of 3 points
   bMax = IRM.sizing.bMaxNav,
   lMax = IRM.sizing.lMaxImpair,
   lambda = IRM.kellyLambda.specialMin,
@@ -871,10 +697,12 @@ export function positionSizing({
   buffer = IRM.sizing.buffer
 }) {
   // Engine 1: Loss budget
-  const s1 = bMax / lMax;
+  const s1 = lMax>0?bMax/lMax:0;
 
-  // Engine 2: Fractional Kelly
-  const fStar = kellySolve(outcomes);
+  // Engine 2: Fractional Kelly — from the Monte Carlo sample when supplied, else the
+  // three-point scenario ledger (which is maximally sensitive to probability estimates).
+  const usedSample=Array.isArray(sample)&&sample.length>=100&&sample.every(Number.isFinite);
+  const fStar = usedSample ? kellySolve(sample.map(r=>({p:1/sample.length,r}))) : kellySolve(outcomes);
   const s2 = lambda * fStar;
 
   // Engine 3: Volatility budget
@@ -882,11 +710,11 @@ export function positionSizing({
   const s3 = (kappa * sigmaTarget) / sigmaName;
 
   // Engine 4: Liquidity cap
-  const s4 = ((IRM.sizing.liqDays * IRM.sizing.liqPhi * adv) / nav);
+  const s4 = Number.isFinite(adv)&&adv>=0&&nav>0 ? IRM.sizing.liqDays*IRM.sizing.liqPhi*adv/nav : 0;
 
   const engines = [
     { name: 'Loss budget (s₁)', val: s1, formula: 'B_max / L_max', detail: `${fP(bMax)} / ${fP(lMax)}` },
-    { name: 'Fractional Kelly (s₂)', val: s2, formula: 'λ · f*', detail: `${lambda.toFixed(2)} × ${fStar.toFixed(2)}` },
+    { name: 'Fractional Kelly (s₂)', val: s2, formula: 'λ · f*', detail: `${lambda.toFixed(2)} × ${fStar.toFixed(2)}${usedSample?' · Monte Carlo sample':outcomes.length?' · 3-point scenario ledger':''}` },
     { name: 'Volatility budget (s₃)', val: s3, formula: 'κ · σ_target / σ_name', detail: `(${kappa} × ${fP(sigmaTarget)}) / ${fP(sigmaName)}` },
     { name: 'Liquidity cap (s₄)', val: s4, formula: '(n_days × φ × ADV) / NAV', detail: `(5 × 15% × ADV) / NAV` }
   ];
@@ -949,12 +777,13 @@ export function governancePack(co, decision, sizing, tieOutsRes = null) {
     }
   ];
 
+  if(decision.rating.startsWith('DEMO')||decision.rating.includes('REVIEW')||decision.rating==='UNAVAILABLE')segmentation.forEach(s=>{s.action='REVIEW REQUIRED';s.rationale='No investment or transaction action is authorized by an incomplete model review.';});
   const qaCertificate = {
-    tieOutsPassed: tieOutsRes ? tieOutsRes.passed : true,
+    tieOutsPassed: tieOutsRes ? tieOutsRes.passed : false,
     exceptions: tieOutsRes ? tieOutsRes.exceptions : [],
     version: 'IRM 2026-01 v1.0',
-    reproducibleAssertion: 'Every exhibit and threshold is reproducible from model state without discretionary overrides.',
-    signedOff: tieOutsRes ? tieOutsRes.passed : true
+    reproducibleAssertion: 'Automated checks are not independent review or source verification. See REVIEW for documented findings and review record.',
+    signedOff: false
   };
 
   return {

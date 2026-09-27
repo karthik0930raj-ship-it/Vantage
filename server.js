@@ -12,6 +12,7 @@ try {
 } catch { /* no .env — rely on real environment */ }
 
 const http = require('http');
+const {number: dataNumber, padHistory, matchPeriod, trailingFour, stampCompany} = require('./lib/data-quality.cjs');
 
 const NVIDIA_BASE = process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1';
 const NVIDIA_KEY  = process.env.NVIDIA_API_KEY;            // <-- set via env, never in code
@@ -28,7 +29,7 @@ const MODELS = (process.env.NVIDIA_MODEL || DEFAULT_MODELS.join(','))
   .split(',').map(s => s.trim()).filter(Boolean);
 let activeModel = null;
 
-if (!NVIDIA_KEY) { console.error('✕ Set NVIDIA_API_KEY env var. Exiting.'); process.exit(1); }
+if (!NVIDIA_KEY) console.warn('AI commentary unavailable: NVIDIA_API_KEY is not configured. Financial tools remain available.');
 
 const SYSTEM = `You are the VANTAGE AI financial analyst, embedded in an institutional valuation terminal.
 
@@ -61,8 +62,10 @@ function limited(ip) {
 /* =====================================================================
    Market Data Provider Chain (FMP, Finnhub, Alpha Vantage, Polygon.io)
    ===================================================================== */
+const envKeyCache = {}; // cache both hits and misses: no .env re-read per lookup
 function getEnvKey(name) {
-  if (process.env[name] && process.env[name].trim()) return process.env[name].trim();
+  if (name in envKeyCache) return envKeyCache[name];
+  if (process.env[name] && process.env[name].trim()) return envKeyCache[name] = process.env[name].trim();
   try {
     const envPath = path.join(__dirname, '.env');
     if (fs.existsSync(envPath)) {
@@ -71,12 +74,12 @@ function getEnvKey(name) {
         const m = line.match(/^\s*([A-Z_]+)\s*=\s*(.*)\s*$/);
         if (m && m[1] === name && m[2].trim()) {
           process.env[name] = m[2].trim();
-          return process.env[name];
+          return envKeyCache[name] = process.env[name];
         }
       }
     }
   } catch {}
-  return '';
+  return envKeyCache[name] = '';
 }
 
 function getFmpKey() {
@@ -158,10 +161,10 @@ async function fmpFetch(url, ttlMs) {
   }
 }
 
-async function fmpAutoFetch(endpoint, ticker, ttlMs) {
+async function fmpAutoFetch(endpoint, ticker, ttlMs, period = null) {
   // Try current stable endpoint first
   try {
-    const data = await fmpFetch(`https://financialmodelingprep.com/stable/${endpoint}?symbol=${ticker}`, ttlMs);
+    const data = await fmpFetch(`https://financialmodelingprep.com/stable/${endpoint}?symbol=${encodeURIComponent(ticker)}${period ? `&period=${period}&limit=5` : ''}`, ttlMs);
     if (Array.isArray(data) && data.length > 0) return data;
     if (data && !data['Error Message']) return data;
   } catch (err) {
@@ -173,14 +176,16 @@ async function fmpAutoFetch(endpoint, ticker, ttlMs) {
     return await fmpFetch(`https://financialmodelingprep.com/api/v4/stock_peers?symbol=${ticker}`, ttlMs);
   }
   const isStatement = endpoint.includes('statement');
-  const url = `https://financialmodelingprep.com/api/v3/${endpoint}/${ticker}${isStatement ? '?limit=5' : ''}`;
+  const url = `https://financialmodelingprep.com/api/v3/${endpoint}/${ticker}${isStatement ? '?limit=5' + (period ? '&period=' + period : '') : ''}`;
   return await fmpFetch(url, ttlMs);
 }
 
 function normalizeSector(sec) {
   if (!sec) return 'Software';
   if (/telecom|communication/i.test(sec)) return 'Telecommunications';
-  if (/tech|software|semiconductor/i.test(sec)) return 'Software';
+  if (/semiconductor/i.test(sec)) return 'Semiconductors';
+  if (/hardware/i.test(sec)) return 'Hardware';
+  if (/software/i.test(sec)) return 'Software';
   if (/bank|financial/i.test(sec)) return 'Banking';
   if (/consumer|retail/i.test(sec)) return 'Consumer / Retail';
   if (/it services|consulting/i.test(sec)) return 'IT Services';
@@ -189,12 +194,13 @@ function normalizeSector(sec) {
 
 async function getNormalizedCompany(ticker) {
   // Parallel fetch: quotes 60s, profile & statements 24h
-  const [profileRes, quoteRes, incRes, bsRes, cfRes] = await Promise.all([
+  const [profileRes, quoteRes, incRes, bsRes, cfRes, quarterRes] = await Promise.all([
     fmpAutoFetch('profile', ticker, 86_400_000),
     fmpAutoFetch('quote', ticker, 60_000),
     fmpAutoFetch('income-statement', ticker, 86_400_000),
     fmpAutoFetch('balance-sheet-statement', ticker, 86_400_000),
-    fmpAutoFetch('cash-flow-statement', ticker, 86_400_000)
+    fmpAutoFetch('cash-flow-statement', ticker, 86_400_000),
+    fmpAutoFetch('income-statement', ticker, 86_400_000, 'quarter').catch(() => [])
   ]);
 
   if (!Array.isArray(profileRes) || profileRes.length === 0 || !profileRes[0]?.symbol) {
@@ -215,8 +221,8 @@ async function getNormalizedCompany(ticker) {
   const histDesc = [];
   for (let i = 0; i < yearsToTake; i++) {
     const inc = incArr[i] || {};
-    const bs = bsArr[i] || {};
-    const cf = cfArr[i] || {};
+    const bs = matchPeriod(bsArr, inc);
+    const cf = matchPeriod(cfArr, inc);
 
     const rev = inc.revenue != null ? inc.revenue : null;
     let ebitda = inc.ebitda != null ? inc.ebitda : null;
@@ -226,23 +232,26 @@ async function getNormalizedCompany(ticker) {
       ebitda = ebit + da;
     }
 
-    const shortDebt = bs.shortTermDebt != null ? bs.shortTermDebt : 0;
-    const longDebt = bs.longTermDebt != null ? bs.longTermDebt : 0;
-    const totalDebt = bs.totalDebt != null ? bs.totalDebt : (shortDebt + longDebt);
-    const cash = bs.cashAndCashEquivalents != null ? bs.cashAndCashEquivalents : (bs.cashAndShortTermInvestments != null ? bs.cashAndShortTermInvestments : 0);
-    const restrictedCash = bs.restrictedCash != null ? bs.restrictedCash : (bs.restrictedCashAndCashEquivalents != null ? bs.restrictedCashAndCashEquivalents : 0);
-    const unrestrictedCash = Math.max(0, cash - restrictedCash);
+    const shortDebt = bs.shortTermDebt != null ? bs.shortTermDebt : null;
+    const longDebt = bs.longTermDebt != null ? bs.longTermDebt : null;
+    const totalDebt = bs.totalDebt != null ? bs.totalDebt : (Number.isFinite(shortDebt)&&Number.isFinite(longDebt)?shortDebt+longDebt:null);
+    const cash = bs.cashAndCashEquivalents != null ? bs.cashAndCashEquivalents : (bs.cashAndShortTermInvestments != null ? bs.cashAndShortTermInvestments : null);
+    const restrictedCash = bs.restrictedCash != null ? bs.restrictedCash : (bs.restrictedCashAndCashEquivalents != null ? bs.restrictedCashAndCashEquivalents : null);
+    const unrestrictedCash = Number.isFinite(cash)&&Number.isFinite(restrictedCash)?Math.max(0,cash-restrictedCash):null;
     const ebitdaMargin = (rev != null && rev !== 0 && ebitda != null) ? (ebitda / rev) : null;
 
     histDesc.push({
+      date: inc.date || inc.fiscalDateEnding || null,
+      currency: inc.reportedCurrency || null,
+      prov: 'REPORTED',
       revenue: rev,
       ebitda: ebitda,
       ebitdaMargin: ebitdaMargin,
       da: da,
       ebit: ebit,
-      interest: inc.interestExpense != null ? inc.interestExpense : 0,
-      netIncome: inc.netIncome != null ? inc.netIncome : 0,
-      capex: cf.capitalExpenditure != null ? Math.abs(cf.capitalExpenditure) : 0,
+      interest: inc.interestExpense != null ? inc.interestExpense : null,
+      netIncome: inc.netIncome != null ? inc.netIncome : null,
+      capex: cf.capitalExpenditure != null ? Math.abs(cf.capitalExpenditure) : null,
       cash: cash,
       restrictedCash: restrictedCash,
       unrestrictedCash: unrestrictedCash,
@@ -250,10 +259,10 @@ async function getNormalizedCompany(ticker) {
       shortDebt: shortDebt,
       longDebt: longDebt,
       debtComponents: { shortTerm: shortDebt, longTerm: longDebt },
-      assets: bs.totalAssets != null ? bs.totalAssets : 0,
-      liab: bs.totalLiabilities != null ? bs.totalLiabilities : 0,
-      equity: bs.totalStockholdersEquity != null ? bs.totalStockholdersEquity : 0,
-      cfo: cf.netCashProvidedByOperatingActivities != null ? cf.netCashProvidedByOperatingActivities : 0,
+      assets: bs.totalAssets != null ? bs.totalAssets : null,
+      liab: bs.totalLiabilities != null ? bs.totalLiabilities : null,
+      equity: bs.totalStockholdersEquity != null ? bs.totalStockholdersEquity : null,
+      cfo: cf.netCashProvidedByOperatingActivities != null ? cf.netCashProvidedByOperatingActivities : null,
       sharesBasic: inc.weightedAverageShsOut != null ? inc.weightedAverageShsOut : null,
       sharesDiluted: inc.weightedAverageShsOutDil != null ? inc.weightedAverageShsOutDil : null
     });
@@ -261,18 +270,15 @@ async function getNormalizedCompany(ticker) {
 
   // Reverse so hist[0] is oldest (FY-4), hist[hist.length-1] is latest (FY0)
   let hist = histDesc.reverse();
-  while (hist.length < 5) {
-    const oldest = hist[0] || { revenue: 0, ebitda: 0, da: 0, ebit: 0, interest: 0, netIncome: 0, capex: 0, cash: 0, debt: 0, assets: 0, liab: 0, equity: 0, cfo: 0, shortDebt: 0, longDebt: 0, debtComponents: { shortTerm: 0, longTerm: 0 }, restrictedCash: 0, unrestrictedCash: 0 };
-    hist.unshift({ ...oldest, revenue: (oldest.revenue || 0) * 0.9, ebitda: (oldest.ebitda || 0) * 0.9, debt: oldest.debt || 0, cash: oldest.cash || 0 });
-  }
+  hist = padHistory(hist);
   if (hist.length > 5) {
     hist = hist.slice(hist.length - 5);
   }
 
   const latestHist = hist[4];
   const rev0 = latestHist.revenue || 1;
-  const daPct = latestHist.da != null ? latestHist.da / rev0 : 0.06;
-  const capexPct = latestHist.capex != null ? latestHist.capex / rev0 : 0.06;
+  const daPct = latestHist.da != null && latestHist.revenue>0 ? latestHist.da / latestHist.revenue : null;
+  const capexPct = latestHist.capex != null && latestHist.revenue>0 ? latestHist.capex / latestHist.revenue : null;
 
   let tax = 0.25;
   const inc0 = incArr[0] || {};
@@ -294,8 +300,8 @@ async function getNormalizedCompany(ticker) {
       hi52 = parseFloat(parts[1]) || hi52;
     }
   }
-  hi52 = hi52 != null ? hi52 : price * 1.2;
-  lo52 = lo52 != null ? lo52 : price * 0.8;
+  hi52 = hi52 != null ? hi52 : null;
+  lo52 = lo52 != null ? lo52 : null;
 
   const beta = prof.beta != null ? prof.beta : 1.0;
   let shares = quote.sharesOutstanding != null
@@ -303,13 +309,14 @@ async function getNormalizedCompany(ticker) {
     : (inc0.weightedAverageShsOut != null
       ? inc0.weightedAverageShsOut
       : ((prof.marketCap || prof.mktCap) && price > 0 ? (prof.marketCap || prof.mktCap) / price : 1e7));
-  let sharesDil = inc0.weightedAverageShsOutDil != null ? inc0.weightedAverageShsOutDil : shares * 1.01;
+  let sharesDil = inc0.weightedAverageShsOutDil != null ? inc0.weightedAverageShsOutDil : null;
 
-  const debt = latestHist.debt != null ? latestHist.debt : 0;
-  const cash = latestHist.cash != null ? latestHist.cash : 0;
+  const debt = latestHist.debt;
+  const cash = latestHist.cash;
   const lastDiv = prof.lastDividend != null ? prof.lastDividend : prof.lastDiv;
   const divYield = (lastDiv != null && price > 0) ? (lastDiv / price) : 0;
 
+  const trailing = trailingFour(quarterRes, prof.currency);
   const ltmRev = latestHist.revenue;
   const ltmEbitda = latestHist.ebitda;
 
@@ -395,7 +402,7 @@ async function getNormalizedCompany(ticker) {
     priorYtd: 0,
     ebitdaYtd: 0,
     ebitdaPriorYtd: 0,
-    ltm: { revenue: ltmRev, ebitda: ltmEbitda },
+    ltm: trailing || { revenue: ltmRev, ebitda: ltmEbitda, netIncome: latestHist.netIncome, basis: 'FY', asOf: latestHist.date },
     debt: debt,
     shortDebt: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
     longDebt: latestHist.longDebt != null ? latestHist.longDebt : 0,
@@ -404,8 +411,8 @@ async function getNormalizedCompany(ticker) {
       longTerm: latestHist.longDebt != null ? latestHist.longDebt : 0
     },
     cash: cash,
-    restrictedCash: latestHist.restrictedCash != null ? latestHist.restrictedCash : 0,
-    unrestrictedCash: latestHist.unrestrictedCash != null ? latestHist.unrestrictedCash : cash,
+    restrictedCash: latestHist.restrictedCash,
+    unrestrictedCash: latestHist.unrestrictedCash,
     statedMarketCap: statedMcap,
     statedEV: statedEV,
     statedEvEbitda: statedEvEbitda
@@ -476,11 +483,11 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
 
   const price = quote.c || quote.pc || 0;
   const chg = quote.d != null ? quote.d : 0;
-  const hi52 = metrics['52WeekHigh'] || quote.h || (price * 1.2);
-  const lo52 = metrics['52WeekLow'] || quote.l || (price * 0.8);
+  const hi52 = metrics['52WeekHigh'] || quote.h || null;
+  const lo52 = metrics['52WeekLow'] || quote.l || null;
   const beta = metrics.beta != null ? metrics.beta : 1.0;
   const shares = (profile.shareOutstanding ? profile.shareOutstanding * 1e6 : 0) || 1e7;
-  const sharesDil = shares * 1.01;
+  const sharesDil = null;
   const divYield = (metrics.dividendYieldIndicatedAnnual != null && metrics.dividendYieldIndicatedAnnual > 0)
     ? metrics.dividendYieldIndicatedAnnual / 100
     : 0;
@@ -646,14 +653,14 @@ async function fetchAlphaVantageCompany(ticker) {
   }
 
   const gQuote = quoteData['Global Quote'] || {};
-  const price = parseFloat(gQuote['05. price']) || parseFloat(overview['AnalystTargetPrice']) || 0;
+  const price = dataNumber(gQuote['05. price']);
   const chg = parseFloat(gQuote['09. change']) || 0;
   const vol = parseInt(gQuote['06. volume'], 10) || 0;
-  const hi52 = parseFloat(overview['52WeekHigh']) || (price * 1.2);
-  const lo52 = parseFloat(overview['52WeekLow']) || (price * 0.8);
+  const hi52 = parseFloat(overview['52WeekHigh']) || null;
+  const lo52 = parseFloat(overview['52WeekLow']) || null;
   const beta = parseFloat(overview['Beta']) || 1.0;
   const shares = parseFloat(overview['SharesOutstanding']) || 1e7;
-  const sharesDil = shares * 1.01;
+  const sharesDil = null;
   const divYield = parseFloat(overview['DividendYield']) || 0;
 
   const incArr = Array.isArray(incData.annualReports) ? incData.annualReports : [];
@@ -666,8 +673,8 @@ async function fetchAlphaVantageCompany(ticker) {
   const histDesc = [];
   for (let i = 0; i < yearsToTake; i++) {
     const inc = incArr[i] || {};
-    const bs = bsArr[i] || {};
-    const cf = cfArr[i] || {};
+    const bs = matchPeriod(bsArr, inc);
+    const cf = matchPeriod(cfArr, inc);
 
     const rev = parseFloat(inc.totalRevenue) || null;
     const ebit = parseFloat(inc.operatingIncome) || null;
@@ -675,23 +682,26 @@ async function fetchAlphaVantageCompany(ticker) {
     let ebitda = parseFloat(inc.ebitda) || null;
     if (ebitda == null && ebit != null) ebitda = ebit + da;
 
-    const shortDebt = parseFloat(bs.shortTermDebt) || 0;
-    const longDebt = parseFloat(bs.longTermDebt) || 0;
-    const totalDebt = parseFloat(bs.shortLongTermDebtTotal) || (shortDebt + longDebt);
-    const cash = parseFloat(bs.cashAndCashEquivalentsAtCarryingValue) || 0;
-    const restrictedCash = parseFloat(bs.restrictedCash) || 0;
-    const unrestrictedCash = Math.max(0, cash - restrictedCash);
+    const shortDebt = dataNumber(bs.shortTermDebt);
+    const longDebt = dataNumber(bs.longTermDebt);
+    const totalDebt = parseFloat(bs.shortLongTermDebtTotal) || (Number.isFinite(shortDebt)&&Number.isFinite(longDebt)?shortDebt+longDebt:null);
+    const cash = dataNumber(bs.cashAndCashEquivalentsAtCarryingValue);
+    const restrictedCash = dataNumber(bs.restrictedCash);
+    const unrestrictedCash = Number.isFinite(cash)&&Number.isFinite(restrictedCash)?Math.max(0,cash-restrictedCash):null;
     const ebitdaMargin = (rev != null && rev !== 0 && ebitda != null) ? (ebitda / rev) : null;
 
     histDesc.push({
+      date: inc.date || inc.fiscalDateEnding || null,
+      currency: inc.reportedCurrency || null,
+      prov: 'REPORTED',
       revenue: rev,
       ebitda: ebitda,
       ebitdaMargin: ebitdaMargin,
       da: da,
       ebit: ebit,
-      interest: parseFloat(inc.interestExpense) || 0,
-      netIncome: parseFloat(inc.netIncome) || 0,
-      capex: Math.abs(parseFloat(cf.capitalExpenditures) || 0),
+      interest: dataNumber(inc.interestExpense),
+      netIncome: dataNumber(inc.netIncome),
+      capex: dataNumber(cf.capitalExpenditures)==null?null:Math.abs(dataNumber(cf.capitalExpenditures)),
       cash: cash,
       restrictedCash: restrictedCash,
       unrestrictedCash: unrestrictedCash,
@@ -699,27 +709,24 @@ async function fetchAlphaVantageCompany(ticker) {
       shortDebt: shortDebt,
       longDebt: longDebt,
       debtComponents: { shortTerm: shortDebt, longTerm: longDebt },
-      assets: parseFloat(bs.totalAssets) || 0,
-      liab: parseFloat(bs.totalLiabilities) || 0,
-      equity: parseFloat(bs.totalShareholderEquity) || 0,
-      cfo: parseFloat(cf.operatingCashflow) || 0,
+      assets: dataNumber(bs.totalAssets),
+      liab: dataNumber(bs.totalLiabilities),
+      equity: dataNumber(bs.totalShareholderEquity),
+      cfo: dataNumber(cf.operatingCashflow),
       sharesBasic: parseFloat(inc.commonStockSharesOutstanding) || null,
       sharesDiluted: null
     });
   }
 
   let hist = histDesc.reverse();
-  while (hist.length < 5) {
-    const oldest = hist[0] || { revenue: 0, ebitda: 0, da: 0, ebit: 0, interest: 0, netIncome: 0, capex: 0, cash: 0, debt: 0, assets: 0, liab: 0, equity: 0, cfo: 0, shortDebt: 0, longDebt: 0, debtComponents: { shortTerm: 0, longTerm: 0 }, restrictedCash: 0, unrestrictedCash: 0 };
-    hist.unshift({ ...oldest, revenue: (oldest.revenue || 0) * 0.9, ebitda: (oldest.ebitda || 0) * 0.9, debt: oldest.debt || 0, cash: oldest.cash || 0 });
-  }
+  hist = padHistory(hist);
 
   const latestHist = hist[4];
   const rev0 = latestHist.revenue || 1;
-  const daPct = latestHist.da != null ? latestHist.da / rev0 : 0.06;
-  const capexPct = latestHist.capex != null ? latestHist.capex / rev0 : 0.06;
-  const debt = latestHist.debt || 0;
-  const cash = latestHist.cash || 0;
+  const daPct = latestHist.da != null && latestHist.revenue>0 ? latestHist.da / latestHist.revenue : null;
+  const capexPct = latestHist.capex != null && latestHist.revenue>0 ? latestHist.capex / latestHist.revenue : null;
+  const debt = latestHist.debt;
+  const cash = latestHist.cash;
   const ltmRev = latestHist.revenue || 0;
   const ltmEbitda = latestHist.ebitda || 0;
 
@@ -805,7 +812,7 @@ async function fetchAlphaVantageCompany(ticker) {
     priorYtd: 0,
     ebitdaYtd: 0,
     ebitdaPriorYtd: 0,
-    ltm: { revenue: ltmRev, ebitda: ltmEbitda },
+    ltm: { revenue: ltmRev, ebitda: ltmEbitda, netIncome: latestHist.netIncome, basis: 'FY', asOf: latestHist.date },
     debt: debt,
     shortDebt: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
     longDebt: latestHist.longDebt != null ? latestHist.longDebt : 0,
@@ -814,8 +821,8 @@ async function fetchAlphaVantageCompany(ticker) {
       longTerm: latestHist.longDebt != null ? latestHist.longDebt : 0
     },
     cash: cash,
-    restrictedCash: latestHist.restrictedCash != null ? latestHist.restrictedCash : 0,
-    unrestrictedCash: latestHist.unrestrictedCash != null ? latestHist.unrestrictedCash : cash,
+    restrictedCash: latestHist.restrictedCash,
+    unrestrictedCash: latestHist.unrestrictedCash,
     statedMarketCap: statedMcap,
     statedEV: statedEV,
     statedEvEbitda: statedEvEbitda
@@ -892,12 +899,12 @@ async function fetchPolygonCompany(ticker, cachedFinancials) {
   const price = bar.c || 0;
   const chg = (bar.c && bar.o) ? (bar.c - bar.o) : 0;
   const vol = bar.v || 0;
-  const hi52 = bar.h || (price * 1.2);
-  const lo52 = bar.l || (price * 0.8);
+  const hi52 = bar.h || null;
+  const lo52 = bar.l || null;
   const shares = details.weighted_shares_outstanding || details.share_class_shares_outstanding || 1e7;
-  const sharesDil = shares * 1.01;
+  const sharesDil = null;
   const cur = details.currency_name ? details.currency_name.toUpperCase() : 'USD';
-  const sector = 'Software';
+  const sector = (cachedFinancials && cachedFinancials.sector) || 'UNAVAILABLE'; // quote-only fallback: never invent a sector
 
   const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && cachedFinancials.hist[4]?.revenue > 0;
   const hist = hasCachedFinancials ? cachedFinancials.hist : [];
@@ -1076,13 +1083,13 @@ async function fetchTiingoCompany(ticker, cachedFinancials) {
   const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
   const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
   const shares = (hasCachedFinancials && cachedFinancials.shares) ? cachedFinancials.shares : 1e7;
-  const sharesDil = shares * 1.01;
+  const sharesDil = null;
   const beta = (hasCachedFinancials && cachedFinancials.beta) ? cachedFinancials.beta : 1.0;
   const tax = (hasCachedFinancials && cachedFinancials.tax) ? cachedFinancials.tax : 0.25;
   const daPct = (hasCachedFinancials && cachedFinancials.daPct) ? cachedFinancials.daPct : 0.03;
   const capexPct = (hasCachedFinancials && cachedFinancials.capexPct) ? cachedFinancials.capexPct : 0.04;
   const cur = 'USD';
-  const sector = 'General';
+  const sector = (cachedFinancials && cachedFinancials.sector) || 'UNAVAILABLE'; // quote-only fallback: never invent a sector
 
   const provMap = {
     price: 'REPORTED',
@@ -1311,7 +1318,8 @@ async function getCompanyFromChain(ticker) {
     }
 
     try {
-      const data = await provider.fetchCompany(tk, cached?.data);
+      const payload = await provider.fetchCompany(tk, cached?.data);
+      const data = payload && payload.ticker ? stampCompany(payload) : payload;
       if (data && data.ticker) {
         provider.recordSuccess();
         data.source = provider.id;
@@ -2573,7 +2581,12 @@ const server = http.createServer(async (req, res) => {
 
   /* --- static site --- */
   if (req.method === 'GET') {
-    const file = req.url === '/' ? '/index.html' : req.url.split('?')[0];
+    let file;
+    try{file=decodeURIComponent(req.url.split('?')[0]);}catch{res.writeHead(400);return res.end('bad path');}
+    if(file==='/')file='/index.html';
+    const target=path.resolve(__dirname,'.'+file);
+    const relative=path.relative(__dirname,target).replace(/\\/g,'/');
+    if(relative.startsWith('..')||path.isAbsolute(relative)||!(/^(index\.html|(?:js|css|examples)\/[a-zA-Z0-9_./-]+\.(?:js|css|json))$/.test(relative))){res.writeHead(404);return res.end('not found');}
     const mimeTypes = {
       '.html': 'text/html; charset=utf-8',
       '.css':  'text/css; charset=utf-8',
@@ -2585,15 +2598,21 @@ const server = http.createServer(async (req, res) => {
       '.ico':  'image/x-icon'
     };
     try {
-      const data = fs.readFileSync(path.join(__dirname, file));
+      const stat = await fs.promises.stat(target);
+      if (!stat.isFile()) { res.writeHead(404); return res.end('not found'); }
+      const etag = `W/"${stat.size}-${stat.mtimeMs}"`;
+      const headers = { 'ETag': etag, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' };
+      if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+      const data = await fs.promises.readFile(target);
       const ext = path.extname(file).toLowerCase();
       const type = mimeTypes[ext] || 'application/octet-stream';
-      res.writeHead(200, { 'Content-Type': type }); return res.end(data);
+      res.writeHead(200, { ...headers, 'Content-Type': type }); return res.end(data);
     } catch { res.writeHead(404); return res.end('not found'); }
   }
 
   /* --- AI analyst endpoint --- */
   if (req.method === 'POST' && req.url === '/api/ai/analyst') {
+    if(!NVIDIA_KEY){res.writeHead(503,cors);return res.end(JSON.stringify({error:'AI provider not configured'}));}
     if (limited(req.socket.remoteAddress)) {
       res.writeHead(429, cors);
       return res.end(JSON.stringify({ error: 'Rate limited — free NVIDIA tier is ~40 req/min. Wait a moment.' }));

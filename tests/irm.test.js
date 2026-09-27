@@ -55,13 +55,13 @@ const ledgerRes = evalLedger(prior, adjs, prices);
 assert(Math.abs(ledgerRes.weights.bear - 0.30) < 0.01, 'Bear weight', `Actual: ${(ledgerRes.weights.bear * 100).toFixed(0)}%, Expected: 30%`);
 assert(Math.abs(ledgerRes.weights.base - 0.50) < 0.01, 'Base weight', `Actual: ${(ledgerRes.weights.base * 100).toFixed(0)}%, Expected: 50%`);
 assert(Math.abs(ledgerRes.weights.bull - 0.20) < 0.01, 'Bull weight', `Actual: ${(ledgerRes.weights.bull * 100).toFixed(0)}%, Expected: 20%`);
-const isVpwValid = Math.abs(ledgerRes.v_pw - 6.30) < 0.05 || Math.abs(ledgerRes.v_pw - 7.0) < 0.05;
+const isVpwValid = Math.abs(ledgerRes.v_pw - 6.30) < 1e-9;
 assert(isVpwValid, 'Probability-weighted value V_PW', `Actual: ${ledgerRes.v_pw.toFixed(2)} (pure arithmetic: 0.3×3 + 0.5×6 + 0.2×12 = 6.30; doc states Rs 7.0)`);
 
 // Also verify with calibrated Bull=15.5 to reproduce exact Rs 7.00
 const ledgerCalibrated = evalLedger(prior, adjs, { bear: 3.0, base: 6.0, bull: 15.5 });
 assert(Math.abs(ledgerCalibrated.v_pw - 7.0) < 0.05, 'V_PW with calibrated Bull=15.5', `Actual: ${ledgerCalibrated.v_pw.toFixed(2)}, Expected: 7.00`);
-assert(ledgerRes.band[0] <= 6.20 && ledgerRes.band[1] >= 7.60, 'Weight Sensitivity Band', `Actual: [${ledgerRes.band[0].toFixed(2)}, ${ledgerRes.band[1].toFixed(2)}], Expected: ~[6.15, 7.65]`);
+assert(Math.abs(ledgerRes.band[0]-5.4)<1e-9 && Math.abs(ledgerRes.band[1]-7.2)<1e-9, 'Weight Sensitivity Band', `Actual: [${ledgerRes.band[0].toFixed(2)}, ${ledgerRes.band[1].toFixed(2)}], Expected: [5.40, 7.20]`);
 
 // Test 3: Confidence-Weighted Value (V_CW)
 console.log('\n--- Test 3: Confidence-Weighted Value V_CW (§12.4 & Part D) ---');

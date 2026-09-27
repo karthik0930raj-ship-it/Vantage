@@ -1,181 +1,196 @@
-# VANTAGE — Institutional Financial Intelligence & Valuation Terminal
+# VANTAGE — Financial Research & Transaction Modeling
 
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-brightgreen?logo=node.js)](https://nodejs.org)
-[![Zero Dependencies](https://img.shields.io/badge/Dependencies-Zero%20NPM-blue)](https://github.com/karthik0930raj-ship-it/Vantage)
-[![Methodology](https://img.shields.io/badge/Methodology-IRM%202026--01%20Certified-amber)](file:///tests/irm.test.js)
-[![Tests](https://img.shields.io/badge/Tests-28%2F28%20Passed-success)](file:///tests/irm.test.js)
-[![Architecture](https://img.shields.io/badge/Frontend-Vanilla%20ES%20Modules-purple)](https://developer.mozilla.org)
+VANTAGE is a research workstation with DCF, comparable-company analysis, scenario valuation,
+transaction screening, linked financial statements, filing-level reconciliation and a
+documented review workflow. It is a software project, not investment advice — see
+[Limitations](#limitations).
 
-**VANTAGE** is an institutional-grade financial intelligence terminal and equity valuation workstation. It implements complete fundamental models, credit and solvency diagnostics, trading comparables, precedent transactions, LBO/M&A feasibility models, and the official **IRM 2026-01 Institutional Equity Rating & Valuation Methodology** — deriving mandate-segmented, risk-gated, and size-capped investment decisions.
+## Run
 
----
+Node.js 22.7 or later (tested on Node 24).
 
-## Key Highlights
-
-- **Zero NPM Dependencies**: Runs entirely on standard Node.js standard libraries (`http`, `https`, `crypto`, `fs`, `path`).
-- **Pure Functional Valuation Engines**: DCF, CAPM/Hamada levered beta, WACC, trading comps, precedent deals, reverse DCF, and Kelly sizing with zero DOM dependencies.
-- **Auditability & Provenance**: Every metric displays its audit trail via provenance badges:
-  - `REPORTED`: Verified from official provider/filing.
-  - `CALC`: Computed deterministically by internal financial engines.
-  - `EST`: Consensus or model estimate.
-  - `ASSUM`: Explicit model/analyst assumption.
-  - `DEMO`: Deterministic synthetic seed data when live provider keys are not active.
-- **Multi-Provider Data Resilience**: Automatic fallback chain across **FMP**, **Finnhub**, **Alpha Vantage**, **Polygon**, and **Tiingo**, plus live macro risk-free curves from **FRED** and filings via **SEC EDGAR**.
-- **AI Analyst Integration**: Real-time investment memo generation grounded in IRM 2026-01 principles via NVIDIA NIM microservices.
-
----
-
-## IRM 2026-01 Methodology Series
-
-VANTAGE implements the complete 12-stage derivation pipeline of **IRM 2026-01 (Institutional Equity Rating & Valuation Methodology)**:
-
-```mermaid
-flowchart TD
-    S0[Stage 0: Pre-Registration] --> S1[Stage 1: Data & Tie-Out QA]
-    S1 --> S2[Stage 2: Sector Routing]
-    S2 --> S3[Stage 3: Qualitative Prior]
-    S3 --> S4[Stage 4: Driver Model & Viability Solve]
-    S4 --> S5[Stage 5: Solvency Gate & Distress Routing]
-    S5 --> S6[Stage 6: Valuation Triangulation & Football Field]
-    S6 --> S7[Stage 7: Probability Ledger & Expectancy]
-    S7 --> S8[Stage 8: Risk Quantification & R_idx]
-    S8 --> S9[Stage 9: Rating Decision Function]
-    S9 --> S10[Stage 10: Position Sizing Engines]
-    S10 --> S11[Stages 11-12: Horizon, Mandates & Governance]
+```sh
+node server.js
 ```
 
-### Derivation Stages Summary
+Open http://localhost:3000. `PORT` selects another port. Provider credentials belong in the
+root `.env` or environment variables; see `.env.example`. Financial tools run without an AI
+key; the optional AI endpoint returns unavailable when none is configured. No required npm
+dependencies. The root `index.html`, `js/`, `css/`, and `server.js` are canonical;
+`backend/server.js` forwards to the root server. After editing client files, run
+`node scripts/sync-frontend.cjs` to update the standalone frontend mirror; tests detect drift.
 
-1. **Stage 0 — Pre-Registration (§5)**: All decision rules, return bands ($BUY \ge 1.25\times Re$, $STRONG\ BUY \ge 2.0\times Re$), Cromwell floor ($p_i \ge 10\%$), and trigger thresholds are frozen before company analysis to prevent narrative-fitting (Axiom A5).
-2. **Stage 1 — Data Foundation & Tie-Out QA (§6)**: Mandatory reconciliation checks T1–T8 (Market Cap, Enterprise Value, EV/EBITDA, Margin, Debt components, Diluted shares, Unrestricted cash). Open exceptions penalize DCF confidence.
-3. **Stage 2 — Sector Routing Tree (§7)**: Routes assets by value geometry (Financials via P/TBV & CET1, Cyclicals via through-cycle DCF, Asset/Infrastructure via RAB/NAV, Growth/SaaS via Rule-of-40 & runway, Standard via EV/EBITDA & FCFF).
-4. **Stage 3 — Qualitative Industry Prior (§8)**: Seeds scenario probabilities based on market structure and demonstrated pricing power (Concentrated 20/55/25, Unproven 30/50/20, Fragmented 45/40/15).
-5. **Stage 4 — Driver Model & Viability Solve (Theorem 2, §9)**: Decomposes revenue as $R = Q \cdot X$. Solves minimum driver breakevens:
-   $$\text{Coverage: } X^*_{\text{cov}} = \frac{C}{m \cdot Q} \qquad \text{FCF: } X^*_{\text{FCF}} = \frac{C + K}{m \cdot Q}$$
-   Computes viability distance $\Gamma = X^* / X_0 - 1$ and required CAGR $g^*$.
-6. **Stage 5 — Solvency Gate & Distress Routing (Lemma 1, §10)**: Evaluates structural distress flags (Coverage $< 1.5x$, ND/EBITDA $> 5x$, FCF $< 0$, Refinancing wall). Activates Special-Situations track where equity becomes option-like near the insolvency boundary.
-7. **Stage 6 — Valuation Triangulation & Dispersion (§11)**: Combines trading comps, precedents (control premiums disclosed), DCF, and LBO debt feasibility. Computes valuation dispersion:
-   $$D = \frac{V_{\text{bull}}}{V_{\text{bear}}}$$
-   Renders interactive SVG Triangulation Football Field.
-8. **Stage 7 — Probability Ledger & Confidence-Weighted Value (§12)**: Adjusts scenario probabilities with an evidence-linked ledger, enforces the Cromwell floor ($\ge 10\%$), and calculates conservative aggregate $V_{\text{CW}}$ across High/Medium/Low method weights.
-9. **Stage 8 — Risk Quantification & Composite Risk Index (§13)**: 7-category Probability (1–3) $\times$ Impact (1–3) risk register:
-   $$R_{\text{idx}} = \frac{\sum (P_i \times I_i)}{9 \times N} \in [0, 1]$$
-   Tiers: *Low* ($<0.30$), *Moderate* ($0.30–0.45$), *High* ($0.45–0.60$), *Very High* ($\ge 0.60$).
-10. **Stage 9 — Rating Decision Function (Theorems 1 & 3, §14)**: Evaluates Speculative Trigger Set $T$. When $D \ge 3.0$ or solvency risk fires, enforces mandate segmentation: outputs dual ratings of the form:
-    $$\mathbf{HOLD\ /\ SPECULATIVE\ BUY}$$
-11. **Stage 10 — Kelly Position Sizing (Theorem 4, §15)**: Growth-optimal Kelly fraction $f^*$ solved via first-order condition $\sum \frac{p_i r_i}{1 + f r_i} = 0$. Takes minimum of 4 independent sizing engines:
-    $$s = (1 - \text{buffer}) \times \min(s_1 \text{ [Loss Budget]}, s_2 \text{ [Fractional Kelly]}, s_3 \text{ [Volatility Budget]}, s_4 \text{ [Liquidity Cap]})$$
-12. **Stages 11 & 12 — Horizon, Investor Segmentation & Governance (§16)**: Mandate-specific portfolio actions (Conservative Long-Only, Aggressive Sleeve, PE/LBO, Strategic Acquirer) and QA certification.
+## What's inside
 
----
+- **Interactive universe:** the home page explores the 20-company local dataset with combined search, sector, country, and data-basis filters; a selectable growth/net-margin map; sortable results; issuer details and annual revenue history; a browser-local watchlist; and filtered CSV export. Financial inputs retain their currency, annual period, and demo/provider labels. The explorer reads the current in-memory company records; opening a company's research workspace uses the existing provider-loading flow. It does not bulk-refresh the universe or issue investment recommendations. `DESIGN.md` documents the Stitch design specification.
 
-## Directory Structure
+- **Valuation:** five-year FCFF DCF (Gordon or exit-multiple terminal value, claims bridge,
+  linked three-statement option), trading comps, verified-only precedent transactions,
+  bear/base/bull scenarios anchored to each company's own history, Monte Carlo with
+  correlated rate draws, reverse DCF, sensitivity grids.
+- **Deals:** LBO with cash-free/debt-free option, sweep, capped revolver, covenant checks and
+  return attribution; M&A accretion/dilution with explicit funding mix, target-cash usage,
+  synergy phasing and break-even synergies.
+- **Rating pipeline (IRM 2026-01):** twelve stages from tie-out QA through sector routing,
+  viability solve, solvency gate, triangulation, probability ledger, risk index, rating
+  decision, four-engine position sizing and governance. Specification: [docs/IRM_METHODOLOGY.md](docs/IRM_METHODOLOGY.md).
+- **Bank valuation:** justified P/B — (ROE−g)/(Re−g) — and Gordon DDM on reported ROE and
+  payout; FCFF and LBO remain blocked for financial institutions by design.
+- **Discount rates:** CAPM with bottom-up relevered peer beta (Hamada), explicit size-premium
+  buckets, live FRED risk-free rates with provenance.
+- **Review workflow:** source register, sourced earnings adjustments, diligence tracker,
+  balanced three-statement forecast with NOL carryforward, named independent review that
+  invalidates on any input change.
+- **Earnings quality:** cash conversion (CFO/NI) and accrual-ratio checks in the model auditor.
 
-```text
-vantage/
-├── backend/
-│   └── server.js               # Node.js proxy server & data normalizers
-├── css/
-│   ├── base.css                # Typography & CSS reset
-│   ├── components.css          # Badges, tabs, modals, tables, indicators
-│   ├── layout.css              # Grid system, header, terminal layout
-│   └── print.css               # Print & export stylesheet
-├── frontend/                   # Mirrored client assets
-├── js/
-│   ├── app.js                  # Application bootstrapper
-│   ├── data.js                 # Deterministic universe & sector profiles
-│   ├── engines.js              # DCF, Comps, LBO, M&A, Monte Carlo engines
-│   ├── events.js               # Event delegation & reactive input bindings
-│   ├── irm.js                  # Pure IRM 2026-01 functional pipeline (Stages 0-12)
-│   ├── loader.js               # API client & live provider connectors
-│   ├── settings.js             # API key manager & audit popovers
-│   ├── state.js                # Terminal state store & reactive router
-│   ├── utils.js                # Financial formatting & math helpers
-│   └── views/
-│       ├── ai.js               # AI analyst view
-│       ├── charts.js           # Interactive chart drawing routines
-│       ├── report.js           # Printable valuation memo generator
-│       ├── shell.js            # Topbar, navigation bar, command palette
-│       ├── tabs-core.js        # Overview, markets, financials, estimates
-│       ├── tabs-deals.js       # LBO, M&A, and risk register views
-│       ├── tabs-info.js        # Filings, news, model audits, IC report
-│       ├── tabs-irm.js         # Complete IRM 2026-01 interactive view
-│       └── tabs-valuation.js   # Comps, DCF, sensitivity, precedent deals
-├── tests/
-│   ├── irm.test.js             # Part D golden reference case test suite (28 assertions)
-│   ├── irm.multiticker.test.js # Multi-ticker automated test runner
-│   └── irm.test.html           # In-browser test runner
-├── .env.example                # Sample environment variables
-├── .gitignore                  # Git ignore rules (protects .env and secrets)
-├── index.html                  # Terminal entry point
-├── package.json                # Project manifest
-├── README.md                   # Project documentation
-└── server.js                   # Root development server
+## Appearance and runtime efficiency
+
+The workstation starts in dark mode. The header theme button switches to light mode
+and saves the choice locally. Switching themes preserves in-progress form entries;
+charts follow the active palette and printed reports retain a light background.
+
+Page initialization probes data providers but does not call the AI inference endpoint.
+Static assets use asynchronous file reads and ETag revalidation. The frontend sync
+command writes only changed files. Financial calculations and review gates retain
+their existing test coverage; these changes do not claim a measured latency gain.
+
+## Filing reconciliation
+
+```sh
+node scripts/reconcile-xbrl.cjs            # default: MSFT AAPL NVDA
+node scripts/reconcile-xbrl.cjs JPM XOM    # any SEC registrant by ticker
 ```
 
----
+Pulls the latest 10-K facts from SEC XBRL companyfacts (as-filed evidence) and compares them
+line-by-line to the provider (FMP) figures the terminal consumes. Reports are written to
+`reports/reconciliation-<TICKER>.md` with a `reports/RECONCILIATION.md` summary. As of
+2026-09-26, all provider-comparable lines for MSFT (FY2026), AAPL (FY2025) and NVDA (FY2026)
+reconcile to the filings at zero variance; the cover-page share count is filing-only.
 
-## Getting Started
+## Office exports (Excel + PowerPoint)
 
-### Prerequisites
+The Report tab exports, with zero dependencies (`js/office.js` — a minimal ZIP plus OOXML writer):
 
-- **Node.js** (v18.0.0 or higher)
+- **Excel model** (`.xlsx`, seven tabs: Assumptions, DCF, Comps, Scenarios & Decision, QoE, Sources, Process). The DCF tab carries real formulas wired to the Assumptions tab — cached values ship in the file and the workbook is flagged for full recalculation, so the model re-solves in Excel when an assumption changes. Auditable cell-by-cell, not a value dump.
+- **IC deck** (`.pptx`, 16:9) — thesis, valuation triangulation, range vs market, risk & decision, recommendation and next steps, all from the same calculation path as the app and workbook.
 
-### Quickstart
+## Completed real-company case
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/karthik0930raj-ship-it/Vantage.git
-   cd Vantage
-   ```
+`examples/case-MSFT.json` is a fully populated, current case: a dated source register (SEC 10-K FY2026 plus FMP endpoints, all with `accessedAt`), four live-sourced peers (GOOGL, META, NVDA, AMD — EV/EBITDA, EV/Revenue, P/E as of the build date), a five-year linked three-statement forecast opened from the as-filed balance sheet (DSO/DIO/DPO, tax rate and cost of debt are FY2026 actuals), a QoE bridge, the IRM-structured research notes and conclusion, a transaction-process track and a hash-chained version record. Rebuild it against live data with `node scripts/build-case-msft.cjs`. The revenue-growth fade is the one judgment input and is disclosed as such; the rating itself remains withheld until a named independent reviewer records (by design).
 
-2. **Configure environment variables (optional)**:
-   ```bash
-   cp .env.example .env
-   ```
-   *Note: If no API keys are configured, VANTAGE runs in high-fidelity deterministic DEMO mode out-of-the-box.*
+## Diligence modules (`js/diligence.js`)
 
-3. **Start the terminal**:
-   ```bash
-   node server.js
-   ```
+- **Quality of earnings**: reported → normalized EBITDA bridge with one-time / run-rate / pro-forma classification; unsourced lines are flagged, never silently blended.
+- **Quantified revenue build**: volume × price with churn, expansion, gross adds and price escalation — commercial diligence as numbers, not narrative.
+- **Sector forecast templates**: Software, Banking, Industrial, Insurance and Infrastructure each carry their own required driver architecture (customers × ACV with churn for software; loans × NIM with CET1 for banks; capacity × tariff × availability for infrastructure); `validateForecastDrivers` gates the model on them.
+- **Quarterly granularity**: annual flows expand with a seasonality vector (weights must sum to 1); balance-sheet items interpolate without plugs; stub periods ride on partial weights.
+- **Calendarization**: peer fiscal ends are aligned to the subject's reference date before comps comparability is claimed.
+- **Transaction process mechanics**: a dated stage log (TEASER → NDA → IOI → MGMT PRESENTATION → LOI → DUE DILIGENCE → SPA → SIGNING → CLOSING) with current-stage and next-stage resolution; invalid entries are flagged.
 
-4. **Access in browser**:
-   Navigate to **`http://localhost:3000`**.
+## Institutional controls
 
----
+Every dossier action can append to a SHA-256 hash chain (`chainVersion` / `validateChain` in `js/research.js`): any retro-edit of a recorded version is detected by its own hash. The reviewer-must-differ approval record continues to invalidate on any input change; exported packages carry the chain.
 
-## Running Test Suites
+## Research workflow
 
-### 1. Part D Golden Tie-Out Suite
-Validates all 7 reference test cases from the IRM 2026-01 specification (Vodafone Idea reference case):
-```bash
-node tests/irm.test.js
+1. Open a company; inspect data mode, financial reference basis and as-of dates.
+2. Reconcile source filings, capital structure, accounting adjustments and peer selection.
+3. Set operating assumptions, discount rates, capital claims and scenarios. DCF floors common
+   equity at zero and exposes claim shortfalls.
+4. In **REVIEW**, write the thesis, variant view, valuation rationale, downside, catalysts,
+   strategic alternatives, recommendation and next steps; add sources, adjustments and
+   diligence. Every resolved item cites a source ID.
+5. Supply a balanced opening balance sheet and five years of drivers; the linked forecast
+   flows into DCF and scenarios. Download the synthetic schema example — it is not a real analysis.
+6. Resolve the listed blockers. A different named reviewer records review of the exact model
+   state; any changed input invalidates that record.
+7. Export the decision report, quoted CSV or complete JSON package. Research is
+   session-local — export before closing the page.
+
+## Data integrity
+
+- `DEMO` is deterministic synthetic data and never produces an approved rating or size.
+- `LIVE` is provider-delivered data, not independently verified filings; `CALC` describes
+  arithmetic only. Use the reconciliation script for filing-level evidence.
+- FMP quarterly statements aggregate to LTM only with four distinct consecutive quarters in
+  one currency; otherwise figures stay labeled `FY`. Missing historical slots stay null —
+  no synthetic backfill in the live path. Quote-only provider fallbacks never invent a sector.
+- Comparables exclude mixed provenance and mismatched period bases (peer reference ends within
+  100 days). This screens for comparability; it does not prove it.
+- Precedent valuation requires verified transaction records with source URLs and currency
+  consistency. Synthetic transaction valuations are never generated.
+- Historical price charts are unavailable for live data until a real series is connected;
+  synthetic price walks are demo-only. Static serving is limited to public assets.
+
+## Model conventions
+
+**DCF:** five annual periods, end-year discounting, FCFF, Gordon growth or EBITDA exit
+multiple; nonpositive terminal FCFF or EBITDA blocks the respective terminal value. Explicit
+negative forecast margins are supported; capital claims include preferred, minorities,
+pension/lease adjustments and non-operating assets where supplied. Review lease/pension
+treatment to avoid double counting; review point-in-time dilution even when the provider
+supplies weighted-average diluted shares.
+
+**Linked statements:** opening accounts must balance. Forecasts link earnings, working-capital
+days, capex, debt movements, distributions and equity funding — no cash or equity plug.
+Interest uses beginning debt; statutory tax with an optional opening NOL pool on book taxes
+(`opening.nol`); FCFF keeps the unlevered statutory tax. Lease, deferred-tax and multi-tranche
+schedules remain outside this annual model.
+
+**LBO:** explicit sponsor equity, fees, beginning-balance interest, original-principal
+amortization, working capital, cash sweep, retained cash, capped revolver, and an optional
+cash-free/debt-free opening (`targetCash0`). Liquidity or covenant breaches withhold returns.
+Single entry/exit IRR and MOIC; no interim distributions, recaps or refinancing. Return
+attribution (operating growth, multiple change, deleveraging, cash build, acquired cash, fees)
+reconciles to the equity delta.
+
+**M&A:** same-currency screen with explicit cash/debt/stock funding shares, target-cash usage,
+target debt refinancing with interest add-back, after-tax funding costs, phased synergies,
+incremental PPA amortization and integration cost. Break-even synergies solve Y1 EPS
+neutrality at the Y1 realization rate. Negative acquirer EPS produces no percentage accretion.
+Full purchase accounting, tax structuring and regulatory analysis remain deal-specific.
+
+**Scenarios, ratings, sizing:** views and exports share one calculation path. Scenario deltas
+derive from each company's reported history (growth dispersion, margin trough/peak, beta-scaled
+WACC shifts); probabilities start at the pre-registered 30/50/20 prior. CAPM cost of equity and
+an explicit realization horizon replace a WACC multiplier. Monte Carlo uses a deterministic
+seed, an explicit growth–margin correlation and a shared WACC–TGR rate factor, and counts
+rejected draws. Fair-value realization returns are illustrations, not forecasts. Missing
+evidence blocks ratings and sizing.
+
+Generic FCFF/LBO models are blocked for financial institutions. Conglomerates, real estate and
+other specialist cases require separately reviewed methods.
+
+## Structured dossier schema
+
+See `examples/research-dossier.json` for a **synthetic** example. Sources use
+`{id, url, period, accessedAt}`; adjustments use `{label, amount, rationale, sourceId}` and
+are disclosed rather than silently applied; diligence items use
+`{question, owner, priority, status, resolution, sourceId}`. Optional `companyEvidence` is
+`{debtMaturities18m, goingConcern, sourceId}`. Source IDs must exist in the register. These
+fields document human review; the application does not verify the linked filing's contents.
+
+## Verification
+
+```sh
+node scripts/sync-frontend.cjs
+node tests/run.cjs
 ```
 
-### 2. Multi-Ticker Pipeline Suite
-Simulates the 12-stage pipeline across distinct sectors (Tech, Telecom, Banking, Conglomerate):
-```bash
-node tests/irm.multiticker.test.js
-```
+The suite includes hand-calculated financial cases at 1e-8 tolerance, invalid-input checks,
+missing-data and period tests, review invalidation, corrected reference assertions, and view
+rendering across sectors. An optional Playwright smoke test (`node tests/ui.test.cjs`, server
+on port 3126) covers tabs, research editing, exports, zero inputs, mobile overflow and
+restricted static paths with API responses mocked.
 
----
+## Limitations
 
-## Keyboard Shortcuts
-
-| Key | Action |
-|:---:|---|
-| **`/`** | Focus global company search input |
-| **`⌘K` / `Ctrl+K`** | Open command palette |
-| **`i`** | Jump to **IRM Rating & Pipeline** tab |
-| **`d`** | Jump to **DCF & Sensitivity** tab |
-| **`p`** | Jump to **Trading Comps** tab |
-| **`v`** | Jump to **Valuation Triangulation** tab |
-| **`r`** | Jump to **IC Research Memo** tab |
-| **`Esc`** | Close active modal or popover |
-
----
-
-## License
-
-Internal Investment Committee Use · Institutional Rating & Valuation Methodology (IRM 2026-01).
+This application does not provide investment advice, suitability assessment, regulatory
+approval or firm endorsement, and it does not certify provider accuracy or investment
+performance. The IRM thresholds and scenario priors are pre-registered analyst assumptions,
+not empirically validated parameters — no backtest has been run (IRM §16.3). Automated checks,
+tie-outs and review records are process controls, not independent verification; a recorded
+review is not proof the underlying diligence happened. Before using a real case, independently
+reconcile financial statements, benchmark the models, document company-specific operating
+drivers and validate transaction assumptions. A named review entry is not evidence that this
+work occurred, and the application does not establish analyst, associate or VP competence.

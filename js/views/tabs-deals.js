@@ -1,25 +1,22 @@
 import { S, baseFor } from '../state.js';
 import { byTicker, UNIVERSE } from '../data.js';
-import { lboRun, lboGrid, maRun, h4 } from '../engines.js';
+import { lboRun, maRun, h4 } from '../engines.js';
 import { fM, fS, fP, fX, fN, provTag, safeDiv, stats6, cagr } from '../utils.js';
 import { precedents } from './tabs-valuation.js';
 import { whyBtn, panel } from './shell.js';
 
 export function tLbo(){
   const co=byTicker(S.t),b=baseFor(S.t);
-  if(!S.lbo[S.t])S.lbo[S.t]={debtPct:0.6,rate:0.10,amort:0.05,sweep:0.5,years:5,exitMult:9,growth:b.growth[0],margin:b.margin[0]};
+  if(/bank|financial|insurance/i.test(co.sector))return panel('LBO NOT APPLICABLE','Financial institutions require a dedicated capital and regulatory model.');
+  if(![co.price,co.shares,co.debt,co.cash,co.ltm?.revenue,co.ltm?.ebitda,co.daPct,co.capexPct].every(Number.isFinite))return panel('LBO INPUTS UNAVAILABLE','Complete price, capital structure, reference financials and reinvestment data are required.');
+  if(!S.lbo[S.t])S.lbo[S.t]={debtPct:0.6,rate:0.10,amort:0.05,sweep:0.5,years:5,exitMult:9,growth:b.growth[0],margin:b.margin[0],daPct:co.daPct,nwcPct:0.03,minCash:0,revolverLimit:0,maxLeverage:6,minCoverage:1.5};
   const L=S.lbo[S.t];
   const i={entryEv:co.price*co.shares+co.debt-co.cash,rev0:co.ltm.revenue,tax:co.tax,capexPct:co.capexPct,
     ...L,feesPct:0.02};
   const r=lboRun(i);
+  if(r.error)return panel('LBO INPUT ERROR',r.error);
   const inp=(l,k,v,step,unit)=>`<div class="inrow"><label>${l}</label><span><input type="number" step="${step}" value="${v}" data-lbo="${k}"><span class="u">${unit||''}</span></span></div>`;
   const exM=[7,8,9,10,11,12],enM=[7,8,9,10,11,12],gr=[0.02,0.04,0.06,0.08,0.1];
-  // kept verbatim from source
-  const gridIRR=lboGrid({...i,growth:L.growth,margin:L.margin,exitMult:L.exitMult,debtPct:0.6,rate:L.rate,amort:L.amort,sweep:L.sweep,years:L.years},
-    'x','','',[],null)?null:null; // placeholder guard
-  // kept verbatim from source
-  const irrGrid=exM.map(em=>({em,row:enM.map(evm=>{
-    const g=lboRun({...i,exitMult:em,entryEvOverride:null});return 0;})}));
   // build real grids
   const g1=exM.map(em=>({v1:em,row:enM.map(evm=>lboRun({...i,exitMult:em,entryEv:i.entryEv*(evm/ (i.entryEv/co.ltm.ebitda))}).irr)}));
   const g2=exM.map(em=>({v1:em,row:gr.map(g=>lboRun({...i,exitMult:em,growth:g}).moic)}));
@@ -33,17 +30,23 @@ export function tLbo(){
      ${inp('Exit EV/EBITDA ×','exitMult',L.exitMult,0.5,'x',null)}
      ${inp('Revenue growth %','growth',(L.growth*100).toFixed(1),0.5,'%',null)}
      ${inp('EBITDA margin %','margin',(L.margin*100).toFixed(1),0.5,'%',null)}
-     <div class="note">Entry EV = market EV ${fM(i.entryEv,co.cur)} (incl. 2% fees in sponsor equity). D&A assumed 12% of EBITDA inside the schedule.</div>`)}
+     ${inp('D&A / revenue %','daPct',L.daPct*100,0.5,'%')}
+     ${inp('Operating NWC / revenue %','nwcPct',L.nwcPct*100,0.5,'%')}
+     ${inp('Minimum cash (absolute currency)','minCash',L.minCash,1000000,co.cur)}
+     ${inp('Revolver capacity (absolute currency)','revolverLimit',L.revolverLimit,1000000,co.cur)}
+     ${inp('Maximum total debt / EBITDA','maxLeverage',L.maxLeverage,0.25,'x')}
+     ${inp('Minimum interest coverage','minCoverage',L.minCoverage,0.25,'x')}
+     <div class="note">Entry EV = market EV ${fM(i.entryEv,co.cur)} (incl. 2% fees in sponsor equity). D&A, working capital and covenant limits are explicit assumptions. Interest uses beginning debt. Amortization is a percentage of original term debt. No tax benefit is assumed for losses.</div>`)}
    ${panel('DEBT SCHEDULE & RETURNS '+provTag('CALC'),`<table class="dt">
-     <tr><th>Yr</th><th>Revenue</th><th>EBITDA</th><th>Interest</th><th>CF avail</th><th>Paydown</th><th>End debt</th></tr>
-     ${r.rows.map(x=>`<tr><td>${x.y}</td><td>${fM(x.rev,co.cur)}</td><td>${fM(x.ebitda,co.cur)}</td><td>${fM(x.interest,co.cur)}</td><td>${fM(x.cfd,co.cur)}</td><td>${fM(x.mand+x.sweep,co.cur)}</td><td>${fM(x.endDebt,co.cur)}</td></tr>`).join('')}
+     <tr><th>Yr</th><th>Revenue</th><th>EBITDA</th><th>Interest</th><th>CF avail</th><th>Paydown</th><th>End debt</th><th>Cash</th><th>Funding gap / covenant</th></tr>
+     ${r.rows.map(x=>`<tr><td>${x.y}</td><td>${fM(x.rev,co.cur)}</td><td>${fM(x.ebitda,co.cur)}</td><td>${fM(x.interest,co.cur)}</td><td>${fM(x.cfd,co.cur)}</td><td>${fM(x.mand+x.sweep,co.cur)}</td><td>${fM(x.endDebt,co.cur)}</td><td>${fM(x.cash,co.cur)}</td><td>${x.shortfall>0?fM(x.shortfall,co.cur):x.covenantBreach?'BREACH':'OK'}</td></tr>`).join('')}
     </table>
     <div class="statgrid" style="margin-top:12px">
       <div class="stat"><div class="l">Sponsor equity</div><div class="v">${fM(r.eq0,co.cur)}</div></div>
       <div class="stat"><div class="l">Exit equity</div><div class="v">${fM(r.exitEq,co.cur)}</div></div>
       <div class="stat"><div class="l">MOIC</div><div class="v ${r.moic>=2?'pos':r.moic>=1.5?'warn':'neg'}">${fX(r.moic,2)}</div></div>
       <div class="stat"><div class="l">IRR</div><div class="v ${r.irr>=0.2?'pos':r.irr>=0.12?'warn':'neg'}">${fP(r.irr)}</div></div></div>
-     ${whyBtn('lbo',{})}`)}
+     ${r.warning?`<div class="note r">${r.warning}</div>`:''}${whyBtn('lbo',{})}`)}
    ${panel('FEASIBILITY ASSESSMENT',lboFeas(co,r))}
   </div>
   <div class="grid2" style="margin-top:16px">
@@ -53,10 +56,10 @@ export function tLbo(){
 }
 
 export function lboFeas(co,r){
-  const lev=safeDiv(co.debt-co.cash,co.ltm.ebitda);
-  const ok=r.irr>=0.2;
+  const lev=safeDiv(r.openingDebt,co.ltm.ebitda);
+  const ok=Number.isFinite(r.irr)&&r.irr>=0.2&&!r.breached;
   return`<table class="dt">
-   ${[['Entry leverage (net debt/EBITDA)',fX(lev),lev>5?'neg':'warn'],
+   ${[['Acquisition debt / reference EBITDA',fX(lev),lev>5?'neg':'warn'],
       ['Modeled IRR',fP(r.irr),r.irr>=0.2?'pos':r.irr>=0.12?'warn':'neg'],
       ['vs 20% sponsor hurdle',r.irr>=0.2?'MET':'BELOW',r.irr>=0.2?'pos':'neg'],
       ['Current FCF (CFO−Capex)',fM(h4(co).cfo-h4(co).capex,co.cur),(h4(co).cfo-h4(co).capex)>0?'pos':'neg']]
@@ -71,10 +74,12 @@ export function matrixHTML(grid,c1s,lab,c2s,f,cls){
 
 export function tMa(){
   const co=byTicker(S.t);
-  const acqs=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker);
+  const acqs=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker&&c.cur===co.cur&&c.prov===co.prov);
+  if(!acqs.length)return panel('ACQUISITION MODEL UNAVAILABLE','No comparable acquirer with matching currency and data provenance. Load a suitable acquirer first.');
   if(!acqs.find(a=>a.ticker===S.ma.acq))S.ma.acq=acqs[0]?.ticker;
   const acq=byTicker(S.ma.acq);
-  const r=maRun(co,acq,S.ma.prem,S.ma.stock,S.ma.syn,S.ma.synMult);
+  const r=maRun(co,acq,S.ma.prem,S.ma.stock,S.ma.syn*1e6,S.ma.synMult,{rate:S.ma.rate,cashYield:S.ma.cashYield,ppaAmort:S.ma.ppaAmort*1e6,integrationCost:S.ma.integrationCost*1e6});
+  if(r.error)return panel('ACQUISITION MODEL INPUT ERROR',r.error);
   const inp=(l,k,v,step,unit)=>`<div class="inrow"><label>${l}</label><span><input type="number" step="${step}" value="${v}" data-ma="${k}"><span class="u">${unit||''}</span></span></div>`;
   return`<div class="grid3">
    ${panel('TRANSACTION ASSUMPTIONS',`
@@ -83,6 +88,10 @@ export function tMa(){
      ${inp('Stock financing %','stock',(S.ma.stock*100).toFixed(0),5,'%',null)}
      ${inp('Annual synergies ('+co.cur+'M)','syn',S.ma.syn,5,'M',null)}
      ${inp('Synergy value multiple ×','synMult',S.ma.synMult,0.5,'x',null)}
+     ${inp('New debt rate %','rate',S.ma.rate*100,0.25,'%')}
+     ${inp('Cash yield foregone %','cashYield',S.ma.cashYield*100,0.25,'%')}
+     ${inp('Annual incremental PPA amortization','ppaAmort',S.ma.ppaAmort,1,co.cur+'M')}
+     ${inp('Year 1 integration costs','integrationCost',S.ma.integrationCost,1,co.cur+'M')}
      <div class="note">Offer ${fN(r.offer,2)}/sh × ${fS(co.sharesDil)} diluted shares. Remainder of financing: 40% acquirer cash / 60% new debt (after stock share).</div>`)}
    ${panel('SOURCES & USES '+provTag('CALC'),`<table class="dt">
      <tr><th>Uses</th><th></th><th>Sources</th><th></th></tr>
@@ -97,11 +106,11 @@ export function tMa(){
      ${r.years.map(y=>`<tr><td>Y${y.y}</td><td>${fM(y.syn,co.cur)}</td><td>${fN(y.eps,3)}</td>
        <td class="${y.acc>=0?'pos':'neg'}">${fP(y.acc)}</td></tr>`).join('')}
      <tr><td>Standalone EPS</td><td></td><td>${fN(r.eps0,3)}</td><td></td></tr>
-     <tr class="hl"><td>EPS break-even synergies (Y1)</td><td colspan="3">${fM(r.be,co.cur)} annually</td></tr>
+     <tr class="hl"><td>Break-even annual run-rate synergies (50% in Y1)</td><td colspan="3">${fM(r.be,co.cur)} annually</td></tr>
     </table>
-    <div class="note">Synergy value creation: ${fM(r.synV,co.cur)} (${fX(S.ma.synMult)} × run-rate) — supports an acquisition premium if ≥ ${fP(r.eqP*0.2/r.synV,0)}… of price. Synergies phase in 50/100/150% over Y1–3. ${whyBtn('ma',{})}</div>`)}
+    <div class="note">Synergy value creation: ${fM(r.synV,co.cur)} (${fX(S.ma.synMult)} × run-rate) — compare with equity premium ${fM(r.eqP-co.price*co.sharesDil,co.cur)} and integration costs. Synergies phase in 50/100/100% over Y1–3. ${whyBtn('ma',{})}</div>`)}
   </div>
-  <div class="note b" style="margin-top:14px">Maximum purchase price discipline: the price at which Y1 accretion turns neutral equals current offer net of break-even synergies — see the break-even line above; exceed it only with documented synergy conviction. Antitrust note for concentrated sectors is surfaced in RISKS.</div>`;
+  <div class="note b" style="margin-top:14px">Screening model: accretion is not value creation. Review purchase accounting, cash availability, financing commitments, tax structure, integration and antitrust before recommending a price. Target debt is refinanced and existing target interest is added back. ${r.warning||''}</div>`;
 }
 
 export function tRisks(){
@@ -128,7 +137,6 @@ export function tRisks(){
   </table>`)}
   ${panel('PROBABILITY × IMPACT HEAT MAP',`<div style="display:grid;grid-template-columns:50px repeat(3,1fr);gap:4px;font-size:10px;color:var(--faint)">
     <div></div>${L.map(l=>`<div style="text-align:center">${l}</div>`).join('')}
-    ${[2,1,0].map(pi=>`<div style="display:flex;align-items:center">${L[pi]}</div>`).concat([]).join('')&&''}
     ${[3,2,1].map(p=>`<div style="display:flex;align-items:center">${L[p-1]}</div>${[1,2,3].map(i=>{
       const hit=rows.filter(r=>r[1]===p&&r[2]===i);const sev=getSev(p,i);
       return`<div class="heatcell h-${sev===1?'low':sev===2?'med':sev===3?'high':'vh'}" title="${hit.map(h2=>h2[0]).join(', ')}">${hit.length?hit.map(h2=>h2[0]).join(', '):''}</div>`}).join('')}`).join('')}

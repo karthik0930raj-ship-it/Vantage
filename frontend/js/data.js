@@ -8,6 +8,9 @@ export const SECTORS={'Telecommunications':{scale:4e11,ev:11.5,g:.045,m:.42,da:.
  'IT Services':{scale:6e11,ev:12,g:.10,m:.26,da:.07,cx:.05,lev:.05},
  'Software':{scale:2.2e11,ev:16,g:.14,m:.30,da:.06,cx:.06,lev:.15},
  'Banking':{scale:9e11,ev:9,g:.09,m:.5,da:.05,cx:.03,lev:1.4},
+ 'Semiconductors':{scale:2e11,ev:14,g:.13,m:.34,da:.08,cx:.14,lev:.25},
+ 'Hardware':{scale:1.5e11,ev:11,g:.06,m:.18,da:.09,cx:.05,lev:.3},
+ 'Conglomerate':{scale:5e11,ev:9,g:.06,m:.18,da:.12,cx:.08,lev:.8},
  'Consumer / Retail':{scale:2.6e11,ev:10,g:.08,m:.13,da:.08,cx:.09,lev:.5}};
 
 export const RAW=[
@@ -15,14 +18,20 @@ export const RAW=[
  ['BHARTIARTL','Bharti Airtel Limited','NSE','India','Telecommunications','INR'],
  ['TMUS','T-Mobile US, Inc.','NASDAQ','United States','Telecommunications','USD'],
  ['VOD','Vodafone Group Plc','LSE','United Kingdom','Telecommunications','GBP'],
- ['RELIANCE','Reliance Industries Limited','NSE','India','Consumer / Retail','INR'],
+ ['RELIANCE','Reliance Industries Limited','NSE','India','Conglomerate','INR'],
  ['AMZN','Amazon.com, Inc.','NASDAQ','United States','Consumer / Retail','USD'],
  ['TCS','Tata Consultancy Services','NSE','India','IT Services','INR'],
  ['INFY','Infosys Limited','NSE','India','IT Services','INR'],
  ['WIPRO','Wipro Limited','NSE','India','IT Services','INR'],
- ['AAPL','Apple Inc.','NASDAQ','United States','Software','USD'],
+ ['AAPL','Apple Inc.','NASDAQ','United States','Hardware','USD'],
+ ['DELL','Dell Technologies Inc.','NYSE','United States','Hardware','USD'],
+ ['HPQ','HP Inc.','NYSE','United States','Hardware','USD'],
  ['MSFT','Microsoft Corporation','NASDAQ','United States','Software','USD'],
- ['NVDA','NVIDIA Corporation','NASDAQ','United States','Software','USD'],
+ ['NVDA','NVIDIA Corporation','NASDAQ','United States','Semiconductors','USD'],
+ ['AMD','Advanced Micro Devices, Inc.','NASDAQ','United States','Semiconductors','USD'],
+ ['INTC','Intel Corporation','NASDAQ','United States','Semiconductors','USD'],
+ ['HON','Honeywell International Inc.','NASDAQ','United States','Conglomerate','USD'],
+ ['GE','GE Aerospace','NYSE','United States','Conglomerate','USD'],
  ['HDFCBANK','HDFC Bank Limited','NSE','India','Banking','INR'],
  ['ICICIBANK','ICICI Bank Limited','NSE','India','Banking','INR']];
 
@@ -45,7 +54,7 @@ export function genCo(tk){
   const price=(10+r()*990)*(cur==='INR'?1:1);
   const shares=mktCap/price;
   const beta=clamp(0.75+r()*0.95,0.5,2.2);
-  const hist=rev5.map((v,i)=>({revenue:v,ebitda:ebitda[i],da:v*daPct,ebit:ebitda[i]-v*daPct,
+  const hist=rev5.map((v,i)=>({date:`${2021+i}-12-31`,prov:'DEMO',revenue:v,ebitda:ebitda[i],da:v*daPct,ebit:ebitda[i]-v*daPct,
     interest:debt*(0.055+r()*0.03),capex:v*capexPct,
     netIncome:(ebitda[i]-v*daPct-debt*0.07)*(1-tax),
     cash:cash*(0.9+r()*0.2),debt:debt*(0.85+i*0.05),
@@ -62,7 +71,7 @@ export function genCo(tk){
     hi52:lastPx*(1.1+r()*0.5),lo52:lastPx*(0.55+r()*0.35),beta,tax,daPct,capexPct,
     shares,sharesDil:shares*1.01,divYield:r()<0.5?r()*0.03:0,
     hist,ytd,priorYtd,ebitdaYtd,ebitdaPriorYtd,
-    ltm:{revenue:hist[4].revenue+ytd-priorYtd,ebitda:hist[4].ebitda+ebitdaYtd-ebitdaPriorYtd},
+    ltm:{basis:'DEMO',asOf:'2025-12-31',revenue:hist[4].revenue+ytd-priorYtd,ebitda:hist[4].ebitda+ebitdaYtd-ebitdaPriorYtd,netIncome:hist[4].netIncome},
     debt,cash,price}
 }
 export const UNIVERSE={};RAW.forEach(x=>UNIVERSE[x[0]]=genCo(x[0]));
@@ -92,7 +101,12 @@ export function indices() {
   return STUB_ORDER.map(([n, c]) => ({ n, c, v: null, ch: null, p: null, loading: true }));
 }
 
-export function marketStatus(){const d=new Date();const ist=new Date(d.getTime()+(330+d.getTimezoneOffset())*60000);
+export function marketStatus(){const d=new Date();
+  const ist=new Date(d.getTime()+(330+d.getTimezoneOffset())*60000);
   const day=ist.getDay(),h=ist.getHours()+ist.getMinutes()/60;
-  if(day===0||day===6)return'CLOSED · WEEKEND';
-  if(h<9.25)return'PRE-OPEN (NSE)';if(h<15.5)return'OPEN (NSE)';return'AFTER-HOURS'}
+  const nse=day===0||day===6?'CLOSED':h<9.25?'PRE-OPEN':h<15.5?'OPEN':'AFTER-HOURS';
+  // NYSE in US Eastern: UTC-5 (EST) or UTC-4 (EDT, Mar second Sunday – Nov first Sunday, approximated by month bounds)
+  const utcM=d.getUTCMonth()+1,edt=utcM>3&&utcM<11;
+  const etH=d.getUTCHours()+(edt?4:5)+d.getUTCMinutes()/60,etDay=d.getUTCDay();
+  const nyse=etDay===0||etDay===6?'CLOSED':etH<9.5?'PRE-OPEN':etH<16?'OPEN':'AFTER-HOURS';
+  return`NSE ${nse} · NYSE ${nyse}`}

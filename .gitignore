@@ -25,3 +25,6 @@ scratch/
 tmp/
 dist/
 build/
+
+# Tool caches
+.freebuff/

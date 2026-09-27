@@ -1,3 +1,6 @@
+import { analysisFor } from '../analysis.js';
+import { reviewSummary, statementTable } from './tabs-review.js';
+import { escapeHTML as esc } from '../utils.js';
 import { S, baseFor, scenFor, irmFor } from '../state.js';
 import { byTicker } from '../data.js';
 import { dcf, compsAnalysis, audit, runScen, h4 } from '../engines.js';
@@ -6,6 +9,7 @@ import { precPrice } from './tabs-valuation.js';
 import { ratingDecision, positionSizing, riskIndex, computeDispersion } from '../irm.js';
 import { panel, render } from './shell.js';
 import { fetchFilings, FILINGS_CACHE, fetchNews, NEWS_CACHE } from '../loader.js';
+import { qoeSchedule, processTracker } from '../diligence.js';
 
 export function tNews(){
   const co = byTicker(S.t);
@@ -200,113 +204,17 @@ export function tModel(){
 }
 
 export function tReport(){
-  const co=byTicker(S.t),b=baseFor(S.t),d=dcf(b),C=compsAnalysis(co,S.excl);
-  const scen=runScen(co,b,scenFor(S.t)),wv=sum(scen.map(s=>s.price*s.prob));
-  const prec=precPrice(co),mcr=S.mc.res;
-  const px=co.price,up=wv/px-1;
-  const lev=safeDiv(co.debt-co.cash,co.ltm.ebitda),ic=safeDiv(h4(co).ebitda,h4(co).interest);
-
-  // IRM 2026-01 Pipeline Integration
-  const irm = irmFor(S.t);
-  const D = computeDispersion(scen[2].price, scen[0].price);
-  const tvPct = d.tvShare || 0.60;
-  const riskRows = [
-    { p: co.debt > co.cash * 3 ? 3 : 2, i: 3 },
-    { p: lev > 5 ? 3 : 2, i: ic < 1.5 ? 3 : 2 },
-    { p: 2, i: 2 },
-    { p: 2, i: 2 },
-    { p: co.sector === 'Telecommunications' || co.sector === 'Banking' ? 3 : 2, i: 3 },
-    { p: 2, i: 2 },
-    { p: co.debt > co.cash * 4 ? 3 : 1, i: 2 }
-  ];
-  const rIdxRes = riskIndex(co, riskRows);
-  const irmDecision = ratingDecision({
-    P: px,
-    V_base: d.price,
-    V_bear: scen[0].price,
-    V_PW: wv,
-    V_CW: C.blend || d.price,
-    R_idx: rIdxRes.r_idx,
-    D: D,
-    coverage: ic || 99,
-    ndEbitda: lev || 0,
-    tvPct: tvPct,
-    B: irm.B,
-    L: irm.L,
-    Re: b.wacc ? b.wacc * 1.15 : 0.125
-  });
-  const rec = irmDecision.dualRating || irmDecision.rating;
-  const recCls = rec.includes('SPEC') ? 'rec-spec' : rec.includes('BUY') ? 'rec-buy' : rec.includes('SELL') ? 'rec-sell' : 'rec-hold';
-
-  const adv = co.adv || (co.vol ? co.vol * px : 5000000);
-  const irmSizing = positionSizing({
-    outcomes: [
-      { p: 0.10, r: -1.0 },
-      { p: 0.20, r: scen[0].price / px - 1 },
-      { p: 0.50, r: d.price / px - 1 },
-      { p: 0.20, r: scen[2].price / px - 1 }
-    ],
-    bMax: irm.bMax,
-    lMax: 1.0,
-    lambda: irm.lambda,
-    adv: adv,
-    nav: irm.nav,
-    buffer: irm.buffer
-  });
-
-  const vals=[C.blend,prec,d.price,wv].filter(v=>v!=null&&isFinite(v));
-  const lo=Math.min(...vals),hi=Math.max(...vals);
-  return`<div id="printable">
-  ${panel('VANTAGE VALUATION — INVESTMENT COMMITTEE SUMMARY',`
-    <div style="display:flex;gap:24px;flex-wrap:wrap;align-items:center;padding:6px 0 14px">
-     <div><div class="faint" style="font-size:10px;letter-spacing:1px">COMPANY</div><b style="font-size:16px">${co.name}</b><br><span class="tk mono amber">${co.ticker} · ${co.exch}</span></div>
-     <div><div class="faint" style="font-size:10px">CURRENT PRICE</div><b class="num" style="font-size:16px">${fN(px,2)}</b></div>
-     <div><div class="faint" style="font-size:10px">PROB-WEIGHTED FAIR VALUE</div><b class="num amber" style="font-size:16px">${fN(wv,2)}</b></div>
-     <div><div class="faint" style="font-size:10px">UPSIDE / DOWNSIDE</div><b class="num ${up>=0?'pos':'neg'}" style="font-size:16px">${fP(up,1)}</b></div>
-     <div><div class="faint" style="font-size:10px">FAIR VALUE RANGE</div><b class="num" style="font-size:16px">${fN(lo,2)} — ${fN(hi,2)}</b></div>
-     <div style="margin-left:auto;text-align:right"><div class="faint" style="font-size:10px">IRM 2026-01 RATING · RISK · SIZE CAP</div>
-       <span class="rec ${recCls}">${rec}</span>
-       <div style="margin-top:4px">
-         <span class="badge ${rIdxRes.tier==='VERY HIGH'?'b-demo':'b-live'}" style="vertical-align:2px">${rIdxRes.tier} RISK</span>
-         <span class="badge b-live" style="vertical-align:2px;margin-left:4px">SIZE CAP: ≤ ${fP(irmSizing.s, 1)}</span>
-       </div>
-     </div>
-    </div>`)}
-  <div class="grid2" style="margin-top:16px">
-   ${panel('VALUATION SUMMARY',`<table class="dt">
-     ${[['Trading comps (blend)',C.blend],['Precedent transactions',prec],['DCF (base case)',d.price],['Scenario — bear (30%·editable)',scen[0].price],['Scenario — base',scen[1].price],['Scenario — bull',scen[2].price],['Probability-weighted',wv]]
-      .map(([l,v])=>`<tr><td>${l}</td><td>${fN(v,2)}</td><td class="${(v/px-1)>=0?'pos':'neg'}">${fP(v/px-1,0)}</td></tr>`).join('')}
-     <tr class="hl"><td>Current price</td><td>${fN(px,2)}</td><td>—</td></tr></table>`)}
-   ${panel('KEY CREDIT & OPERATING METRICS',`<table class="dt">
-     ${[['Net debt / EBITDA',fX(lev)],['Interest coverage',fX(ic)],['EBITDA margin (FY)',fP(h4(co).ebitda/h4(co).revenue)],
-        ['Revenue CAGR (4Y)',fP(cagr(co.hist[0].revenue,h4(co).revenue,4))],['LTM revenue',fM(co.ltm.revenue,co.cur)],['LTM EBITDA',fM(co.ltm.ebitda,co.cur)],
-        ['WACC (CAPM build)',fP(b.wacc,2)],['Terminal growth',fP(b.tgr,1)]]
-      .map(([l,v])=>`<tr><td>${l}</td><td class="amber">${v}</td></tr>`).join('')}</table>`)}
-  </div>
-  <div style="margin-top:16px">${panel('INVESTMENT THESIS — generated from engine outputs',`
-    <div class="grid2"><div>
-     <b class="pos">POSITIVE DRIVERS</b><ul style="margin:8px 0 0 18px;line-height:1.9;font-size:12px">
-      <li>DCF base case of <b>${fN(d.price,2)}</b> implies ${fP(d.price/px-1,0)} ${d.price>px?'upside':'downside'} on current price under your assumptions.</li>
-      <li>Peer-median EV/EBITDA of ${fX(C.st.evEbitda?.median)} applied to LTM EBITDA of ${fM(co.ltm.ebitda,co.cur)} supports ${fN(C.evEbitda?.price,2)}/sh before leverage adjustments.</li>
-      <li>Probability-weighted value ${fN(wv,2)} embeds a ${fP(scen[2].prob,0)} bull case at ${fN(scen[2].price,2)}.</li>
-      ${mcr?`<li>Monte Carlo (${mcr.runs.toLocaleString()} runs): ${fP(mcr.px.filter(p=>p>px).length/mcr.runs,0)} of the distribution sits above the market price.</li>`:''}
-     </ul></div><div>
-     <b class="neg">KEY RISKS</b><ul style="margin:8px 0 0 18px;line-height:1.9;font-size:12px">
-      <li>Leverage at ${fX(lev)} net debt/EBITDA ${lev>4?'— equity value is highly sensitive to EV assumptions':''}.</li>
-      ${ic&&ic<1.5?`<li>Interest coverage of ${fX(ic)} ${ic<1?'— EBITDA does not cover interest; structurally dependent on external funding.':''}</li>`:''}
-      <li>${d.tvShare>0.65?`Terminal value is ${fP(d.tvShare,0)} of EV — valuation hinges on WACC (${fP(b.wacc)}) and terminal growth (${fP(b.tgr)}).`:''}</li>
-      <li>Comps blend of ${fN(C.blend,2)} ${C.blend<px?'sits below market — the market is pricing execution beyond relative-value metrics.':'anchors valuation near market levels.'}</li>
-     </ul></div></div>
-    <div class="note b">CATALYSTS: earnings prints vs consensus (ESTIMATES tab); leverage trajectory vs the ${fX(lev)} starting point; scenario probabilities re-anchored each quarter; peer multiple re-rating.</div>`)}
-  </div>
-  <div style="margin-top:16px">${panel('ASSUMPTIONS, DATA SOURCES & DISCLAIMER',`
-   <div class="grid2"><div><b>Key assumptions (editable on DCF tab)</b>
-    <table class="dt" style="margin-top:8px">${[['Valuation currency',co.cur],['Forecast horizon','5 years'],['Revenue growth Y1–3',fP(b.growth[0])],['EBITDA margin',fP(b.margin[0])],['Tax rate',fP(b.tax,0)],['WACC',fP(b.wacc,2)],['Terminal method',b.tvMethod==='GORDON'?'Gordon growth':'Exit multiple'],['Terminal growth',fP(b.tgr,1)]]
-     .map(([a,c])=>`<tr><td>${a}</td><td class="amber">${c}</td></tr>`).join('')}</table></div>
-   <div><b>Data sources</b><div class="note" style="margin-top:8px">Company financials & prices: VANTAGE demo provider (deterministic sample data — <b>not real market data</b>). Risk-free rate & ERP: modeling assumptions shown on the DCF tab. In LIVE mode: FMP / Finnhub / Polygon / Tiingo (market & financials), FRED & RBI (rates), SEC EDGAR & exchange feeds (filings), licensed M&A databases (transactions). Every number is traceable via the MODEL tab lineage viewer.<br><br><b>Disclaimer:</b> initial-stage screening valuation, not a fairness opinion. Demo data must not be used for any investment decision. Not investment advice.</div></div></div>`)}
-  </div>
-  <div class="mcbar" style="margin-top:14px;justify-content:flex-end">
-    <button class="abtn pri" data-act="print">⎙ PRINT / EXPORT PDF</button>
-    <button class="abtn" data-act="exportcsv">⬇ EXPORT CSV (valuation summary)</button></div>
+  const a=analysisFor(S.t),{co,base:b,dcfRes:d,compsRes:C,scen,ledgerRes,decision,sizing,review}=a;
+  const qoe=qoeSchedule(co.ltm?.ebitda??0,a.dossier.adjustments||[]),proc=processTracker(a.dossier.process||[]);
+  const metric=(label,value)=>`<tr><td>${label}</td><td>${fN(value,2)}</td><td>${Number.isFinite(value)&&co.price>0?fP(value/co.price-1):'N/A'}</td></tr>`;
+  return `<div id="printable">
+    ${panel('VALUATION & DECISION REVIEW',`<h2>${esc(co.name)} · ${esc(co.ticker)}</h2>${reviewSummary(a)}<div class="note">${esc(decision.rating)} · Investment sizing withheld until review is complete. Model version: VANTAGE 2.0 · ${esc(co.cur)} · ${esc(co.ltm?.basis||'UNAVAILABLE')} reference period ending ${esc(co.ltm?.asOf||'unavailable')}.</div>`)}
+    ${panel('VALUATION RANGE & DOWNSIDE',`<table class="dt"><tr><th>Method</th><th>Value / share</th><th>Upside to current price</th></tr>${metric('Current price',co.price)}${metric('DCF base',d.price)}${metric('Trading comps',C.blend)}${metric('Verified precedents',a.precPx)}${scen.map(s=>metric(`${s.nm} (${fP(s.prob,1)})`,s.price)).join('')}${metric('Probability-weighted',ledgerRes.v_pw)}</table><div class="note">${d.error?esc(d.error):`Terminal value ${fP(d.tvShare)} of EV. WACC ${fP(b.wacc)}. CAPM cost of equity ${fP(decision.Re)}. Annualized return illustration uses ${a.irm.horizonYears} years to fair-value realization; this is an explicit assumption, not a forecast price target.`}</div>`)}
+    ${panel('REVIEW FINDINGS',`<ul>${review.blockers.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>No automated blockers; inspect the independent review record.</li>'}</ul><div class="note">${review.warnings.map(esc).join('<br>')}</div>`)}
+    ${panel('OPERATING FORECAST & CASH RECONCILIATION',statementTable(a))}
+    ${panel('SOURCE DOCUMENTS',`<table class="dt"><tr><th>Source</th><th>Period</th><th>Accessed</th></tr>${a.dossier.sources.map(s=>`<tr><td><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.id)}</a></td><td>${esc(s.period)}</td><td>${esc(s.accessedAt)}</td></tr>`).join('')||'<tr><td colspan="3">No source register. Provider data alone does not establish source reconciliation.</td></tr>'}</table><div class="note">${esc(co.prov)} data · ${esc(co.source||'synthetic demo')} · retrieved ${esc(co.retrievedAt||'not recorded')}. Valuation outputs are calculated from reported, assumed or synthetic inputs as disclosed; calculated provenance does not make inputs verified.</div>`)}
+    ${panel('QUALITY OF EARNINGS — NORMALIZED EBITDA BRIDGE',`<table class="dt"><tr><th>QoE line</th><th>Type</th><th>Amount</th><th>Source</th></tr><tr class="hl"><td>Reported LTM EBITDA</td><td>—</td><td class="mono">${fM(qoe.reportedEbitda,co.cur)}</td><td class="faint">${esc(co.ltm?.basis||'')}</td></tr>${qoe.lines.map(l=>`<tr><td>${esc(l.label||'unlabeled adjustment')}</td><td>${esc(l.type)}</td><td class="mono">${fM(l.amount,co.cur)}</td><td>${l.sourced?`<a href="#" class="faint">${esc(l.sourceId)}</a>`:'<span class="st st-err">UNSOURCEDED</span>'}</td></tr>`).join('')}<tr class="hl"><td><b>Normalized EBITDA</b></td><td>—</td><td class="mono"><b>${fM(qoe.normalizedEbitda,co.cur)}</b></td><td class="faint">${esc(qoe.unsourced.length?qoe.unsourced.length+' unsourced line(s)':'all sourced')}</td></tr></table><div class="note">${esc(qoe.why)}</div>`)}
+    ${panel('TRANSACTION PROCESS TRACK',`<table class="dt"><tr><th>Date</th><th>Stage</th><th>Counterparty</th><th>Note</th></tr>${proc.entries.map(p=>`<tr><td class="mono">${esc(p.date)}</td><td>${esc(p.stage)}</td><td>${esc(p.counterparty||'—')}</td><td>${esc(p.note||'')}</td></tr>`).join('')||'<tr><td colspan="4" class="faint">No dated process milestones recorded.</td></tr>'}</table><div class="note">${esc(proc.why)}</div>`)}
+    <div class="mcbar"><button class="abtn" data-tab="review">Open review workbench</button><button class="abtn" data-act="print">Print / export PDF</button><button class="abtn" data-act="exportxlsx">Excel model (live formulas)</button><button class="abtn" data-act="exportpptx">IC deck (PPTX)</button><button class="abtn" data-act="exportcsv">Export valuation CSV</button><button class="abtn" data-act="exportcase">Export review package</button></div>
   </div>`;
 }

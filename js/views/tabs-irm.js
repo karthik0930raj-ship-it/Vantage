@@ -1,3 +1,4 @@
+import { analysisFor } from '../analysis.js';
 import { $, fN, fP, fM, fS, fX, safeDiv, clamp } from '../utils.js';
 import { S, baseFor, scenFor, irmFor } from '../state.js';
 import { byTicker } from '../data.js';
@@ -21,7 +22,7 @@ import {
   governancePack
 } from '../irm.js';
 
-function footballFieldSVG(co, bars, minP, maxP) {
+function footballFieldSVG(co, bars, minP, maxP, D) {
   const W = 580, H = 190, padL = 145, padR = 25, padT = 20, padB = 25;
   const range = Math.max(0.01, maxP - minP);
   const X = v => Math.round(padL + ((v - minP) / range) * (W - padL - padR));
@@ -30,11 +31,12 @@ function footballFieldSVG(co, bars, minP, maxP) {
   const ticks = [0, 0.33, 0.66, 1.0].map(frac => {
     const v = minP + frac * (maxP - minP);
     const x = X(v);
-    return `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="#212a36" stroke-width="1"/>
-            <text x="${x}" y="${H - 8}" fill="#64748b" font-family="IBM Plex Mono" font-size="9" text-anchor="middle">${fN(v, 1)}</text>`;
+    return `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--chart-grid)" stroke-width="1"/>
+            <text x="${x}" y="${H - 8}" fill="var(--chart-label)" font-family="IBM Plex Mono" font-size="9" text-anchor="middle">${fN(v, 1)}</text>`;
   }).join('');
 
   const rowH = 22;
+  bars=bars.filter(b=>Number.isFinite(b.lo)&&Number.isFinite(b.hi));
   const barSvg = bars.map((b, i) => {
     const y = padT + i * rowH + 2;
     const x1 = Math.max(padL, X(b.lo));
@@ -43,157 +45,42 @@ function footballFieldSVG(co, bars, minP, maxP) {
     const fill = b.color || '#2563eb';
     return `
       <g>
-        <text x="10" y="${y + 11}" fill="#8494a5" font-family="IBM Plex Sans" font-size="10">${b.name}</text>
+        <text x="10" y="${y + 11}" fill="var(--chart-label)" font-family="IBM Plex Sans" font-size="10">${b.name}</text>
         <rect x="${x1}" y="${y}" width="${w}" height="14" rx="3" fill="${fill}" fill-opacity="0.85"/>
-        <text x="${Math.max(padL, x1 - 4)}" y="${y + 11}" fill="#94a3b8" font-family="IBM Plex Mono" font-size="9" text-anchor="end">${fN(b.lo, 1)}</text>
-        <text x="${Math.min(W - 4, x2 + 4)}" y="${y + 11}" fill="#cbd5e1" font-family="IBM Plex Mono" font-size="9" text-anchor="start">${fN(b.hi, 1)}</text>
+        <text x="${Math.max(padL, x1 - 4)}" y="${y + 11}" fill="var(--chart-label)" font-family="IBM Plex Mono" font-size="9" text-anchor="end">${fN(b.lo, 1)}</text>
+        <text x="${Math.min(W - 4, x2 + 4)}" y="${y + 11}" fill="var(--chart-text)" font-family="IBM Plex Mono" font-size="9" text-anchor="start">${fN(b.hi, 1)}</text>
       </g>`;
   }).join('');
 
   return `
     <div style="margin-top:14px">
-      <div style="font-size:11px;font-weight:600;color:var(--faint);margin-bottom:4px">TRIANGULATION FOOTBALL FIELD (DISPERSION D = ${fX(bars[3]?.hi / Math.max(0.1, bars[3]?.lo), 1)})</div>
+      <div style="font-size:11px;font-weight:600;color:var(--faint);margin-bottom:4px">TRIANGULATION FOOTBALL FIELD (DISPERSION D = ${fX(D, 1)})</div>
       <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;background:var(--bg2);border:1px solid var(--border);border-radius:4px">
         ${ticks}
         ${barSvg}
-        <line x1="${pxX}" y1="10" x2="${pxX}" y2="${H - padB}" stroke="#d9a441" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <text x="${Math.min(W - 45, pxX + 4)}" y="16" fill="#d9a441" font-family="IBM Plex Mono" font-size="10" font-weight="700">PX ${fN(co.price, 1)}</text>
+        <line x1="${pxX}" y1="10" x2="${pxX}" y2="${H - padB}" stroke="var(--chart-accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="${Math.min(W - 45, pxX + 4)}" y="16" fill="var(--chart-accent)" font-family="IBM Plex Mono" font-size="10" font-weight="700">PX ${fN(co.price, 1)}</text>
       </svg>
     </div>`;
 }
 
 export function tIrm() {
-  const co = byTicker(S.t);
-  const base = baseFor(S.t);
-  const irm = irmFor(S.t);
-
-  // 1. Run core models
-  const dcfRes = dcf(base);
-  const compsRes = compsAnalysis(co, S.excl);
-  const precPx = precPrice(co) || (co.price * 0.95);
-  const peers = compsRes.peers || [];
-
-  // Scenarios
-  const sc = scenFor(S.t);
-  const basePx = dcfRes.price || co.price;
-  const bearPx = Math.max(0.1, basePx * (1 + (sc[0]?.ov?.mD || -0.04) * 3));
-  const bullPx = basePx * (1 + (sc[2]?.ov?.mD || 0.05) * 4);
-  const scenarioPrices = {
-    bear: bearPx,
-    base: basePx,
-    bull: bullPx
-  };
-
-  // Stage 1: Tie-outs
-  const tieOutsRes = tieOuts(co);
-
-  // Stage 2: Sector routing
-  const route = sectorRoute(co);
-
-  // Stage 3: Industry prior
-  const indPrior = industryPrior(co, peers);
-
-  // Stage 4: Viability solve
-  const viability = viabilitySolve({
-    Q: irm.Q,
-    X0: irm.X0,
-    m: irm.m,
-    C: irm.C,
-    K: irm.K,
-    T: irm.T
-  });
-
-  // Stage 5: Solvency gate
-  const gateRes = solvencyGate(co, viability);
-
-  // Stage 6: Triangulation & Dispersion
-  const D = computeDispersion(bullPx, bearPx);
-  const tvPct = dcfRes.tvShare || 0.60;
-  const lboGate = lboFeasibilityGate(co);
-
-  // Stage 7: Probability ledger & V_CW
-  const ledgerRes = evalLedger(indPrior.prior, irm.adjustments, scenarioPrices);
-
-  const methods = [
-    { name: 'Trading Comps (Blend)', value: compsRes.blend || basePx, conf: irm.conf.comps },
-    { name: 'Precedent Deals', value: precPx, conf: irm.conf.precedent },
-    { name: 'DCF (Base Case)', value: basePx, conf: irm.conf.dcf }
-  ];
-  const cwRes = confidenceWeightedVal(methods);
-
-  // Stage 8: Risk quantification
-  const riskRows = [
-    { p: co.debt > co.cash * 3 ? 3 : 2, i: 3, label: 'Capital Structure & Leverage' },
-    { p: gateRes.fired ? 3 : 2, i: gateRes.fired ? 3 : 2, label: 'Interest Coverage & Solvency' },
-    { p: 2, i: 2, label: 'Operating Margin Flow-through' },
-    { p: 2, i: 2, label: 'Competitive Intensity & Churn' },
-    { p: co.sector === 'Telecommunications' || co.sector === 'Banking' ? 3 : 2, i: 3, label: 'Regulatory & Licensing' },
-    { p: 2, i: 2, label: 'Capex Reinvestment Execution' },
-    { p: co.debt > co.cash * 4 ? 3 : 1, i: 2, label: 'Equity Dilution Overhang' }
-  ];
-  const rIndex = riskIndex(co, riskRows);
-
-  // Stage 9: Rating Decision
-  const interest = co.hist?.[4]?.interest || 1;
-  const ebitda = co.ltm?.ebitda || co.hist?.[4]?.ebitda || 1;
-  const coverage = interest > 0 ? safeDiv(ebitda, interest) : 99;
-  const netDebt = co.debt - co.cash;
-  const ndEbitda = ebitda > 0 ? safeDiv(netDebt, ebitda) : 0;
-
-  const decision = ratingDecision({
-    P: co.price,
-    V_base: basePx,
-    V_bear: bearPx,
-    V_PW: ledgerRes.v_pw,
-    V_CW: cwRes.v_cw,
-    R_idx: rIndex.r_idx,
-    D: D,
-    coverage: coverage,
-    ndEbitda: ndEbitda,
-    tvPct: tvPct,
-    B: irm.B,
-    L: irm.L,
-    Re: base.wacc ? base.wacc * 1.15 : 0.125
-  });
-
-  // Stage 10: Position Sizing
-  const adv = co.adv || (co.vol ? co.vol * co.price : 5000000);
-  const outcomes = [
-    { p: 0.10, r: -1.0 }, // wipeout branch
-    { p: Math.max(0.1, ledgerRes.weights.bear - 0.1), r: bearPx / co.price - 1 },
-    { p: ledgerRes.weights.base, r: basePx / co.price - 1 },
-    { p: ledgerRes.weights.bull, r: bullPx / co.price - 1 }
-  ];
-  const sizing = positionSizing({
-    outcomes,
-    bMax: irm.bMax,
-    lMax: 1.0,
-    lambda: irm.lambda,
-    kappa: IRM.sizing.kappa,
-    sigmaTarget: irm.sigmaTarget,
-    beta: co.beta || 1.0,
-    sigmaMarket: 0.20,
-    adv: adv,
-    nav: irm.nav,
-    buffer: irm.buffer
-  });
-
-  // Stages 11-12: Governance pack
-  const gov = governancePack(co, decision, sizing, tieOutsRes);
-
+  const {co,base,irm,dcfRes,compsRes,scen:sc,scenarioPrices,ledgerRes,precPx,basePx,bearPx,bullPx,tieOutsRes,route,indPrior,viability,gateRes,D,tvPct,lboGate,methods,cwRes,riskRows,rIndex,interest,ebitda,netDebt,coverage,ndEbitda,decision,sizing,gov,review} = analysisFor(S.t);
+  const peers=compsRes.peers;
+  if(dcfRes.error)return panel('VALUATION REVIEW REQUIRED',`<div class="note r">${dcfRes.error}</div><button class="abtn" data-tab="review">Open review workbench</button>`);
   const displayRating = decision.dualRating || decision.rating;
   const recBadgeClass = displayRating.includes('SPEC') ? 'rec-spec'
     : displayRating.includes('BUY') ? 'rec-buy'
     : displayRating.includes('SELL') ? 'rec-sell' : 'rec-hold';
 
-  return `<div id="printable">
+  return `<div id="printable"><div class="note r">${review.status} · ${review.blockers.length} outstanding requirements. <button class="abtn" data-tab="review">Review evidence</button></div>
     <!-- Top Headline Banner -->
-    <div class="panel" style="margin-bottom:16px;background:linear-gradient(180deg, #161b22 0%, #0d1117 100%);border-color:var(--border2)">
+    <div class="panel" style="margin-bottom:16px;background:var(--panel);border-color:var(--border2)">
       <div class="bd" style="padding:16px 20px">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
           <div>
             <div style="font-size:11px;font-family:var(--mono);color:var(--amber);letter-spacing:1px;font-weight:600">
-              IRM 2026-01 · INSTITUTIONAL VALUATION & RATING PIPELINE
+              IRM 2026-01 · EXPERIMENTAL VALUATION & REVIEW PIPELINE
             </div>
             <div style="font-size:20px;font-weight:700;margin-top:4px">
               ${co.name} <span class="tk mono faint" style="font-size:14px">(${co.ticker} · ${co.cur})</span>
@@ -203,7 +90,7 @@ export function tIrm() {
             </div>
           </div>
           <div style="text-align:right">
-            <div class="faint" style="font-size:10px;margin-bottom:4px">INSTITUTIONAL RATING</div>
+            <div class="faint" style="font-size:10px;margin-bottom:4px">REVIEW STATUS</div>
             <span class="rec ${recBadgeClass}" style="font-size:18px;padding:6px 16px">${displayRating}</span>
           </div>
         </div>
@@ -212,8 +99,8 @@ export function tIrm() {
           <div><span class="faint" style="font-size:10px">CURRENT PRICE</span><div class="mono" style="font-size:15px;font-weight:600">${fN(co.price, 2)}</div></div>
           <div><span class="faint" style="font-size:10px">PROB-WEIGHTED (V_PW)</span><div class="mono amber" style="font-size:15px;font-weight:600">${fN(ledgerRes.v_pw, 2)}</div></div>
           <div><span class="faint" style="font-size:10px">CONF-WEIGHTED (V_CW)</span><div class="mono" style="font-size:15px;font-weight:600">${cwRes.v_cw ? fN(cwRes.v_cw, 2) : 'N/A'}</div></div>
-          <div><span class="faint" style="font-size:10px">EXPECTED RETURN (ER_PW)</span><div class="mono ${decision.ER_PW >= 0 ? 'pos' : 'neg'}" style="font-size:15px;font-weight:600">${fP(decision.ER_PW)}</div></div>
-          <div><span class="faint" style="font-size:10px">COMPOSITE RISK (R_idx)</span><div class="mono" style="font-size:15px;font-weight:600">${rIndex.r_idx.toFixed(2)} <span class="badge ${rIndex.tier === 'VERY HIGH' ? 'b-demo' : 'b-live'}" style="font-size:9px">${rIndex.tier}</span></div></div>
+          <div><span class="faint" style="font-size:10px">ANNUALIZED RETURN ILLUSTRATION</span><div class="mono ${decision.ER_PW >= 0 ? 'pos' : 'neg'}" style="font-size:15px;font-weight:600">${fP(decision.ER_PW)}</div></div>
+          <div><span class="faint" style="font-size:10px">COMPOSITE RISK (R_idx)</span><div class="mono" style="font-size:15px;font-weight:600">${fN(rIndex.r_idx,2)} <span class="badge ${rIndex.tier === 'VERY HIGH' ? 'b-demo' : 'b-live'}" style="font-size:9px">${rIndex.tier}</span></div></div>
           <div><span class="faint" style="font-size:10px">MAX POSITION SIZE (s)</span><div class="mono amber" style="font-size:15px;font-weight:600">≤ ${fP(sizing.s, 2)}</div></div>
         </div>
       </div>
@@ -241,7 +128,7 @@ export function tIrm() {
           </table>
         </div>
       </div>
-      <div class="note">Axiom A5 (Pre-Registration): Decision rules, thresholds, and sizing equations are frozen prior to company evaluation to eliminate narrative-fitting.</div>
+      <div class="note">Experimental rules, not industry standards. Document assumption changes and review the exact exported model state.</div>
     `)}
 
     <!-- STAGE 1: Data Foundation & Tie-Out QA -->
@@ -295,11 +182,12 @@ export function tIrm() {
         <div class="grid2">
           <div>
             <div style="font-size:11px;font-weight:600;color:var(--faint);margin-bottom:8px">DRIVER DECOMPOSITION (EDITABLE)</div>
-            <div class="inrow"><label>${irm.qLabel || 'Quantity Driver (Q)'}</label><input type="number" step="any" value="${fN(irm.Q, 1).replace(/,/g, '')}" data-irm="Q"><span class="u">${irm.qUnits}</span></div>
-            <div class="inrow"><label>${irm.xLabel || 'Price/Mix Driver (X0)'}</label><input type="number" step="any" value="${fN(irm.X0, 1).replace(/,/g, '')}" data-irm="X0"><span class="u">${irm.xUnits}</span></div>
+            <div class="inrow"><label>${irm.qLabel || 'Quantity Driver (Q)'}</label><input type="number" step="any" ${Number.isFinite(irm.Q)?`value="${fN(irm.Q, 1).replace(/,/g, '')}"`:'placeholder="REQUIRED"'} data-irm="Q"><span class="u">${irm.qUnits}</span></div>
+            <div class="inrow"><label>${irm.xLabel || 'Price/Mix Driver (X0)'}</label><input type="number" step="any" ${Number.isFinite(irm.X0)?`value="${fN(irm.X0, 1).replace(/,/g, '')}"`:'placeholder="REQUIRED"'} data-irm="X0"><span class="u">${irm.xUnits}</span></div>
             <div class="inrow"><label>Flow-through Margin (m)</label><input type="number" step="1" value="${(irm.m * 100).toFixed(1)}" data-irm="m"><span class="u">%</span></div>
             <div class="inrow"><label>Fixed Cash Obligations (C)</label><input type="number" step="any" value="${fN(irm.C, 1).replace(/,/g, '')}" data-irm="C"><span class="u">${co.cur}</span></div>
             <div class="inrow"><label>Maintenance Reinvestment (K)</label><input type="number" step="any" value="${fN(irm.K, 1).replace(/,/g, '')}" data-irm="K"><span class="u">${co.cur}</span></div>
+            <div class="note">Q and X₀ are analyst-supplied from company disclosures — no defaults are fabricated. ${irm.qHint || ''} Until both are entered, the viability solve stays UNAVAILABLE and the FCF gate uses reported cash flow only.</div>
           </div>
           <div>
             <div style="font-size:11px;font-weight:600;color:var(--faint);margin-bottom:8px">THEOREM 2 SOLVE & ROUTING DIAGNOSTICS</div>
@@ -317,7 +205,7 @@ export function tIrm() {
 
     <!-- STAGE 5: Solvency Gate & Distress Routing -->
     <div style="margin-top:16px">
-      ${panel(`STAGE 5 — SOLVENCY GATE & DISTRESS ROUTING (LEMMA 1, §10) <span class="badge ${gateRes.fired ? 'b-demo' : 'b-live'}">${gateRes.fired ? 'OVERLAY ACTIVE · SPECIAL SITUATIONS' : 'CLEARED · STANDARD TRACK'}</span> ` + whyBtn('irmSolvency', {}, 'Solvency Gate'), `
+      ${panel(`STAGE 5 — SOLVENCY GATE & DISTRESS ROUTING (LEMMA 1, §10) <span class="badge ${gateRes.fired ? 'b-demo' : 'b-live'}">${gateRes.fired ? 'OVERLAY ACTIVE · SPECIAL SITUATIONS' : gateRes.incomplete?'INCOMPLETE · EVIDENCE REQUIRED':'AVAILABLE TESTS CLEARED'}</span> ` + whyBtn('irmSolvency', {}, 'Solvency Gate'), `
         <table class="dt">
           <tr><th>Trigger ID</th><th>Condition (§10.2)</th><th>Threshold</th><th>Current Model Value</th><th>Status</th></tr>
           ${gateRes.flags.map(f => `<tr>
@@ -325,7 +213,7 @@ export function tIrm() {
             <td>${f.name}</td>
             <td class="mono faint">${f.threshold}</td>
             <td class="mono">${f.val}</td>
-            <td><span class="st st-${f.fired ? 'err' : 'pass'}">${f.fired ? 'FIRED' : 'CLEAR'}</span></td>
+            <td><span class="st st-${f.fired ? 'err' : 'pass'}">${f.prov==='UNAVAILABLE'?'UNAVAILABLE':f.fired?'FIRED':'CLEAR'}</span></td>
           </tr>`).join('')}
         </table>
         <div class="note ${gateRes.fired ? 'r' : 'g'}">${gateRes.why}</div>
@@ -351,24 +239,24 @@ export function tIrm() {
               <tr><th>Triangulation Metric</th><th>Value</th><th>Trigger T Condition</th></tr>
               <tr><td>Valuation Dispersion (D = V_bull / V_bear)</td><td class="mono amber"><b>${fX(D, 2)}</b></td><td>${D >= 3.0 ? '<span class="st st-err">D ≥ 3.0 FIRED</span>' : '<span class="st st-pass">&lt; 3.0 PASS</span>'}</td></tr>
               <tr><td>Terminal Value % of Enterprise Value</td><td class="mono">${fP(tvPct)}</td><td>${tvPct > 0.65 ? '<span class="st st-err">&gt; 65% FIRED</span>' : '<span class="st st-pass">≤ 65% PASS</span>'}</td></tr>
-              <tr><td>LBO Feasibility Gate (§11.5)</td><td>${lboGate.isViable ? '<span class="st st-pass">LBO VIABLE</span>' : '<span class="st st-warn">LBO INFEASIBLE</span>'}</td><td class="faint">${fM(lboGate.leverageDeficit, co.cur)} deficit</td></tr>
+              <tr><td>LBO Feasibility Gate (§11.5)</td><td>${lboGate.isViable ? '<span class="st st-pass">LBO VIABLE</span>' : '<span class="st st-warn">SCHEDULE REVIEW REQUIRED</span>'}</td><td class="faint">${fM(lboGate.leverageDeficit, co.cur)} sponsor equity before fees</td></tr>
             </table>
             <div class="note">${lboGate.why}</div>
           </div>
         </div>
         ${(() => {
           const ffBars = [
-            { name: 'Trading Comps Blend', lo: (compsRes.blend || basePx) * 0.90, hi: (compsRes.blend || basePx) * 1.10, color: '#2563eb' },
-            { name: 'Precedent Deals', lo: precPx * 0.85, hi: precPx * 1.15, color: '#3b82f6' },
-            { name: 'DCF (Gordon / Exit)', lo: dcfRes.price * 0.90, hi: dcfRes.price * 1.10, color: '#0ea5e9' },
+            { name: 'Trading Comps Blend', lo: compsRes.blend, hi: compsRes.blend, color: '#2563eb' },
+            { name: 'Precedent Deals', lo: precPx, hi: precPx, color: '#3b82f6' },
+            { name: 'DCF (Gordon / Exit)', lo: dcfRes.price, hi: dcfRes.price, color: '#0ea5e9' },
             { name: 'Scenarios (Bear–Bull)', lo: bearPx, hi: bullPx, color: '#6366f1' },
             { name: 'Probability-Weighted', lo: ledgerRes.band[0], hi: ledgerRes.band[1], color: '#d97706' },
-            { name: 'Confidence-Weighted', lo: (cwRes.v_cw || basePx) * 0.95, hi: (cwRes.v_cw || basePx) * 1.05, color: '#10b981' }
+            { name: 'Confidence-Weighted', lo: cwRes.v_cw, hi: cwRes.v_cw, color: '#10b981' }
           ];
           const allFFVals = [co.price, ...ffBars.flatMap(b => [b.lo, b.hi])].filter(v => v != null && isFinite(v) && v > 0);
           const minFF = Math.min(...allFFVals) * 0.85;
           const maxFF = Math.max(...allFFVals) * 1.15;
-          return footballFieldSVG(co, ffBars, minFF, maxFF);
+          return footballFieldSVG(co, ffBars, minFF, maxFF, D);
         })()}
       `)}
     </div>
@@ -467,7 +355,7 @@ export function tIrm() {
           <div>
             <div style="padding:16px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;text-align:center">
               <div class="faint" style="font-size:11px">COMPOSITE RISK INDEX (R_idx)</div>
-              <div class="mono" style="font-size:28px;font-weight:700;color:var(--amber);margin:6px 0">${rIndex.r_idx.toFixed(2)}</div>
+              <div class="mono" style="font-size:28px;font-weight:700;color:var(--amber);margin:6px 0">${fN(rIndex.r_idx,2)}</div>
               <div><span class="badge ${rIndex.tier === 'VERY HIGH' ? 'b-demo' : 'b-live'}" style="font-size:12px;padding:4px 12px">${rIndex.tier} RISK TIER</span></div>
               <div class="faint" style="font-size:11px;margin-top:10px">Bands: &lt; 0.30 Low · 0.30–0.45 Moderate · 0.45–0.60 High · ≥ 0.60 Very High</div>
             </div>
@@ -482,7 +370,7 @@ export function tIrm() {
       ${panel('STAGE 9 — RATING DECISION FUNCTION (THEOREM 3, §14) ' + whyBtn('irmDecision', {}, 'Decision Function'), `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg2);border-radius:4px;border:1px solid var(--border)">
           <div>
-            <div class="faint" style="font-size:10px">DERIVED INSTITUTIONAL RATING</div>
+            <div class="faint" style="font-size:10px">DERIVED REVIEW STATUS</div>
             <div style="margin-top:4px"><span class="rec ${recBadgeClass}">${displayRating}</span></div>
           </div>
           <div>
@@ -494,7 +382,7 @@ export function tIrm() {
             <div class="mono" style="font-size:14px;font-weight:700;margin-top:4px">${fP(decision.hurdleBuy)}</div>
           </div>
           <div>
-            <div class="faint" style="font-size:10px">EXPECTED RETURN (ER_PW)</div>
+            <div class="faint" style="font-size:10px">ANNUALIZED RETURN ILLUSTRATION</div>
             <div class="mono ${decision.ER_PW >= decision.hurdleBuy ? 'pos' : 'neg'}" style="font-size:14px;font-weight:700;margin-top:4px">${fP(decision.ER_PW)}</div>
           </div>
         </div>
@@ -590,11 +478,11 @@ export function tIrm() {
 
         <div style="margin-top:16px;padding:12px;background:var(--bg2);border:1px solid var(--border);border-radius:4px">
           <div style="display:flex;justify-content:space-between;align-items:center">
-            <span style="font-size:12px;font-weight:600;color:var(--amber)">QA SIGN-OFF & IC DOCUMENTATION CERTIFICATE (§16.3)</span>
-            <span class="st ${gov.qaCertificate.signedOff ? 'st-pass' : 'st-err'}">${gov.qaCertificate.signedOff ? '✓ QA SIGN-OFF CERTIFIED' : 'OPEN EXCEPTIONS'}</span>
+            <span style="font-size:12px;font-weight:600;color:var(--amber)">REVIEW RECORD & OPEN EXCEPTIONS</span>
+            <span class="st st-warn">${review.status}</span>
           </div>
           <div class="faint" style="font-size:11px;margin-top:6px;line-height:1.6">
-            Methodology: <b>${gov.qaCertificate.version}</b> · Analyst/IC Separation Verified · Probability Ledger Documented · ${gov.qaCertificate.reproducibleAssertion}
+            Methodology: <b>${gov.qaCertificate.version}</b> · Independent review must be recorded in REVIEW · ${gov.qaCertificate.reproducibleAssertion}
           </div>
         </div>
       `)}
