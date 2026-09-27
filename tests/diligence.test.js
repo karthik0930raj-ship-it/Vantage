@@ -1,6 +1,6 @@
 import './browser-stub.js';
 import assert from 'node:assert/strict';
-import { qoeSchedule, revenueBuild, SECTOR_TEMPLATES, templateFor, validateForecastDrivers, quarterlyExpand, calendarize, processTracker, PROCESS_STAGES, dataExceptions } from '../js/diligence.js';
+import { qoeSchedule, revenueBuild, SECTOR_TEMPLATES, templateFor, validateForecastDrivers, quarterlyExpand, calendarize, processTracker, PROCESS_STAGES, dataExceptions, spearman } from '../js/diligence.js';
 import { chainVersion, validateChain, attestApproval, checkAttestation, validateDossier } from '../js/research.js';
 import { synergyPlan } from '../js/diligence.js';
 import { zip, xlsxBuild, pptxBuild, analysisWorkbook } from '../js/office.js';
@@ -98,4 +98,5 @@ assert.equal(dataExceptions({hist:[]}).exceptions.length,0);count('data exceptio
 assert.throws(()=>validateDossier({notes:{thesis:'',variantView:'',valuationRationale:'',downside:'',catalysts:'',alternatives:'',recommendation:'',nextSteps:''},analyst:'A',valuationDate:'',sources:[{id:'x',url:'https://e.com',period:'2025',accessedAt:'2026-09-27',archive:{sha256:'bad',fetchedAt:'now'}}],adjustments:[],diligence:[]}));
 const good={notes:{thesis:'',variantView:'',valuationRationale:'',downside:'',catalysts:'',alternatives:'',recommendation:'',nextSteps:''},analyst:'A',valuationDate:'',sources:[{id:'x',url:'https://e.com',period:'2025',accessedAt:'2026-09-27',archive:{sha256:'a'.repeat(64),fetchedAt:'2026-09-27T00:00:00Z'}}],adjustments:[],diligence:[]};
 assert.doesNotThrow(()=>validateDossier(good));count('archived sources require a real SHA-256 digest and fetch timestamp');
-console.log(`\n${22} diligence/office/export tests passed.`);
+assert.equal(spearman([1,2,3,4,5],[2,4,6,8,10]),1);assert.equal(spearman([1,2,3],[3,2,1]),-1);assert.equal(spearman([1,2],[1,2]),null);count('Spearman rank correlation (construct-validity tooling)');
+console.log(`\n${23} diligence/office/export tests passed.`);

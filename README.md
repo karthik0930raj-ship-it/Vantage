@@ -198,3 +198,20 @@ review is not proof the underlying diligence happened. Before using a real case,
 reconcile financial statements, benchmark the models, document company-specific operating
 drivers and validate transaction assumptions. A named review entry is not evidence that this
 work occurred, and the application does not establish analyst, associate or VP competence.
+
+## Validation & verification status
+
+- **IRM construct validity (stage 1)**: `node scripts/validate-irm.cjs` runs the full
+  decision pipeline on live real-company data and reports rank correlations against
+  independent risk proxies — `reports/IRM-VALIDATION.md`. Outcome backtesting requires
+  point-in-time financials and remains open (IRM §16.3).
+- **Completed cases**: `node scripts/build-case.cjs [TICKER]` builds a full dossier for
+  any registered ticker with a known CIK; `case-MSFT.json` and `case-NVDA.json` ship built.
+- **Worked transaction**: `node scripts/worked-lbo.cjs` anchors the LBO engine to a real
+  company's fetched capital structure (single-tranche screen, disclosed).
+- **Engine review**: the engines are written to be independently checkable — pure
+  functions, one calculation path, invariants asserted in tests (attribution ties,
+  bridge identities, probability floors). Independent review of the engine code itself
+  is explicitly invited; the review *gate* inside the app requires a reviewer different
+  from the preparer, and the same standard applies to this repository.
+- CI runs the full suite on every push (`.github/workflows/ci.yml`).

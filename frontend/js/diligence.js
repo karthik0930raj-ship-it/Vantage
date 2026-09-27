@@ -132,6 +132,20 @@ export function processTracker(entries = []) {
     why: current ? `Process at ${current.stage} (${current.date}); next stage ${next}.` : 'No process entries — record dated stage milestones for an auditable transaction track.' };
 }
 
+/* ---- Construct validity: Spearman rank correlation -------------------
+   Step one of validating the IRM: do its scores move with independent risk
+   proxies? (Outcome backtesting additionally requires point-in-time data —
+   see docs/IRM_METHODOLOGY.md §16.3.) Plain rank correlation without
+   tie-correction; adequate for small scored samples, disclosed as such. */
+export function spearman(xs, ys) {
+  const n = Array.isArray(xs) ? xs.length : 0;
+  if (!n || n !== ys.length || n < 3) return null;
+  const rank = a => { const idx = a.map((v, i) => [v, i]).sort((p, q) => p[0] - q[0]); const r = new Array(a.length); idx.forEach(([v, i], k) => r[i] = k + 1); return r; };
+  const rx = rank(xs), ry = rank(ys);
+  const d2 = rx.reduce((s, x, i) => s + (x - ry[i]) ** 2, 0);
+  return 1 - 6 * d2 / (n * (n * n - 1));
+}
+
 /* ---- Data exception report -------------------------------------------
    Flags unexplained period-to-period breaks in the available history —
    step changes that usually mean a restatement, corporate action or a

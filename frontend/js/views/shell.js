@@ -114,7 +114,8 @@ export function homeHTML(){
       <div id="homesearch"><span class="searchico" aria-hidden="true">↵</span>
         <input id="hsearch" aria-label="Search companies" placeholder="Company, ticker, or sector" autocomplete="off">
         <div id="ac"></div></div>
-      <div id="examples">${['IDEA','RELIANCE','TCS','HDFCBANK','AAPL','NVDA'].map(t=>`<button type="button" data-open="${t}">${t}</button>`).join('')}</div>
+      <div id="examples">${['MSFT','AAPL','NVDA','IDEA','RELIANCE','HDFCBANK'].map(t=>`<button type="button" data-open="${t}">${t}${['MSFT','AAPL','NVDA'].includes(t)?' <span class="prov p-rep">RECONCILED</span>':''}</button>`).join('')}</div>
+   <div class="note" style="font-size:10px;margin-top:8px"><b>Verified evidence first:</b> <a href="reports/RECONCILIATION.md">MSFT · AAPL · NVDA — every model input reconciled to the as-filed 10-K at zero variance</a> · <a href="docs/CASE-STORY.md">the core case in three minutes</a> · <a href="reports/IRM-VALIDATION.md">IRM construct-validity study</a>. Other tickers run on disclosed synthetic demo data.</div>
       <div class="launch-foot">Search by name, ticker, or sector <kbd>/</kbd></div>
     </div>
    </section>
