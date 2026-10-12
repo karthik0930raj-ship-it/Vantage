@@ -1,0 +1,1 @@
+module.exports=async page=>page.evaluate(async()=>{const {RAW,UNIVERSE,genCo}=await import('/js/data.js');for(const [ticker,name] of RAW)UNIVERSE[ticker]={...genCo('TRAIN-'+ticker),ticker,name};const {S}=await import('/js/state.js');S.dcf={};S.scen={};S.irm={};S.mc={};(await import('/js/views/shell.js')).render();});

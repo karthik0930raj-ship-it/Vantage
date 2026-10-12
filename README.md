@@ -1,5 +1,36 @@
 # VANTAGE — Financial Research & Transaction Modeling
 
+**Start with real-company work:** [open the Microsoft conditional investment memo](reports/MSFT-ISSUER-MEMO.html),
+[read the text memo](reports/MSFT-ISSUER-MEMO.md), or [inspect the complete forecast and sensitivities](reports/MSFT-ISSUER-MODEL.json).
+It rebuilds Microsoft's three reported segments from official FY2026 sources, compares house FY2027
+estimates with management guidance, and concludes watchlist with a conditional price ceiling.
+The valuation uses a retrospective June 30, 2026 anchor; current price, dated Street consensus and
+independent human review remain unavailable. It is not a current-price buy recommendation or an IRM rating.
+Reproduce with `node scripts/worked-msft-issuer.cjs`. [Evidence extraction](examples/MSFT-issuer-evidence.json)
+and [explicit forward assumptions](examples/MSFT-house-forecast.json) remain separate.
+
+**Latest critical remediation:** [C1–C7 results, verification and remaining evidence](docs/CRITICAL-REMEDIATION-C1-C7.md).
+Linked funding failures block valuation; operating simulations rebuild statements; retained target cash is paid;
+stale source vintages survive fallback; incomplete filing reconciliation fails. `node tests/run.cjs` checks these controls and the saved issuer output.
+
+**Transaction training output:** [open the offline sponsor investment sheet](reports/SPONSOR-IC.html),
+[read the full memo](reports/SPONSOR-IC.md), or [follow the worked decision](docs/CASE-STORY.md).
+The synthetic case rejects the modeled asking price and exposes its open diligence.
+No server is required to read the sheet. [Banker-review fixes and remaining work](docs/REVIEW-FIXES.md).
+
+**Critical-review follow-up:** [MSFT terminal-value exception report](reports/MSFT-TERMINAL-REVIEW.md),
+[C1–C4 changes and unresolved evidence](docs/CRITICAL-REVIEW-FIXES.md), and
+[prospective outcome-study protocol](docs/OUTCOME-STUDY-PROTOCOL.md).
+Generic assumptions produce **NO RATING**. No second-human case review or outcome validation
+has been completed; the first provider capture attempts failed and were retained as failures.
+
+**Major-review follow-up:** [M1–M8 changes, usage and remaining limits](docs/MAJOR-REVIEW-FIXES.md).
+Real issuers no longer receive fabricated fallback financials, news or filings. The workstation
+now includes linked quarterly drivers, calendarized forward comps, source-based business-mix
+comparisons, PPA, credit/refinancing and SOTP workbenches. Fresh provider responses are archived
+prospectively when requested. [Measured test coverage](reports/TEST-COVERAGE.md) accompanies
+1,000 seeded property cases; these are not evidence of investment performance.
+
 VANTAGE is a research workstation with DCF, comparable-company analysis, scenario valuation,
 transaction screening, linked financial statements, filing-level reconciliation and a
 documented review workflow. It is a software project, not investment advice — see
@@ -21,6 +52,8 @@ dependencies. The root `index.html`, `js/`, `css/`, and `server.js` are canonica
 `node scripts/sync-frontend.cjs` to update the standalone frontend mirror; tests detect drift.
 
 ## What's inside
+
+- **Sponsor IC:** multi-tranche buyout underwriting, downside survival, covenant headroom, maximum bid, equity gain attribution and an exportable investment committee memo. Includes a synthetic worked case and explicit evidence gaps. See [Private equity workflow](docs/PRIVATE-EQUITY.md).
 
 - **Interactive universe:** the home page explores the 20-company local dataset with combined search, sector, country, and data-basis filters; a selectable growth/net-margin map; sortable results; issuer details and annual revenue history; a browser-local watchlist; and filtered CSV export. Financial inputs retain their currency, annual period, and demo/provider labels. The explorer reads the current in-memory company records; opening a company's research workspace uses the existing provider-loading flow. It does not bulk-refresh the universe or issue investment recommendations. `DESIGN.md` documents the Stitch design specification.
 
@@ -71,21 +104,25 @@ reconcile to the filings at zero variance; the cover-page share count is filing-
 
 The Report tab exports, with zero dependencies (`js/office.js` — a minimal ZIP plus OOXML writer):
 
-- **Excel model** (`.xlsx`, seven tabs: Assumptions, DCF, Comps, Scenarios & Decision, QoE, Sources, Process). The DCF tab carries real formulas wired to the Assumptions tab — cached values ship in the file and the workbook is flagged for full recalculation, so the model re-solves in Excel when an assumption changes. Auditable cell-by-cell, not a value dump.
+- **Excel model** (`.xlsx`, seven tabs: Assumptions, DCF, Comps, Scenarios & Decision, QoE, Sources, Process). The DCF tab carries formulas with application-calculated caches and requests recalculation. Linked operating forecasts are exported as snapshots, not a rebuilt three-statement Excel model. Recorded Microsoft Excel recalculation evidence covers 305 DCF cells in five synthetic fixtures (`reports/excel-reconciliation.json`, 2026-09-28); it does not establish equivalence for every sheet or newly edited input.
 - **IC deck** (`.pptx`, 16:9) — thesis, valuation triangulation, range vs market, risk & decision, recommendation and next steps, all from the same calculation path as the app and workbook.
 
-## Completed real-company case
+## Company screening drafts
 
-**The three-minute read: [docs/CASE-STORY.md](docs/CASE-STORY.md)** — the core case end-to-end without opening the application.
-
-`examples/case-MSFT.json` is a fully populated, current case: a dated source register (SEC 10-K FY2026 plus FMP endpoints, all with `accessedAt`), four live-sourced peers (GOOGL, META, NVDA, AMD — EV/EBITDA, EV/Revenue, P/E as of the build date), a five-year linked three-statement forecast opened from the as-filed balance sheet (DSO/DIO/DPO, tax rate and cost of debt are FY2026 actuals), a QoE bridge, the IRM-structured research notes and conclusion, a transaction-process track and a hash-chained version record. Rebuild it against live data with `node scripts/build-case-msft.cjs`. The revenue-growth fade is the one judgment input and is disclosed as such; the rating itself remains withheld until a named independent reviewer records (by design).
+The shipped MSFT and NVDA cases are incomplete, unreviewed screening drafts. Their prior
+company-specific conclusions and completed-diligence assertions have been withdrawn.
+All forward drivers, including unchanged historical ratios, are assumptions. Candidate
+peers require documented economic comparability. Unknown maturities and audit conclusions
+remain null. Rebuild with `node scripts/build-case.cjs TICKER`; fetching a new dataset
+is not independent reconciliation. See [remediation status](docs/REMEDIATION.md).
 
 ## Diligence modules (`js/diligence.js`)
 
 - **Quality of earnings**: reported → normalized EBITDA bridge with one-time / run-rate / pro-forma classification; unsourced lines are flagged, never silently blended.
 - **Quantified revenue build**: volume × price with churn, expansion, gross adds and price escalation — commercial diligence as numbers, not narrative.
 - **Sector forecast templates**: Software, Banking, Industrial, Insurance and Infrastructure each carry their own required driver architecture (customers × ACV with churn for software; loans × NIM with CET1 for banks; capacity × tariff × availability for infrastructure); `validateForecastDrivers` gates the model on them.
-- **Quarterly granularity**: annual flows expand with a seasonality vector (weights must sum to 1); balance-sheet items interpolate without plugs; stub periods ride on partial weights.
+- **Illustrative annual allocation**: annual flows are allocated with four weights summing to 1 and stocks interpolated. This is not a quarterly three-statement model and does not support stub periods.
+- **Linked quarterly model** (`js/research.js`): a separate explicit-driver path models 20 fiscal quarters, reconciles their flows and closing balances, and feeds the annual DCF. Download the fictional quarterly dossier from REVIEW; no annual allocation enters this model.
 - **Calendarization**: peer fiscal ends are aligned to the subject's reference date before comps comparability is claimed.
 - **Transaction process mechanics**: a dated stage log (TEASER → NDA → IOI → MGMT PRESENTATION → LOI → DUE DILIGENCE → SPA → SIGNING → CLOSING) with current-stage and next-stage resolution; invalid entries are flagged.
 
@@ -179,6 +216,7 @@ fields document human review; the application does not verify the linked filing'
 ```sh
 node scripts/sync-frontend.cjs
 node tests/run.cjs
+npm run test:coverage
 ```
 
 The suite includes hand-calculated financial cases at 1e-8 tolerance, invalid-input checks,
@@ -186,6 +224,9 @@ missing-data and period tests, review invalidation, corrected reference assertio
 rendering across sectors. An optional Playwright smoke test (`node tests/ui.test.cjs`, server
 on port 3126) covers tabs, research editing, exports, zero inputs, mobile overflow and
 restricted static paths with API responses mocked.
+`npm run test:ui` runs all browser suites, including the new workbenches, fresh unavailable
+states, quarterly linkage, forward multiples and print charts. Set `VANTAGE_TEST_URL` to use
+a server port other than 3126.
 
 ## Limitations
 
@@ -201,12 +242,19 @@ work occurred, and the application does not establish analyst, associate or VP c
 
 ## Validation & verification status
 
-- **IRM construct validity (stage 1)**: `node scripts/validate-irm.cjs` runs the full
+See [remediation and remaining gaps](docs/REMEDIATION.md). Local review cannot release an
+investment rating or portfolio allocation. Independent Microsoft Excel recalculation passes
+305 DCF cells across five synthetic cases; the dated evidence is in
+`reports/excel-reconciliation.json`. This does not validate company inputs or investment outcomes.
+
+- **IRM exploratory diagnostics (not validation)**: `node scripts/validate-irm.cjs` runs the full
   decision pipeline on live real-company data and reports rank correlations against
-  independent risk proxies — `reports/IRM-VALIDATION.md`. Outcome backtesting requires
+  risk proxies, some of which also enter the heuristic score. The old numerical report in
+  `reports/IRM-VALIDATION.md` is withdrawn after fiscal-matching and dividend-unit defects;
+  the corrected provider script has not been rerun. Outcome backtesting requires
   point-in-time financials and remains open (IRM §16.3).
-- **Completed cases**: `node scripts/build-case.cjs [TICKER]` builds a full dossier for
-  any registered ticker with a known CIK; `case-MSFT.json` and `case-NVDA.json` ship built.
+- **Unreviewed screening drafts**: `node scripts/build-case.cjs [TICKER]` builds an incomplete screening dossier for
+  registered tickers with a known CIK; `case-MSFT.json` and `case-NVDA.json` ship built.
 - **Worked transaction**: `node scripts/worked-lbo.cjs` anchors the LBO engine to a real
   company's fetched capital structure (single-tranche screen, disclosed).
 - **Engine review**: the engines are written to be independently checkable — pure

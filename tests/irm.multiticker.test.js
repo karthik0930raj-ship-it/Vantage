@@ -1,4 +1,4 @@
-import './browser-stub.js';
+import './seeded-stub.js';
 import assert from 'node:assert/strict';
 import { S } from '../js/state.js';
 import { UNIVERSE, byTicker } from '../js/data.js';

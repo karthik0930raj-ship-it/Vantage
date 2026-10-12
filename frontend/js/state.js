@@ -1,17 +1,27 @@
+import { debtPresentValue, discountEvidence } from './underwriting.js';
 import { byTicker, UNIVERSE } from './data.js';
-import { dcfDefaults, riskFree, capm, scenarios, equityBeta, sizePremiumFor } from './engines.js';
+import { dcfDefaults, riskFree, capm, scenarios, equityBeta, comparablePeer } from './engines.js';
 import { driverInputs } from './irm.js';
 import { clamp } from './utils.js';
 import { render } from './views/shell.js';
 import { fetchCompanyData, loadCompsPeers, LIVE_RATES } from './loader.js';
-import { threeStatement } from './research.js';
+import { linkedForecast, blankDossier } from './research.js';
 
 /* =====================================================================
    STATE + ROUTER
    ===================================================================== */
-export const S={view:'home',t:null,tab:'overview',excl:new Set(),dcf:{},scen:{},mc:{},lbo:{},ma:{acq:'BHARTIARTL',prem:0.25,stock:0.35,syn:90,synMult:10,rate:0.08,cashYield:0.02,ppaAmort:0,integrationCost:0},irm:{},review:{},changes:{},sel:{}};
+export const S={view:'home',t:null,tab:'overview',excl:new Set(),dcf:{},scen:{},mc:{},lbo:{},ma:{acq:'BHARTIARTL',prem:0.25,stock:0.35,syn:90,synMult:10,rate:0.08,cashYield:0.02,ppaAmort:0,integrationCost:0,feesPct:.02,phase1:.5,phase2:1,phase3:1},irm:{},review:{},changes:{},sel:{}};
+const modelInputs=new Map();
+
+export function invalidateModel(tk){
+  delete S.dcf[tk];delete S.scen[tk];
+  S.mc={runs:S.mc.runs,res:null,running:false,generation:(S.mc.generation||0)+1};
+}
 
 export function baseFor(tk){
+  const dossier=S.review[tk]??blankDossier(),input=JSON.stringify({company:byTicker(tk),dossier:{...dossier,approval:null,versions:undefined}});
+  if(S.dcf[tk]&&modelInputs.get(tk)!==input)invalidateModel(tk);
+  modelInputs.set(tk,input);
   if(!S.dcf[tk]){
     const co=byTicker(tk);
     S.dcf[tk]=dcfDefaults(co);
@@ -33,31 +43,39 @@ export function baseFor(tk){
     S.dcf[tk].preTaxDebt = co.cur==='INR'?0.085:0.055;
     // Terminal growth anchored to nominal growth (risk-free − 1.5pp), capped at 3%:
     // a data-anchored default set once at init, analyst-editable afterwards.
-    S.dcf[tk].tgr = clamp((rfFallback.rf ?? 0.045) - 0.015, 0.015, 0.03);
+    S.dcf[tk].tgr = clamp(S.dcf[tk].rf - 0.015, 0.015, 0.03);
     S.dcf[tk].midYear = false; // end-year by default; reviewer opts into mid-year per assignment
   }
   const b=S.dcf[tk];
-  const model=S.review[tk]?.threeStatement;
-  const linked=model?threeStatement(model):null;
+  const evidence=discountEvidence(S.review[tk],byTicker(tk).cur);
+  // Apply a newly supplied evidence record once; manual sensitivity edits remain visible
+  // and calibrationStatus detects when they no longer match the supporting record.
+  const key=evidence.supported?JSON.stringify(S.review[tk].discountRate):null;
+  if(key&&key!==b.discountEvidenceKey){Object.assign(b,evidence.values);b.discountEvidenceKey=key;b.betaProv='SOURCE-LINKED ANALYST INPUT';b.rfProv='SOURCE-LINKED ANALYST INPUT';b.rfIsLive=false;}
+  if(S.review[tk]?.terminalModel){const key=JSON.stringify(S.review[tk].terminalModel);if(key!==b.terminalEvidenceKey){b.terminal={...S.review[tk].terminalModel};b.terminalEvidenceKey=key;}}
+  const model=S.review[tk]?.quarterlyStatement||S.review[tk]?.threeStatement;
+  const linked=linkedForecast(S.review[tk]);
+  b.forecastDossier=model?structuredClone({threeStatement:S.review[tk].threeStatement,quarterlyStatement:S.review[tk].quarterlyStatement}):null;
+  b.forecastError=model&&(!linked?.passed||linked.rows.length!==5)?linked?.error||'Linked forecast is unfunded or does not contain five valid years. Resolve model checks before valuation.':null;
   b.forecastRows=linked?.passed&&linked.rows.length===5?linked.rows:null;
   if(b.forecastRows){
     b.baseRevenue=model.opening.revenue;
-    b.growth=model.years.map(y=>y.growth);b.margin=model.years.map(y=>y.ebitdaMargin);
-    b.daPct=0;b.capexPct=0;b.nwcPct=0;b.tax=model.years[0].tax;
+    b.growth=linked.rows.map((r,i)=>r.revenue/(i?linked.rows[i-1].revenue:model.opening.revenue)-1);b.margin=linked.rows.map(r=>r.ebitda/r.revenue);
+    b.daPct=0;b.capexPct=0;b.nwcPct=0;b.tax=(model.quarters||model.years)[0].tax;
   }
   {
     const co=byTicker(tk);
     // Bottom-up beta (peer median relevered via Hamada) with an explicit size premium;
     // both carry provenance so the CAPM breakdown discloses their basis.
     if(!Number.isFinite(b.beta)){
-      const betaRes=equityBeta(co,Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker));
+      const betaRes=equityBeta(co,Object.values(UNIVERSE).filter(c=>comparablePeer(co,c)));
       b.beta=betaRes.beta;b.betaProv=betaRes.prov;
     }
-    b.sizePremium=sizePremiumFor(co.price*co.shares);
-    // Market-value debt approximation: interest expense ÷ pre-tax cost of debt (par when
-    // the modeled cost equals the realized rate). Terminal growth anchored to nominal
-    // growth (rf − 1.5pp), capped at 3% — data-anchored defaults, both analyst-editable.
-    b.debtMarket=Number.isFinite(co.hist?.[4]?.interest)&&co.hist[4].interest>0?co.hist[4].interest/b.preTaxDebt:null;
+    const dossier=S.review[tk],premium=dossier?.sizePremium;
+    b.sizePremium=premium&&premium.currency===co.cur&&premium.asOf===dossier.valuationDate&&premium.methodology&&dossier.sources.some(s=>s.id===premium.sourceId)&&Number.isFinite(premium.value)&&premium.value>=0?premium.value:0;
+    b.sizePremiumBasis=b.sizePremium?'Dated analyst-supplied premium; independently verify methodology':'Omitted: no supported currency/date-specific premium';
+    const debt=debtPresentValue(dossier?.debtSchedule,co.cur,dossier?.valuationDate);
+    b.debtMarket=!debt.error&&Math.abs(debt.face-co.debt)<=Math.max(1,co.debt*1e-6)&&dossier.sources&&dossier.debtSchedule.instruments.every(i=>dossier.sources.some(s=>s.id===i.sourceId))?debt.value:null;
     b.wacc=capm({rf:b.rf,beta:b.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:b.tax,mktCap:co.price*co.shares,debt:co.debt,debtMarket:b.debtMarket,sizePremium:b.sizePremium,betaProv:b.betaProv}).wacc;
   }
   return S.dcf[tk];
@@ -121,7 +139,7 @@ export function openCo(tk,tab){
   S.view='co';
 
   const co = byTicker(ticker);
-  if (window.__providers?.some(p=>p.configured) && co.prov !== 'LIVE') {
+  if (window.__providers?.some(p=>p.configured)) {
     co.isLoadingLive = true;
     render();
     window.scrollTo(0,0);

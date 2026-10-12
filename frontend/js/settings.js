@@ -116,7 +116,7 @@ export function settingsHTML(){
      const cls = isPos ? 'pos' : (isNeg ? 'neg' : 'faint');
      return`<tr><td>${a}</td><td class="faint">${b}</td><td class="${cls}">${c}</td><td class="faint" style="text-align:left;font-family:var(--sans);font-size:11px">${d}</td></tr>`;
    }).join('')}</table>
-  <div class="note b">API keys are configured server-side via environment variables (.env / system env) — never entered or exposed in the browser. When at least one provider is configured the terminal switches from DEMO MODE to LIVE DATA MODE automatically; unconfigured datasets render as N/A with an explanation, never as fabricated values.</div>`;
+  <div class="note b">API keys are configured server-side via environment variables (.env / system env) — never entered or exposed in the browser. When at least one provider is configured the terminal switches from NO PROVIDER to LIVE DATA MODE automatically; unconfigured datasets render as N/A with an explanation, never as fabricated values.</div>`;
 }
 
 /* why? audit popovers */

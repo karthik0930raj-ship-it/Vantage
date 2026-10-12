@@ -1,4 +1,6 @@
+import { tWorkbench } from './tabs-workbenches.js';
 import { tReview } from './tabs-review.js';
+import { tBuyout } from './tabs-buyout.js';
 import { explorerHTML, bindExplorer } from './explorer.js';
 import { $, fN, fP, fM, fS } from '../utils.js';
 import { fetchMarketIndices } from '../loader.js';
@@ -115,7 +117,7 @@ export function homeHTML(){
         <input id="hsearch" aria-label="Search companies" placeholder="Company, ticker, or sector" autocomplete="off">
         <div id="ac"></div></div>
       <div id="examples">${['MSFT','AAPL','NVDA','IDEA','RELIANCE','HDFCBANK'].map(t=>`<button type="button" data-open="${t}">${t}${['MSFT','AAPL','NVDA'].includes(t)?' <span class="prov p-rep">RECONCILED</span>':''}</button>`).join('')}</div>
-   <div class="note" style="font-size:10px;margin-top:8px"><b>Verified evidence first:</b> <a href="reports/RECONCILIATION.md">MSFT · AAPL · NVDA — every model input reconciled to the as-filed 10-K at zero variance</a> · <a href="docs/CASE-STORY.md">the core case in three minutes</a> · <a href="reports/IRM-VALIDATION.md">IRM construct-validity study</a>. Other tickers run on disclosed synthetic demo data.</div>
+   <div class="note" style="font-size:10px;margin-top:8px"><b>Evidence scope:</b> <a href="reports/RECONCILIATION.md">Five selected historical filing lines for MSFT · AAPL · NVDA reconciled in the stored reports</a> · <a href="docs/CASE-STORY.md">issuer case and limitations</a> · <a href="reports/IRM-VALIDATION.md">IRM study withdrawn; validation not established</a>. Forecasts and valuation inputs require separate evidence. Missing issuer data remains unavailable.</div>
       <div class="launch-foot">Search by name, ticker, or sector <kbd>/</kbd></div>
     </div>
    </section>
@@ -126,7 +128,7 @@ export function homeHTML(){
 
    <section class="sect home-brief"><div><h2>Evidence first.<br>Judgment second.</h2>
     <div class="workflow-steps"><div><strong>Understand the business</strong><p>Reported financials, source filings, and peer selection.</p></div><div><strong>Test the valuation</strong><p>Trading comps, DCF, sensitivities, and transaction analysis.</p></div><div><strong>Make the case</strong><p>Risks, an explicit thesis, and independent review.</p></div></div></div>
-    <aside class="environment"><h3>Research environment</h3><div class="demonote"><b>Know the basis of every number.</b>Company data may be live or demonstration data. Check the source and period in each workspace. Demonstration financials cannot produce an investment rating or position size.</div><button class="abtn" data-act="settings">Configure data sources <span aria-hidden="true">↗</span></button><p>Every calculated output retains its provenance and assumption trail.</p></aside>
+    <aside class="environment"><h3>Research environment</h3><div class="demonote"><b>Know the basis of every number.</b>Real issuer figures require provider data or a documented imported case; missing feeds remain unavailable. Check the source and period in each workspace. Demonstration financials cannot produce an investment rating or position size.</div><button class="abtn" data-act="settings">Configure data sources <span aria-hidden="true">↗</span></button><p>Every calculated output retains its provenance and assumption trail.</p></aside>
    </section>
    <footer class="home-footer"><span>VANTAGE <span class="dim">/ Research workstation</span></span><span>Financial research & transaction modeling</span></footer>
   </main>`;
@@ -140,18 +142,19 @@ export function coHTML(){
   const sector=(co.sector||'').toLowerCase();
   const financial=/bank|financial|insurance/.test(sector);
   const all=[['overview','OVERVIEW'],['markets','MARKETS'],['financials','FINANCIALS'],['estimates','ESTIMATES'],['peers','PEERS'],['comps','COMPS'],['valuation','VALUATION'],['dcf','DCF'],['lbo','LBO'],['ma','M&A'],['risks','RISKS'],['news','NEWS'],['filings','FILINGS'],['model','MODEL'],['review','REVIEW'],['report','REPORT'],['irm','IRM RATING']];
-  const hidden=new Set(financial?['lbo','ma']:[]);
+  all.splice(all.findIndex(([k])=>k==='lbo')+1,0,['buyout','SPONSOR IC'],['purchaseAccounting','PPA'],['credit','CREDIT'],['sotp','SOTP']);
+  const hidden=new Set(financial?['lbo','buyout','ma']:[]);
   const tabs=all.filter(([k])=>!hidden.has(k));
   return`<div id="cohdr">
     <div><span class="nm">${co.name}</span><br><span class="tk">${co.ticker} · ${co.exch} · ${co.country} · ${co.sector}</span></div>
-    <div><span class="px num">${co.cur==='INR'?'₹':co.cur==='USD'?'$':co.cur==='GBP'?'£':''}${fN(co.price,2)}</span> <span class="ch num ${co.chg>=0?'pos':'neg'}">${co.chg>=0?'▲':'▼'} ${fN(Math.abs(co.chg),2)} (${fP(co.chg/co.price,2)})</span></div>
-    <div class="hstat">MARKET CAP<b>${fM(co.price*co.shares,co.cur)}</b></div>
-    <div class="hstat">ENTERPRISE VALUE<b>${fM(co.price*co.shares+co.debt-co.cash,co.cur)}</b></div>
+    <div><span class="px num">${co.cur==='INR'?'₹':co.cur==='USD'?'$':co.cur==='GBP'?'£':''}${fN(co.price,2)}</span> <span class="ch num ${co.chg>=0?'pos':'neg'}">${Number.isFinite(co.chg)?(co.chg>=0?'▲':'▼'):''} ${fN(Number.isFinite(co.chg)?Math.abs(co.chg):null,2)} (${fP(co.chg/co.price,2)})</span></div>
+    <div class="hstat">MARKET CAP<b>${fM([co.price,co.shares].every(Number.isFinite)?co.price*co.shares:null,co.cur)}</b></div>
+    <div class="hstat">ENTERPRISE VALUE<b>${fM([co.price,co.shares,co.debt,co.cash].every(Number.isFinite)?co.price*co.shares+co.debt-co.cash:null,co.cur)}</b></div>
     <div class="hstat">SHARES<b>${fS(co.shares)}</b></div>
     <div class="hstat">BETA<b>${fN(co.beta,2)}</b></div>
     <div class="hstat">52W RANGE<b>${fN(co.lo52,1)} – ${fN(co.hi52,1)}</b></div>
-    <div class="hstat">LAST UPDATED<b>${co.isLoadingLive ? 'loading live data…' : (co.prov==='LIVE' ? (co.source ? `${co.source.toUpperCase()} live · just now` : 'live · just now') : (co.stale ? `stale cache (${co.staleAge}s)` : 'demo provider · now'))}</b></div>
-    <span class="badge ${co.prov==='LIVE'?'b-live':'b-demo'}" style="align-self:center">${co.prov==='LIVE' ? (co.source ? `LIVE · ${co.source.toUpperCase()}` : 'LIVE DATA') : (co.stale ? 'STALE CACHE' : 'DEMO DATA')}</span>
+    <div class="hstat">LAST UPDATED<b>${co.isLoadingLive ? 'loading live data…' : co.stale?`stale cache (${co.staleAge??'unknown'}s); ${co.retrievedAt||'original time unavailable'}`:co.prov==='LIVE'?`${co.source?.toUpperCase()||'PROVIDER'} · ${co.quoteFetchedAt||co.retrievedAt||'time unavailable'}`:co.prov==='DEMO'?'fictional training':'data unavailable'}</b></div>
+    <span class="badge ${co.prov==='LIVE'&&!co.stale?'b-live':'b-demo'}" style="align-self:center">${co.stale?'STALE CACHE':co.prov==='LIVE'?(co.source?`LIVE · ${co.source.toUpperCase()}`:'LIVE DATA'):co.prov==='DEMO'?'FICTIONAL TRAINING':'DATA UNAVAILABLE'}</span>
   </div>
   <div id="tabbar">${tabs.map(([k,l])=>`<button class="tab ${S.tab===k?'on':''}" data-tab="${k}" aria-pressed="${S.tab===k}">${l}</button>`).join('')}</div>
   <div class="mobile-section"><label for="research-section">Research section</label><select id="research-section">${tabs.map(([k,l])=>`<option value="${k}" ${S.tab===k?'selected':''}>${l}</option>`).join('')}</select></div>
@@ -180,7 +183,9 @@ export function tabHTML(){
     case'valuation':return tValuation();
     case'dcf':return tDcf();
     case'lbo':return tLbo();
+    case'buyout':return tBuyout();
     case'ma':return tMa();
+    case'purchaseAccounting':case'credit':case'sotp':return tWorkbench(S.tab);
     case'risks':return tRisks();
     case'news':return tNews();
     case'filings':return tFilings();

@@ -1,4 +1,4 @@
-import './browser-stub.js';
+import './seeded-stub.js';
 import assert from 'node:assert/strict';
 import { qoeSchedule, revenueBuild, SECTOR_TEMPLATES, templateFor, validateForecastDrivers, quarterlyExpand, calendarize, processTracker, PROCESS_STAGES, dataExceptions, spearman } from '../js/diligence.js';
 import { chainVersion, validateChain, attestApproval, checkAttestation, validateDossier } from '../js/research.js';

@@ -1,0 +1,55 @@
+{
+  "name": "Illustrative specialty consumer platform",
+  "currency": "INR million",
+  "provenance": "SYNTHETIC TRAINING CASE — NOT ITC OR CIPLA",
+  "analyst": "Training case; replace with preparer",
+  "entryEv": 8000,
+  "revenue": 10000,
+  "entryEbitda": 1200,
+  "feesPct": 0.02,
+  "exitFeesPct": 0.01,
+  "tax": 0.25,
+  "minCash": 200,
+  "openingNwcPct": 0.12,
+  "revolverLimit": 500,
+  "revolverRate": 0.11,
+  "sweep": 1,
+  "managementPct": 0.1,
+  "hurdle": 0.2,
+  "exitMultiple": 6.5,
+  "maxLeverage": 5,
+  "minCoverage": 2,
+  "financingPolicy": {"maxDebtEbitda": 4, "maxDebtToEv": 0.6, "minEquityPct": 0.35, "maxPrice": 12000},
+  "tranches": [
+    {"name": "Senior term loan", "amount": 3600, "cashRate": 0.09, "pikRate": 0, "amort": 0.05, "oid": 0.02, "maturity": 7},
+    {"name": "Junior debt", "amount": 1200, "cashRate": 0.04, "pikRate": 0.05, "amort": 0, "oid": 0.03, "maturity": 8}
+  ],
+  "years": [
+    {"growth": 0.05, "margin": 0.12, "daPct": 0.02, "capexPct": 0.03, "nwcPct": 0.12, "initiativeEbitda": 0, "costToAchieve": 80},
+    {"growth": 0.05, "margin": 0.12, "daPct": 0.02, "capexPct": 0.03, "nwcPct": 0.115, "initiativeEbitda": 60, "costToAchieve": 60},
+    {"growth": 0.045, "margin": 0.12, "daPct": 0.02, "capexPct": 0.03, "nwcPct": 0.11, "initiativeEbitda": 120, "costToAchieve": 20},
+    {"growth": 0.04, "margin": 0.12, "daPct": 0.02, "capexPct": 0.03, "nwcPct": 0.11, "initiativeEbitda": 180, "costToAchieve": 0},
+    {"growth": 0.035, "margin": 0.12, "daPct": 0.02, "capexPct": 0.03, "nwcPct": 0.11, "initiativeEbitda": 180, "costToAchieve": 0}
+  ],
+  "sources": [
+    {"id": "training", "location": "All numerical inputs are invented for reproducible model training.", "asOf": "2026-09-27"},
+    {"id": "itc-reference", "location": "equity research report 1.pdf, Shreyansh Jain, business overview and segment / SOTP analysis; qualitative reference only", "asOf": "report snapshot September 4, 2026; not independently verified"},
+    {"id": "cipla-reference", "location": "equity research report 2.pdf, Mohit Shahu, business mix, forecasts and risk / governance; qualitative reference only", "asOf": "report snapshot July 22, 2026; not independently verified"}
+  ],
+  "evidence": {},
+  "memo": {
+    "thesis": "Training hypothesis: acquire a separable consumer platform with recurring demand and controllable working capital. No actual sale process, seller willingness or acquisition financing is established.",
+    "ownership": "Require an executable control acquisition or a defined carve-out perimeter. The ITC reference suggests segment economics deserve separate examination; it does not establish that any segment is for sale. Verify standalone costs, transition services, brand ownership and tax leakage.",
+    "valueCreation": "First 100 days: CFO validates SKU/customer profitability and working-capital baseline; operations lead identifies procurement savings. Y2-Y4 initiative EBITDA ramps to 180 with total implementation spend of 160. These figures are invented hypotheses, not diligence findings. Do not double-count savings in the constant organic margin.",
+    "downside": "Reject price if a five-point growth reduction and three-point margin reduction create a financing gap without a committed remedy. Severe case removes initiatives and adds interest/capex stress. For a pharma analogue, separately test launch delays, plant remediation, product concentration and pricing erosion; regulatory claims in the Cipla reference require primary-source verification.",
+    "exit": "Five-year sale at 6.5x EBITDA, below the 6.67x entry multiple. Identify strategic and sponsor buyers and financing capacity before relying on exit liquidity. No multiple expansion is required by the input assumption; compute whether operating growth and deleveraging actually meet the hurdle.",
+    "recommendation": "HOLD FOR DILIGENCE. Use the maximum-bid calculation as a case-dependent ceiling. Reduce leverage or price if downside covenants fail. Neither source report establishes buyout feasibility or supports a purchase recommendation."
+  },
+  "diligence": [
+    {"question": "Are EBITDA addbacks recurring, cash-backed and independently supportable?", "owner": "Financial diligence lead", "killCriterion": "Unsupported adjustments exceed 5% of normalized EBITDA", "status": "OPEN", "sourceId": ""},
+    {"question": "Can the business be acquired with operational control and a clean perimeter?", "owner": "Deal lead and counsel", "killCriterion": "No seller access, control path, or separable IP/operations", "status": "OPEN", "sourceId": ""},
+    {"question": "Will lenders commit the proposed debt, covenants and cash sweep?", "owner": "Financing lead", "killCriterion": "Downside liquidity gap or covenant breach without committed cure", "status": "OPEN", "sourceId": ""},
+    {"question": "Are savings incremental to the base margin and achievable after costs?", "owner": "Operating partner", "killCriterion": "Benefits require unbudgeted capex or depend on unverified supplier/customer terms", "status": "OPEN", "sourceId": ""},
+    {"question": "Which buyers can acquire the platform at the modeled exit size?", "owner": "Sector lead", "killCriterion": "Exit depends on a single buyer or unsupported premium multiple", "status": "OPEN", "sourceId": ""}
+  ]
+}

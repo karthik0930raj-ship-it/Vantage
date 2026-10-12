@@ -16,7 +16,7 @@ export function explorerMetrics(co){
   const comparable=usable&&previous&&days>=300&&days<=430&&!(co.prov==='LIVE'&&previous.prov==='DEMO');
   return {revenue,income,margin:revenue>0&&income!==null?income/revenue:null,
     growth:comparable&&Number.isFinite(previous.revenue)&&previous.revenue>0&&revenue!==null?revenue/previous.revenue-1:null,
-    period:usable?latest.date:null,source:co.prov==='LIVE'?'LIVE':'DEMO',history};
+    period:usable?latest.date:null,source:co.prov||'UNAVAILABLE',history};
 }
 export function filterCompanies(companies,filters,watch=new Set()){
   const q=filters.query.trim().toLowerCase();
@@ -27,7 +27,7 @@ export function filterCompanies(companies,filters,watch=new Set()){
 }
 const companies=()=>RAW.map(r=>byTicker(r[0]));
 const options=(values,selected)=>values.map(v=>`<option value="${esc(v)}" ${selected===v?'selected':''}>${esc(v)}</option>`).join('');
-const sourceName=co=>co.prov==='LIVE'?(co.source||'Connected provider'):'VANTAGE synthetic provider';
+const sourceName=co=>co.prov==='LIVE'?(co.source||'Connected provider'):co.prov==='DEMO'?'Fictional training':'No financial data loaded';
 const rows=()=>filterCompanies(companies(),state,state.watch);
 
 export function explorerHTML(){
@@ -36,7 +36,7 @@ export function explorerHTML(){
     <div class="explorer-toolbar"><div class="explorer-search"><label for="explorer-query">Find a company</label><input id="explorer-query" data-exp-filter="query" value="${esc(state.query)}" placeholder="Name, ticker, or sector" type="search"></div>
       <div><label for="explorer-sector">Sector</label><select id="explorer-sector" data-exp-filter="sector"><option value="all">All sectors</option>${options([...new Set(RAW.map(r=>r[4]))].sort(),state.sector)}</select></div>
       <div><label for="explorer-country">Country</label><select id="explorer-country" data-exp-filter="country"><option value="all">All countries</option>${options([...new Set(RAW.map(r=>r[3]))].sort(),state.country)}</select></div>
-      <div><label for="explorer-source">Data basis</label><select id="explorer-source" data-exp-filter="source"><option value="all">All sources</option><option value="DEMO" ${state.source==='DEMO'?'selected':''}>Demonstration</option><option value="LIVE" ${state.source==='LIVE'?'selected':''}>Provider data</option></select></div>
+      <div><label for="explorer-source">Data basis</label><select id="explorer-source" data-exp-filter="source"><option value="all">All sources</option><option value="UNAVAILABLE" ${state.source==='UNAVAILABLE'?'selected':''}>Unavailable</option><option value="DEMO" ${state.source==='DEMO'?'selected':''}>Demonstration</option><option value="LIVE" ${state.source==='LIVE'?'selected':''}>Provider data</option></select></div>
       <button class="exp-reset" data-exp-action="reset">Reset filters</button></div>
     <div class="explorer-status"><span id="explorer-count" role="status" aria-live="polite"></span><button data-exp-action="saved" aria-pressed="${state.saved}">Watchlist <span id="watch-count">${state.watch.size}</span></button><button data-exp-action="export">Export results <span aria-hidden="true">↗</span></button></div>
     <div class="explorer-grid"><div class="explorer-main"><div class="map-heading"><div><h3>Growth & profitability</h3><p>Annual revenue growth against net income margin</p></div><div class="view-switch" aria-label="Explorer view"><button data-exp-view="map" aria-pressed="${state.view==='map'}">Map</button><button data-exp-view="table" aria-pressed="${state.view==='table'}">Table</button></div></div>
@@ -80,7 +80,7 @@ function detailHTML(co){
     <div class="issuer-monogram" aria-hidden="true">${esc(co.ticker.slice(0,2))}</div><p class="detail-ticker">${esc(co.exch)} : ${esc(co.ticker)}</p><h3>${esc(co.name)}</h3><p class="detail-classification">${esc(co.sector)} · ${esc(co.country)}</p>
     <dl class="detail-metrics"><div><dt>Annual revenue</dt><dd>${fM(m.revenue,co.cur)}</dd></div><div><dt>Revenue growth</dt><dd>${fP(m.growth)}</dd></div><div><dt>Net income</dt><dd>${fM(m.income,co.cur)}</dd></div><div><dt>Net margin</dt><dd>${fP(m.margin)}</dd></div></dl>
     <div class="detail-history"><h4>Revenue history <span>${esc(co.cur)} · annual</span></h4>${historyHTML(co,m)}</div>
-    <details class="evidence-details"><summary>Source & calculation notes</summary><dl><div><dt>Source</dt><dd>${esc(sourceName(co))}</dd></div><div><dt>Annual period ending</dt><dd>${m.period||'Unavailable'}</dd></div><div><dt>Readiness</dt><dd>${m.source==='DEMO'?'Synthetic illustration. Not investment-ready.':'Provider-delivered. Filing verification required.'}</dd></div></dl><p>Growth = annual revenue / prior annual revenue − 1. Net margin = annual net income / revenue. Missing or noncomparable periods are not estimated. Monetary values remain in the issuer’s currency.</p></details>
+    <details class="evidence-details"><summary>Source & calculation notes</summary><dl><div><dt>Source</dt><dd>${esc(sourceName(co))}</dd></div><div><dt>Annual period ending</dt><dd>${m.period||'Unavailable'}</dd></div><div><dt>Readiness</dt><dd>${m.source==='DEMO'?'Synthetic illustration. Not investment-ready.':m.source==='LIVE'?'Provider-delivered. Filing verification required.':'Unavailable. Load source-backed financial data.'}</dd></div></dl><p>Growth = annual revenue / prior annual revenue − 1. Net margin = annual net income / revenue. Missing or noncomparable periods are not estimated. Monetary values remain in the issuer’s currency.</p></details>
     <div class="detail-next"><h4>Next diligence step</h4><p>${m.source==='DEMO'?'Connect reported financials before interpreting this company’s metrics.':'Reconcile the annual period to filings before comparing valuation.'}</p></div>
     <button class="abtn pri detail-open" data-open="${esc(co.ticker)}">Open research workspace <span aria-hidden="true">↗</span></button>`;
 }

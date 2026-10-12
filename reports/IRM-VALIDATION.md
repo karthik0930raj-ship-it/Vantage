@@ -1,34 +1,19 @@
-# IRM validation — Stage 1: construct validity (2026-09-27)
+# IRM validation status — no validity established
 
-**Scope.** The full IRM decision pipeline ran on 5 live real-company datasets (FMP statements + SEC-consistent fiscal years). This study tests whether the framework's scores co-vary with independent risk proxies. It is NOT an outcome backtest: outcome validation requires point-in-time financials and subsequent-return data that current sources do not provide (IRM §16.3).
+Status at 2026-09-30: **NO RATING — generic defaults; company-calibrated underwriting required.** No real second-human review, independent financial-model replication or out-of-sample outcome validation has been completed.
 
-| Ticker | R_idx | D | ER_base | ER_req | Rating | Triggers | Net debt/EBITDA | Beta | NI vol | FCF margin | Gate |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| MSFT | 0.59 | 2.22 | -11.8% | 17.6% | AVOID / UNDERWEIGHT | 1/7 | 0.52 | 1.108 | 0.116 | 0.196 | clear |
-| AAPL | 0.52 | 2.22 | -36.1% | 15.9% | AVOID / UNDERWEIGHT | 1/7 | 0.53 | 1.085 | 0.092 | 0.223 | clear |
-| NVDA | 0.48 | 5.34 | -5.3% | 57.6% | HOLD / AVOID | 2/7 | 0.01 | 2.217 | 2.402 | 0.038 | clear |
-| GOOGL | 0.48 | 2.83 | -22.0% | 26.0% | AVOID / UNDERWEIGHT | 1/7 | 0.16 | 1.225 | 0.227 | 0.166 | clear |
-| META | 0.48 | 4.25 | -18.2% | 45.4% | AVOID / UNDERWEIGHT | 2/7 | 0.46 | 1.243 | 0.452 | 0.195 | clear |
-
-## Rank correlations (Spearman, small-sample — direction matters more than significance)
-
-| Relationship | ρ | Reading |
+| Evidence | Status | What it establishes |
 |---|---|---|
-| R_idx vs leverage (ND/EBITDA) | 0.90 | scores rise with leverage as designed |
-| R_idx vs beta | -0.80 | weak/absent — R_idx is built from fundamentals, not price risk; orthogonality is acceptable |
-| R_idx vs earnings volatility | -0.80 | weak — register rows are heuristic, see improvements |
-| ER_base vs leverage | -0.60 | expected: levered names show lower DCF expected returns at market prices |
-| ER_base vs earnings volatility | 0.70 | weak |
+| Financial regression and browser tests | Passed for specified checks | Implementation behavior, not investment usefulness |
+| SHA-256 and HMAC checks against Node crypto | Passed after correcting length encoding and replacing concatenated hashing | Standard digest/MAC arithmetic, not reviewer identity |
+| Original five-name cross-section | WITHDRAWN | Nothing about construct or predictive validity; fiscal matching/dividend-unit defects and heuristic circularity invalidate the original interpretation |
+| Corrected exploratory provider script | Available; fresh study not run | Future author-run diagnostics remain exploratory |
+| Independent second-person case review | NOT PERFORMED | Exact-state packet and empty response template are prepared |
+| Prospective captures | Started with an artifact archive and seven failed/ineligible provider attempts | Captured bytes and operational failures, not usable financial observations |
+| Matured independent outcome dataset | Not available | No rating or Kelly calibration |
 
-## Exclusions (engine guards fired, recorded not hidden)
+The original table is preserved in [the withdrawn archive](archive/IRM-DIAGNOSTICS-2026-09-27-WITHDRAWN.md), not presented as current issuer recommendations. Future exploratory runs write separate timestamped reports and cannot overwrite this status page.
 
-- INTC: Gordon terminal blocked — negative terminal FCFF (the guard working as designed).
-- AMD: incomplete operating inputs — negative pre-tax income makes the statutory tax rate undefined.
+The [prospective protocol](../docs/OUTCOME-STUDY-PROTOCOL.md) freezes coverage, retains failures, distinguishes capture time from historical availability and requires independent replication, benchmarks, time-separated holdouts and matured outcome labels. The first capture is [2026-09-30 at 08:16 UTC](../snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json); its SHA-256 sidecar is stored alongside it. None of its provider observations is admitted to an outcome study.
 
-## Caveat on ratings
-
-All ER_base figures come from GENERIC data-anchored defaults (peer-anchored exit, rf-anchored terminal growth), not company-calibrated underwriting. That these mega-caps price below generic-model value is a calibration finding about the defaults, not an investment conclusion — exactly why the framework separates calculation from judgment.
-
-## Verdict
-
-This study establishes **construct validity only**: 5 companies, cross-sectional, single period. The thresholds remain uncalibrated against outcomes. Next stages, in order: (1) assemble point-in-time financial snapshots and run the same pipeline as-of historical dates; (2) measure subsequent 12-month drawdowns and defaults against the trigger set T; (3) recalibrate the bands. Until then the framework is a documented, tested process — not a validated rating model.
+Read the [MSFT terminal exception report](MSFT-TERMINAL-REVIEW.md) and [critical-review change record](../docs/CRITICAL-REVIEW-FIXES.md). A recorded name, local hash chain or HMAC does not prove that an independent human performed financial diligence.

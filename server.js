@@ -13,6 +13,7 @@ try {
 
 const http = require('http');
 const {number: dataNumber, padHistory, matchPeriod, trailingFour, stampCompany} = require('./lib/data-quality.cjs');
+const recordObservation=require('./lib/observation-recorder.cjs').createObservationRecorder(__dirname);
 
 const NVIDIA_BASE = process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1';
 const NVIDIA_KEY  = process.env.NVIDIA_API_KEY;            // <-- set via env, never in code
@@ -62,7 +63,7 @@ function limited(ip) {
 /* =====================================================================
    Market Data Provider Chain (FMP, Finnhub, Alpha Vantage, Polygon.io)
    ===================================================================== */
-const envKeyCache = {}; // cache both hits and misses: no .env re-read per lookup
+const envKeyCache = {}; // Cache configured values only; a newly added key must be discoverable.
 function getEnvKey(name) {
   if (name in envKeyCache) return envKeyCache[name];
   if (process.env[name] && process.env[name].trim()) return envKeyCache[name] = process.env[name].trim();
@@ -79,7 +80,7 @@ function getEnvKey(name) {
       }
     }
   } catch {}
-  return envKeyCache[name] = '';
+  return '';
 }
 
 function getFmpKey() {
@@ -108,12 +109,18 @@ function recordFmpCall() {
 }
 
 const fmpCache = new Map();
+const fmpResponseEvidence = new WeakMap();
+function fmpEvidence(data, fetchedAt, stale = false, upstreamError = null) {
+  const evidence={fetchedAt:new Date(fetchedAt).toISOString(),stale,cacheAgeMs:Math.max(0,Date.now()-fetchedAt),upstreamError};
+  if(data&&typeof data==='object')fmpResponseEvidence.set(data,evidence);
+  return data;
+}
 
 async function fmpFetch(url, ttlMs) {
   const now = Date.now();
   const cached = fmpCache.get(url);
   if (cached && (now - cached.timestamp < cached.ttl)) {
-    return cached.data;
+    return fmpEvidence(cached.data,cached.timestamp);
   }
 
   const key = getFmpKey();
@@ -133,7 +140,7 @@ async function fmpFetch(url, ttlMs) {
       console.warn(`[FMP API] Rate limit (429) hit for ${url}`);
       if (cached && cached.data) {
         console.warn(`[FMP API] Serving stale cache for ${url}`);
-        return cached.data;
+        return fmpEvidence(cached.data,cached.timestamp,true,'HTTP 429');
       }
       const err = new Error('FMP_RATE_LIMITED');
       err.status = 429;
@@ -143,19 +150,20 @@ async function fmpFetch(url, ttlMs) {
       console.warn(`[FMP API] Upstream error ${res.status} for ${url}`);
       if (cached && cached.data) {
         console.warn(`[FMP API] Serving stale cache for ${url}`);
-        return cached.data;
+        return fmpEvidence(cached.data,cached.timestamp,true,`HTTP ${res.status}`);
       }
       const err = new Error('FMP_UPSTREAM_ERROR');
       err.status = res.status;
       throw err;
     }
     const data = await res.json();
-    fmpCache.set(url, { data, timestamp: now, ttl: ttlMs });
-    return data;
+    const fetchedAt=Date.now();
+    fmpCache.set(url, { data, timestamp: fetchedAt, ttl: ttlMs });
+    return fmpEvidence(data,fetchedAt);
   } catch (err) {
     if (cached && cached.data) {
       console.warn(`[FMP API] Serving stale cache for ${url} due to error: ${err.message}`);
-      return cached.data;
+      return fmpEvidence(cached.data,cached.timestamp,true,err.message);
     }
     throw err;
   }
@@ -191,6 +199,10 @@ function normalizeSector(sec) {
   if (/it services|consulting/i.test(sec)) return 'IT Services';
   return sec;
 }
+function quoteTimestamp(value){
+  const ms=typeof value==='number'?(value<1e12?value*1000:value):typeof value==='string'?Date.parse(value):NaN;
+  return Number.isFinite(ms)?new Date(ms).toISOString():null;
+}
 
 async function getNormalizedCompany(ticker) {
   // Parallel fetch: quotes 60s, profile & statements 24h
@@ -210,6 +222,11 @@ async function getNormalizedCompany(ticker) {
   }
 
   const prof = profileRes[0];
+  const rawRetrievals=Object.fromEntries(Object.entries({profile:profileRes,quote:quoteRes,income:incRes,balance:bsRes,cashflow:cfRes,quarters:quarterRes}).map(([key,data])=>[key,fmpResponseEvidence.get(data)||null]));
+  const quoteEvidence=Array.isArray(quoteRes)&&quoteRes[0]?.price!=null?rawRetrievals.quote:rawRetrievals.profile;
+  const financialEvidence=['income','balance','cashflow',...(Array.isArray(quarterRes)&&quarterRes.length>=4?['quarters']:[])].map(k=>rawRetrievals[k]).filter(Boolean);
+  const financialsRetrievedAt=financialEvidence.length?financialEvidence.map(e=>e.fetchedAt).sort()[0]:null;
+  const quoteStale=quoteEvidence?.stale===true,financialsStale=financialEvidence.some(e=>e.stale);
   const quote = (Array.isArray(quoteRes) && quoteRes.length > 0) ? quoteRes[0] : {};
   const incArr = Array.isArray(incRes) ? incRes : [];
   const bsArr = Array.isArray(bsRes) ? bsRes : [];
@@ -280,11 +297,12 @@ async function getNormalizedCompany(ticker) {
   const daPct = latestHist.da != null && latestHist.revenue>0 ? latestHist.da / latestHist.revenue : null;
   const capexPct = latestHist.capex != null && latestHist.revenue>0 ? latestHist.capex / latestHist.revenue : null;
 
-  let tax = 0.25;
+  let tax = null;
   const inc0 = incArr[0] || {};
-  if (inc0.incomeBeforeTax && inc0.incomeTaxExpense && inc0.incomeBeforeTax > 0) {
+  const latestBs=matchPeriod(bsArr,inc0),latestCf=matchPeriod(cfArr,inc0);
+  if (Number.isFinite(inc0.incomeBeforeTax) && Number.isFinite(inc0.incomeTaxExpense) && inc0.incomeBeforeTax > 0) {
     const tRate = inc0.incomeTaxExpense / inc0.incomeBeforeTax;
-    if (tRate > 0 && tRate < 0.5) tax = tRate;
+    if (tRate >= 0 && tRate < 1) tax = tRate;
   }
 
   const price = quote.price != null ? quote.price : (prof.price != null ? prof.price : 0);
@@ -303,12 +321,12 @@ async function getNormalizedCompany(ticker) {
   hi52 = hi52 != null ? hi52 : null;
   lo52 = lo52 != null ? lo52 : null;
 
-  const beta = prof.beta != null ? prof.beta : 1.0;
+  const beta = dataNumber(prof.beta);
   let shares = quote.sharesOutstanding != null
     ? quote.sharesOutstanding
     : (inc0.weightedAverageShsOut != null
       ? inc0.weightedAverageShsOut
-      : ((prof.marketCap || prof.mktCap) && price > 0 ? (prof.marketCap || prof.mktCap) / price : 1e7));
+      : ((prof.marketCap || prof.mktCap) && price > 0 ? (prof.marketCap || prof.mktCap) / price : null));
   let sharesDil = inc0.weightedAverageShsOutDil != null ? inc0.weightedAverageShsOutDil : null;
 
   const debt = latestHist.debt;
@@ -333,28 +351,31 @@ async function getNormalizedCompany(ticker) {
     hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
     lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
     beta: prof.beta != null ? 'REPORTED' : 'UNAVAILABLE',
-    shares: quote.sharesOutstanding != null || inc0.weightedAverageShsOut != null ? 'REPORTED' : 'CALC',
+    tax:tax!=null?'CALC':'UNAVAILABLE',
+    daPct:daPct!=null?'CALC':'UNAVAILABLE',
+    capexPct:capexPct!=null?'CALC':'UNAVAILABLE',
+    shares: shares == null ? 'UNAVAILABLE' : quote.sharesOutstanding != null || inc0.weightedAverageShsOut != null ? 'REPORTED' : 'CALC',
     sharesDil: inc0.weightedAverageShsOutDil != null ? 'REPORTED' : 'CALC',
     divYield: lastDiv != null ? 'CALC' : 'UNAVAILABLE',
     ceo: prof.ceo ? 'REPORTED' : 'UNAVAILABLE',
     employees: prof.fullTimeEmployees ? 'REPORTED' : 'UNAVAILABLE',
-    debt: (bsArr[0]?.totalDebt != null) ? 'REPORTED' : 'CALC',
-    shortDebt: (bsArr[0]?.shortTermDebt != null) ? 'REPORTED' : 'CALC',
-    longDebt: (bsArr[0]?.longTermDebt != null) ? 'REPORTED' : 'CALC',
-    cash: (bsArr[0]?.cashAndCashEquivalents != null) ? 'REPORTED' : 'UNAVAILABLE',
-    restrictedCash: (bsArr[0]?.restrictedCash != null || bsArr[0]?.restrictedCashAndCashEquivalents != null) ? 'REPORTED' : 'CALC',
-    unrestrictedCash: (bsArr[0]?.cashAndCashEquivalents != null) ? 'REPORTED' : 'CALC',
+    debt: (latestBs.totalDebt != null) ? 'REPORTED' : 'CALC',
+    shortDebt: (latestBs.shortTermDebt != null) ? 'REPORTED' : 'UNAVAILABLE',
+    longDebt: (latestBs.longTermDebt != null) ? 'REPORTED' : 'UNAVAILABLE',
+    cash: (latestBs.cashAndCashEquivalents != null) ? 'REPORTED' : latestBs.cashAndShortTermInvestments!=null?'REPORTED':'UNAVAILABLE',
+    restrictedCash: (latestBs.restrictedCash != null || latestBs.restrictedCashAndCashEquivalents != null) ? 'REPORTED' : 'UNAVAILABLE',
+    unrestrictedCash: Number.isFinite(latestHist.unrestrictedCash)?'CALC':'UNAVAILABLE',
     revenue: (inc0.revenue != null) ? 'REPORTED' : 'UNAVAILABLE',
     ebitda: (inc0.ebitda != null) ? 'REPORTED' : 'CALC',
-    da: (cfArr[0]?.depreciationAndAmortization != null || inc0.depreciationAndAmortization != null) ? 'REPORTED' : 'CALC',
+    da: (latestCf.depreciationAndAmortization != null || inc0.depreciationAndAmortization != null) ? 'REPORTED' : 'UNAVAILABLE',
     ebit: (inc0.operatingIncome != null) ? 'REPORTED' : 'CALC',
     interest: (inc0.interestExpense != null) ? 'REPORTED' : 'UNAVAILABLE',
     netIncome: (inc0.netIncome != null) ? 'REPORTED' : 'UNAVAILABLE',
-    capex: (cfArr[0]?.capitalExpenditure != null) ? 'REPORTED' : 'CALC',
-    cfo: (cfArr[0]?.netCashProvidedByOperatingActivities != null) ? 'REPORTED' : 'CALC',
-    assets: (bsArr[0]?.totalAssets != null) ? 'REPORTED' : 'CALC',
-    liab: (bsArr[0]?.totalLiabilities != null) ? 'REPORTED' : 'CALC',
-    equity: (bsArr[0]?.totalStockholdersEquity != null) ? 'REPORTED' : 'CALC',
+    capex: (latestCf.capitalExpenditure != null) ? 'REPORTED' : 'UNAVAILABLE',
+    cfo: (latestCf.netCashProvidedByOperatingActivities != null) ? 'REPORTED' : 'UNAVAILABLE',
+    assets: (latestBs.totalAssets != null) ? 'REPORTED' : 'UNAVAILABLE',
+    liab: (latestBs.totalLiabilities != null) ? 'REPORTED' : 'UNAVAILABLE',
+    equity: (latestBs.totalStockholdersEquity != null) ? 'REPORTED' : 'UNAVAILABLE',
     ltm: 'CALC',
     marketCap: 'CALC',
     enterpriseValue: 'CALC',
@@ -376,6 +397,12 @@ async function getNormalizedCompany(ticker) {
     sector: sector,
     cur: cur,
     prov: 'LIVE',
+    rawRetrievals,
+    quoteRetrievedAt:quoteEvidence?.fetchedAt||null,
+    quoteAsOf:quoteTimestamp(quote.timestamp),
+    financialsRetrievedAt,
+    quoteStale,financialsStale,
+    stale:Object.values(rawRetrievals).some(e=>e?.stale),
     source: 'fmp',
     sources: { quote: 'fmp', profile: 'fmp', financials: 'fmp' },
     provMap: provMap,
@@ -483,10 +510,10 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
 
   const price = quote.c || quote.pc || 0;
   const chg = quote.d != null ? quote.d : 0;
-  const hi52 = metrics['52WeekHigh'] || quote.h || null;
-  const lo52 = metrics['52WeekLow'] || quote.l || null;
-  const beta = metrics.beta != null ? metrics.beta : 1.0;
-  const shares = (profile.shareOutstanding ? profile.shareOutstanding * 1e6 : 0) || 1e7;
+  const hi52 = metrics['52WeekHigh'] || null;
+  const lo52 = metrics['52WeekLow'] || null;
+  const beta = dataNumber(metrics.beta);
+  const shares = (profile.shareOutstanding ? profile.shareOutstanding * 1e6 : 0) || null;
   const sharesDil = null;
   const divYield = (metrics.dividendYieldIndicatedAnnual != null && metrics.dividendYieldIndicatedAnnual > 0)
     ? metrics.dividendYieldIndicatedAnnual / 100
@@ -500,18 +527,18 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
   const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
   const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
   const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
-  const tax = hasCachedFinancials ? cachedFinancials.tax : 0.25;
-  const daPct = hasCachedFinancials ? cachedFinancials.daPct : 0.06;
-  const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : 0.06;
+  const tax = hasCachedFinancials ? cachedFinancials.tax : null;
+  const daPct = hasCachedFinancials ? cachedFinancials.daPct : null;
+  const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : null;
 
   const provMap = {
     price: 'REPORTED',
     chg: 'REPORTED',
     vol: 'UNAVAILABLE',
-    hi52: 'REPORTED',
-    lo52: 'REPORTED',
-    beta: 'REPORTED',
-    shares: profile.shareOutstanding ? 'REPORTED' : 'CALC',
+    hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    beta: beta!=null?'REPORTED':'UNAVAILABLE',
+    shares: shares != null ? 'REPORTED' : 'UNAVAILABLE',
     sharesDil: 'CALC',
     divYield: divYield ? 'REPORTED' : 'UNAVAILABLE',
     ceo: 'UNAVAILABLE',
@@ -543,6 +570,7 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
     cur: cur,
     prov: 'LIVE',
     source: 'finnhub',
+    quoteAsOf:quoteTimestamp(quote.t),
     sources: {
       quote: 'finnhub',
       profile: 'finnhub',
@@ -658,8 +686,8 @@ async function fetchAlphaVantageCompany(ticker) {
   const vol = parseInt(gQuote['06. volume'], 10) || 0;
   const hi52 = parseFloat(overview['52WeekHigh']) || null;
   const lo52 = parseFloat(overview['52WeekLow']) || null;
-  const beta = parseFloat(overview['Beta']) || 1.0;
-  const shares = parseFloat(overview['SharesOutstanding']) || 1e7;
+  const beta = dataNumber(overview.Beta);
+  const shares = parseFloat(overview['SharesOutstanding']) || null;
   const sharesDil = null;
   const divYield = parseFloat(overview['DividendYield']) || 0;
 
@@ -743,10 +771,10 @@ async function fetchAlphaVantageCompany(ticker) {
     price: 'REPORTED',
     chg: 'REPORTED',
     vol: 'REPORTED',
-    hi52: 'REPORTED',
-    lo52: 'REPORTED',
-    beta: 'REPORTED',
-    shares: 'REPORTED',
+    hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    beta: beta!=null?'REPORTED':'UNAVAILABLE',
+    shares: shares != null ? 'REPORTED' : 'UNAVAILABLE',
     sharesDil: 'CALC',
     divYield: divYield ? 'REPORTED' : 'UNAVAILABLE',
     ceo: 'UNAVAILABLE',
@@ -787,6 +815,7 @@ async function fetchAlphaVantageCompany(ticker) {
     cur: cur,
     prov: 'LIVE',
     source: 'alphavantage',
+    quoteAsOf:quoteTimestamp(gQuote['07. latest trading day']),
     sources: { quote: 'alphavantage', profile: 'alphavantage', financials: 'alphavantage' },
     provMap: provMap,
     description: overview.Description || `${overview.Name || tk} is a publicly traded company in the ${sector} sector.`,
@@ -801,7 +830,7 @@ async function fetchAlphaVantageCompany(ticker) {
     hi52: hi52,
     lo52: lo52,
     beta: beta,
-    tax: 0.25,
+    tax: null,
     daPct: daPct,
     capexPct: capexPct,
     shares: shares,
@@ -899,9 +928,9 @@ async function fetchPolygonCompany(ticker, cachedFinancials) {
   const price = bar.c || 0;
   const chg = (bar.c && bar.o) ? (bar.c - bar.o) : 0;
   const vol = bar.v || 0;
-  const hi52 = bar.h || null;
-  const lo52 = bar.l || null;
-  const shares = details.weighted_shares_outstanding || details.share_class_shares_outstanding || 1e7;
+  const hi52 = null; // Previous-session high is not a 52-week high.
+  const lo52 = null;
+  const shares = details.weighted_shares_outstanding || details.share_class_shares_outstanding || null;
   const sharesDil = null;
   const cur = details.currency_name ? details.currency_name.toUpperCase() : 'USD';
   const sector = (cachedFinancials && cachedFinancials.sector) || 'UNAVAILABLE'; // quote-only fallback: never invent a sector
@@ -911,18 +940,18 @@ async function fetchPolygonCompany(ticker, cachedFinancials) {
   const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
   const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
   const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
-  const tax = hasCachedFinancials ? cachedFinancials.tax : 0.25;
-  const daPct = hasCachedFinancials ? cachedFinancials.daPct : 0.06;
-  const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : 0.06;
+  const tax = hasCachedFinancials ? cachedFinancials.tax : null;
+  const daPct = hasCachedFinancials ? cachedFinancials.daPct : null;
+  const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : null;
 
   const provMap = {
     price: 'REPORTED',
     chg: 'REPORTED',
     vol: 'REPORTED',
-    hi52: 'REPORTED',
-    lo52: 'REPORTED',
+    hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
     beta: 'UNAVAILABLE',
-    shares: shares ? 'REPORTED' : 'CALC',
+    shares: shares != null ? 'REPORTED' : 'UNAVAILABLE',
     sharesDil: 'CALC',
     divYield: 'UNAVAILABLE',
     ceo: 'UNAVAILABLE',
@@ -954,6 +983,7 @@ async function fetchPolygonCompany(ticker, cachedFinancials) {
     cur: cur,
     prov: 'LIVE',
     source: 'polygon',
+    quoteAsOf:quoteTimestamp(bar.t),
     sources: {
       quote: 'polygon',
       profile: 'polygon',
@@ -969,7 +999,7 @@ async function fetchPolygonCompany(ticker, cachedFinancials) {
     vol: vol,
     hi52: hi52,
     lo52: lo52,
-    beta: 1.0,
+    beta: null,
     tax: tax,
     daPct: daPct,
     capexPct: capexPct,
@@ -1068,26 +1098,20 @@ async function fetchTiingoCompany(ticker, cachedFinancials) {
   const chg = latest.open ? (latest.close - latest.open) : 0;
   const vol = latest.volume || 0;
 
-  let hi52 = price * 1.2;
-  let lo52 = price * 0.8;
-  if (prices.length > 0) {
-    const highs = prices.map(p => p.high || p.close).filter(Boolean);
-    const lows = prices.map(p => p.low || p.close).filter(Boolean);
-    if (highs.length) hi52 = Math.max(...highs);
-    if (lows.length) lo52 = Math.min(...lows);
-  }
+  const hi52 = null; // No verified complete 52-week window.
+  const lo52 = null;
 
   const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && cachedFinancials.hist[4]?.revenue > 0;
   const hist = hasCachedFinancials ? cachedFinancials.hist : [];
   const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
   const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
   const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
-  const shares = (hasCachedFinancials && cachedFinancials.shares) ? cachedFinancials.shares : 1e7;
+  const shares = (hasCachedFinancials && cachedFinancials.shares) ? cachedFinancials.shares : null;
   const sharesDil = null;
-  const beta = (hasCachedFinancials && cachedFinancials.beta) ? cachedFinancials.beta : 1.0;
-  const tax = (hasCachedFinancials && cachedFinancials.tax) ? cachedFinancials.tax : 0.25;
-  const daPct = (hasCachedFinancials && cachedFinancials.daPct) ? cachedFinancials.daPct : 0.03;
-  const capexPct = (hasCachedFinancials && cachedFinancials.capexPct) ? cachedFinancials.capexPct : 0.04;
+  const beta = hasCachedFinancials ? cachedFinancials.beta : null;
+  const tax = hasCachedFinancials ? cachedFinancials.tax : null;
+  const daPct = hasCachedFinancials ? cachedFinancials.daPct : null;
+  const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : null;
   const cur = 'USD';
   const sector = (cachedFinancials && cachedFinancials.sector) || 'UNAVAILABLE'; // quote-only fallback: never invent a sector
 
@@ -1095,10 +1119,10 @@ async function fetchTiingoCompany(ticker, cachedFinancials) {
     price: 'REPORTED',
     chg: 'REPORTED',
     vol: 'REPORTED',
-    hi52: 'REPORTED',
-    lo52: 'REPORTED',
-    beta: hasCachedFinancials ? 'REPORTED' : 'CALC',
-    shares: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
+    beta: hasCachedFinancials ? (cachedFinancials.provMap?.beta||'UNAVAILABLE') : 'UNAVAILABLE',
+    shares: shares != null ? (cachedFinancials.provMap?.shares||'UNAVAILABLE') : 'UNAVAILABLE',
     sharesDil: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
     divYield: 'UNAVAILABLE',
     ceo: 'UNAVAILABLE',
@@ -1130,6 +1154,7 @@ async function fetchTiingoCompany(ticker, cachedFinancials) {
     cur: cur,
     prov: 'LIVE',
     source: 'tiingo',
+    quoteAsOf:quoteTimestamp(latest.date),
     sources: {
       quote: 'tiingo',
       profile: 'tiingo',
@@ -1288,16 +1313,48 @@ const PROVIDERS = [
 
 const companyCache = new Map();
 const COMPANY_CACHE_TTL = 60_000;
+function composeProviderEvidence(payload,provider,cached,receivedAt){
+  const data={...payload,provMap:{...payload.provMap}};
+  data.quoteRetrievedAt=data.quoteRetrievedAt||new Date(receivedAt).toISOString();
+  data.rawRetrievals={...data.rawRetrievals};
+  if(!provider.financials){
+    const inherited=data.hist?.[4]?.revenue>0&&cached;
+    data.financialsRetrievedAt=inherited?(cached.financialsRetrievedAt||cached.retrievedAt||null):null;
+    const financialTime=Date.parse(data.financialsRetrievedAt);
+    data.financialsStale=Boolean(inherited&&(cached.financialsStale||!Number.isFinite(financialTime)||receivedAt-financialTime>86400000));
+    data.quoteStale=false;
+    data.stale=data.financialsStale;
+    data.sources={...data.sources,financials:inherited?(cached.sources?.financials||cached.source):'none'};
+    if(inherited){
+      for(const key of ['income','balance','cashflow','quarters'])if(cached.rawRetrievals?.[key]){
+        const e=cached.rawRetrievals[key],age=Math.max(0,receivedAt-Date.parse(e.fetchedAt));
+        data.rawRetrievals[key]={...e,cacheAgeMs:age,stale:e.stale||age>86400000};
+      }
+      for(const key of ['debt','cash','shortDebt','longDebt','restrictedCash','unrestrictedCash','revenue','ebitda','da','ebit','interest','netIncome','capex','cfo','assets','liab','equity','ltm','tax','daPct','capexPct'])data.provMap[key]=cached.provMap?.[key]||'UNAVAILABLE';
+    }
+  }else if(!data.financialsRetrievedAt&&Number.isFinite(data.hist?.[4]?.revenue)){
+    data.financialsRetrievedAt=new Date(receivedAt).toISOString();
+  }
+  if(!data.rawRetrievals.quote)data.rawRetrievals.quote={fetchedAt:data.quoteRetrievedAt,stale:Boolean(data.quoteStale),cacheAgeMs:Math.max(0,receivedAt-Date.parse(data.quoteRetrievedAt)),upstreamError:null};
+  if(data.stale){
+    const oldTimes=Object.values(data.rawRetrievals).filter(e=>e?.stale).map(e=>Date.parse(e.fetchedAt));
+    if(data.financialsStale)oldTimes.push(Date.parse(data.financialsRetrievedAt));
+    data.staleAge=Math.round(Math.max(0,...oldTimes.filter(Number.isFinite).map(t=>receivedAt-t))/1000);
+    data.staleReason=data.financialsStale?'Financial source cache expired or its original retrieval time is unavailable.':'Provider returned expired cached source data.';
+  }
+  return data;
+}
 
 async function getCompanyFromChain(ticker) {
   const tk = ticker.toUpperCase();
   const now = Date.now();
   const cached = companyCache.get(tk);
   if (cached && (now - cached.timestamp < cached.ttl)) {
-    return cached.data;
+    return {...cached.data,responseDeliveredAt:new Date(now).toISOString()};
   }
 
   const attempts = [];
+  let staleCandidate=null;
   for (const provider of PROVIDERS) {
     if (!provider.configured()) {
       attempts.push({ id: provider.id, status: 'SKIPPED_NOT_CONFIGURED' });
@@ -1319,15 +1376,16 @@ async function getCompanyFromChain(ticker) {
 
     try {
       const payload = await provider.fetchCompany(tk, cached?.data);
-      const data = payload && payload.ticker ? stampCompany(payload) : payload;
+      const data = payload && payload.ticker ? stampCompany(composeProviderEvidence(payload,provider,cached?.data,Date.now())) : payload;
       if (data && data.ticker) {
-        provider.recordSuccess();
         data.source = provider.id;
         data.sources = data.sources || {
           quote: provider.id,
           profile: provider.id,
           financials: provider.financials ? provider.id : (cached?.data?.sources?.financials || 'none')
         };
+        if(data.stale){provider.recordError('STALE_PROVIDER_CACHE');attempts.push({id:provider.id,status:'STALE_PROVIDER_CACHE'});staleCandidate=staleCandidate||data;continue;}
+        provider.recordSuccess();
         companyCache.set(tk, { data, timestamp: now, ttl: COMPANY_CACHE_TTL });
         return data;
       }
@@ -1339,12 +1397,13 @@ async function getCompanyFromChain(ticker) {
     }
   }
 
+  if(staleCandidate)return{...staleCandidate,responseDeliveredAt:new Date().toISOString()};
   // Stale cache fallback if all live providers fail
   if (cached && cached.data) {
     console.warn(`[Provider Chain] Serving stale cache for ${tk} (${Math.round((now - cached.timestamp)/1000)}s old)`);
     cached.data.stale = true;
     cached.data.staleAge = Math.round((now - cached.timestamp) / 1000);
-    return cached.data;
+    return {...cached.data,responseDeliveredAt:new Date(now).toISOString()};
   }
 
   const err = new Error('ALL_PROVIDERS_FAILED');
@@ -2077,7 +2136,7 @@ async function _fetchEstimatesUpstream(tk, key) {
 
   // Filter to forward years only, take first 3
   const todayStr = new Date().toISOString().slice(0, 10);
-  const forward = rawBody.filter(e => e.date > todayStr).slice(0, 3);
+  const forward = rawBody.filter(e => e.date > todayStr).sort((a,b)=>a.date.localeCompare(b.date)).slice(0, 3);
 
   if (forward.length === 0) {
     const body = { error: 'NO_COVERAGE', reason: `No forward analyst estimates for ${tk} on FMP`, ticker: tk };
@@ -2140,6 +2199,7 @@ async function _fetchEstimatesUpstream(tk, key) {
   const body = {
     ticker: tk,
     source: 'fmp',
+    currency: forward.every(e => (e.reportedCurrency || e.currency) === (forward[0].reportedCurrency || forward[0].currency)) ? (forward[0].reportedCurrency || forward[0].currency || null) : null,
     lastUpdated: new Date(now).toISOString(),
     stale: false,
     ageMin: 0,
@@ -2418,7 +2478,7 @@ const server = http.createServer(async (req, res) => {
     try {
       const normalized = await getCompanyFromChain(ticker);
       res.writeHead(200, cors);
-      return res.end(JSON.stringify(normalized));
+      return res.end(JSON.stringify({...normalized,observation:recordObservation(normalized)}));
     } catch (err) {
       if (err.message === 'NOT_FOUND' || err.status === 404) {
         res.writeHead(404, cors);

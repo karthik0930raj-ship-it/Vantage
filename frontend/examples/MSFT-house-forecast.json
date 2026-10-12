@@ -1,0 +1,26 @@
+{
+  "provenance":"HOUSE ASSUMPTIONS — forward estimates, not company actuals or consensus",
+  "horizonYears":10,
+  "segmentGrowth":[[0.12,0.11,0.10,0.09,0.08,0.07,0.06,0.05,0.04,0.03],[0.30,0.26,0.22,0.18,0.15,0.12,0.10,0.08,0.06,0.04],[-0.08,0,0.03,0.03,0.03,0.03,0.03,0.03,0.03,0.03]],
+  "segmentEbitMargins":[[0.59,0.595,0.60,0.60,0.60,0.60,0.60,0.60,0.60,0.60],[0.405,0.40,0.40,0.405,0.41,0.415,0.42,0.42,0.42,0.42],[0.25,0.25,0.255,0.26,0.26,0.26,0.26,0.26,0.26,0.26]],
+  "allInCapexRevenue":[0.45,0.40,0.34,0.28,0.23,0.20,0.18,0.16,0.15,0.14],
+  "daRevenue":[0.12,0.14,0.15,0.15,0.15,0.15,0.14,0.13,0.12,0.12],
+  "incrementalOperatingNwcRevenue":0.01,
+  "tax":0.20,"wacc":0.09,"terminalGrowth":0.03,"terminalRoic":0.15,"terminalEbitMargin":0.44,"terminalDaRevenue":0.12,
+  "marginOfSafety":0.20,
+  "rationale":{
+    "segmentGrowth":"FY2027 house growth: PBP 12%, IC 30%, MPC -8%. IC below guided Q1 33–34% to allow capacity timing; MPC weak PC/gaming demand. Subsequent paths are explicit deceleration assumptions. No reported Azure revenue mix is inferred from overall Intelligent Cloud.",
+    "margins":"PBP pricing/scale partly offset by AI inference cost; IC mix and depreciation pressure precede moderate recovery; MPC stays below reported margin initially. Weighted FY2027 margin is checked against company guidance of less than 1pp contraction.",
+    "capex":"Cash asset purchases plus future finance-lease asset additions treated as economic investment. FY2027 all-in capex scales to roughly USD174bn. Calendar-2026 company guidance is not substituted for fiscal-year cash capex. The assumed fall toward 14% revenue is the central and unproven recovery thesis.",
+    "da":"Separate house D&A path. Reported cash-flow line 'depreciation, amortization, and other' is a composite and is not silently relabeled pure D&A. Future useful-life extension is not treated as cash savings.",
+    "lease":"Existing finance-lease obligations deducted once in EV/equity bridge; do not also subtract their principal from unlevered FCFF. Future finance-lease additions charged through all-in capex. Operating-lease rents stay within EBIT; operating-lease liabilities not separately deducted. Must reconcile lease classification before decision-grade use.",
+    "sbc":"Operating margins retain GAAP SBC expense and FCFF does not add SBC back. Constant annual weighted-average diluted shares are a proxy, not a point-in-time treasury-method solve; no future buyback benefit.",
+    "wacc":"9% is an explicit underwriting hurdle, not an estimated or validated company WACC. Use 8–10% sensitivity; obtain matched Treasury rate, ERP, peer beta and contractual debt yields before market use.",
+    "terminal":"FY2037 normalized NOPAT times (1-g/ROIC), rather than perpetuating year-10 cash capex ratios. Terminal 44% EBIT margin conservatively below final explicit aggregate; 15% ROIC remains an assumption.",
+    "capitalBridge":"Cash and short-term investments included at reported carrying value; financial debt and finance leases deducted. Equity/other investments omitted with no credited OpenAI option value. Unknown pension/preferred/minority/tax adjustments not treated as verified zero; not investment-ready until confirmed."
+  },
+  "scenarios":{
+    "downside":{"growthShift":-0.05,"marginShift":-0.04,"capexShift":0.03,"wacc":0.10,"terminalGrowth":0.025,"terminalRoic":0.10,"terminalEbitMargin":0.38},
+    "upside":{"growthShift":0.03,"marginShift":0.01,"capexShift":-0.03,"wacc":0.08,"terminalGrowth":0.035,"terminalRoic":0.20,"terminalEbitMargin":0.46}
+  }
+}

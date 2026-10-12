@@ -1,7 +1,7 @@
 import { S, baseFor } from '../state.js';
 import { byTicker, UNIVERSE } from '../data.js';
 import { cagr, safeDiv, fM, fS, fP, fX, fN, provTag, getProvTag, mulberry, hsh, clamp } from '../utils.js';
-import { h4 } from '../engines.js';
+import { h4, peerMultiples, netClaims } from '../engines.js';
 import { whyBtn, panel } from './shell.js';
 import { FILINGS_CACHE, fetchEstimates, fetchRecommendations } from '../loader.js';
 
@@ -9,7 +9,7 @@ import { FILINGS_CACHE, fetchEstimates, fetchRecommendations } from '../loader.j
 export function tOverview(){
   const co=byTicker(S.t),h=co.hist;
   const rC=cagr(h[0].revenue,h[4].revenue,4),eC=cagr(h[0].ebitda,h[4].ebitda,4);
-  const nd=co.debt-co.cash,ic=safeDiv(h[4].ebitda,h[4].interest);
+  const nd=[co.debt,co.cash].every(Number.isFinite)?co.debt-co.cash:null,ic=safeDiv(h[4].ebitda,h[4].interest);
   let latest10K = null;
   if (co.country === 'United States' && window.__edgar?.configured) {
     const cachedF = FILINGS_CACHE.get(co.ticker);
@@ -18,8 +18,8 @@ export function tOverview(){
     }
   }
   const stats=[
-    ['Market cap',fM(co.price*co.shares,co.cur), getProvTag(co,'marketCap','CALC')],
-    ['Enterprise value',fM(co.price*co.shares+nd,co.cur), getProvTag(co,'enterpriseValue','CALC')],
+    ['Market cap',fM(peerMultiples(co).mc,co.cur), getProvTag(co,'marketCap','CALC')],
+    ['Enterprise value',fM(peerMultiples(co).ev,co.cur), getProvTag(co,'enterpriseValue','CALC')],
     ['Shares outstanding',fS(co.shares), getProvTag(co,'shares','DEMO')],
     ['EV / Reference EBITDA',fX(safeDiv(co.price*co.shares+nd,co.ltm.ebitda)), getProvTag(co,'evLtmEbitda','CALC')],
     ['Revenue (LTM)',fM(co.ltm.revenue,co.cur), getProvTag(co,'ltmRevenue','CALC')],
@@ -37,10 +37,11 @@ export function tOverview(){
   ];
   return`<div class="grid2">
    ${panel('COMPANY PROFILE',`<div style="font-size:12px;line-height:1.7;color:var(--dim)">${co.description}</div>
+     <p class="note">Prospective archive: ${co.observation?.status==='CAPTURED'?`captured ${co.observation.capturedAt} · local SHA-256 ${co.observation.sha256.slice(0,12)}… · not yet eligible for outcome validation`:co.observation?.status==='CAPTURE_FAILED'?'CAPTURE FAILED — provider response is not archived':co.prov==='LIVE'?'No fresh snapshot recorded for this response.':'Awaiting reported provider data.'}</p>
      ${latest10K ? `<div style="margin-top:8px;font-size:11px"><span class="prov p-rep">REPORTED</span> <a href="${latest10K.url}" target="_blank" rel="noopener" style="color:var(--amber);text-decoration:none">Latest 10-K: filed ${latest10K.filed} ↗</a></div>` : ''}
      <div class="statgrid" style="margin-top:12px;border:none;background:none;gap:8px">
       ${[['CEO',co.ceo],['Employees',fS(co.employees)],['Founded',co.founded],['Exchange',co.exch],['Country',co.country],['Accounting basis',co.country==='United States'?'US GAAP (SEC EDGAR)':'Ind AS / IFRS (assumed — flag comparability)']]
-       .map(([l,v])=>`<div class="stat" style="background:var(--bg2);border:1px solid var(--border);border-radius:4px"><div class="l">${l}</div><div class="v" style="font-size:12px">${v}</div></div>`).join('')}</div>`)}
+       .map(([l,v])=>`<div class="stat" style="background:var(--bg2);border:1px solid var(--border);border-radius:4px"><div class="l">${l}</div><div class="v" style="font-size:12px">${v??'Unavailable'}</div></div>`).join('')}</div>`)}
    ${panel('KEY STATISTICS',`<div class="statgrid">${stats.map(([l,v,pTag])=>`<div class="stat"><div class="l">${l}${pTag}</div><div class="v">${v}</div></div>`).join('')}</div>`)}
   </div>
   <div style="margin-top:16px">${panel('HISTORICAL SUMMARY (FY−4 → FY0)',histTable())}</div>
@@ -71,7 +72,7 @@ export function histTable(){
 export function tMarkets(){
   const co=byTicker(S.t);
   return`<div class="grid2">
-   ${panel(`PRICE HISTORY — ${co.prov==='LIVE'?'historical series unavailable':'1Y synthetic walk (DEMO)'}`,`<canvas id="pxchart" height="300"></canvas>
+   ${panel(`PRICE HISTORY — ${co.prov==='DEMO'?'1Y fictional training walk':'historical series unavailable'}`,`<canvas id="pxchart" height="300"></canvas>
      <div class="mcbar" style="justify-content:center;margin-top:6px">${['1M','3M','1Y'].map(tf=>`<button class="abtn ${tf==='1Y'?'on':''}" data-tf="${tf}">${tf}</button>`).join('')}</div>`)}
    ${panel('TRADING SNAPSHOT',`<table class="dt">
      ${[['Last price',fN(co.price,2)+getProvTag(co,'price','DEMO')],
@@ -79,9 +80,9 @@ export function tMarkets(){
         ['Volume',fS(co.vol)+getProvTag(co,'vol','DEMO')],
         ['52W high',fN(co.hi52,1)+getProvTag(co,'hi52','DEMO')],
         ['52W low',fN(co.lo52,1)+getProvTag(co,'lo52','DEMO')],
-        ['Beta',co.beta.toFixed(2)+getProvTag(co,'beta','DEMO')],
-        ['Market cap',fM(co.price*co.shares,co.cur)+getProvTag(co,'marketCap','CALC')],
-        ['Enterprise value',fM(co.price*co.shares+co.debt-co.cash,co.cur)+getProvTag(co,'enterpriseValue','CALC')],
+        ['Beta',fN(co.beta,2)+getProvTag(co,'beta','DEMO')],
+        ['Market cap',fM(peerMultiples(co).mc,co.cur)+getProvTag(co,'marketCap','CALC')],
+        ['Enterprise value',fM(peerMultiples(co).ev,co.cur)+getProvTag(co,'enterpriseValue','CALC')],
         ['EV / Reference EBITDA',fX(safeDiv(co.price*co.shares+co.debt-co.cash,co.ltm.ebitda))+getProvTag(co,'evLtmEbitda','CALC')]]
       .map(([l,v])=>`<tr><td>${l}</td><td>${v}</td></tr>`).join('')}</table>
      <div class="note">In LIVE mode this panel carries live quote data directly from FMP. Technical indicators never feed the fundamental engines unless explicitly selected.</div>`)}
@@ -258,15 +259,12 @@ export function tEstimates(){
 export function tPeers(){
   const co=byTicker(S.t);
   const peers=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker);
-  const r=mulberry(hsh(co.ticker+'peer'));
-  const score=c=>{let s=94;const dr=Math.abs(Math.log((c.price*c.shares)/(co.price*co.shares)));s-=dr*8;
-    s-=Math.abs(c.country!==co.country?6:0);s-=Math.abs(c.beta-co.beta)*4;return Math.round(clamp(s,30,99))};
-  return`${panel(`PEER DISCOVERY — comparability score computed from size / geography / growth / leverage / beta`,
-   `<table class="dt"><tr><th>Company</th><th>Ticker</th><th>Country</th><th>Score</th><th>Status</th><th></th></tr>
+  return`${panel(`PEER DISCOVERY — sector candidates, not approved comparables`,
+   `<table class="dt"><tr><th>Company</th><th>Ticker</th><th>Country</th><th>Business comparability</th><th>Status</th><th></th></tr>
     ${peers.map(p=>{const on=!S.excl.has(p.ticker);return`<tr class="${on?'':'faint'}"><td>${p.name}</td><td>${p.ticker}</td><td>${p.country}</td>
-      <td><b class="${score(p)>=85?'pos':score(p)>=70?'warn':'neg'}">${score(p)}</b></td>
+      <td>See sourced revenue mix and economic review in COMPS</td>
       <td>${on?'<span class="pos">IN SET</span>':'<span class="faint">EXCLUDED</span>'}</td>
       <td><button class="abtn" data-peer="${p.ticker}">${on?'REMOVE':'ADD'}</button></td></tr>`}).join('')}
    </table>
-   <div class="note b">Peer set drives the trading-comps engine. Scores are calculated from the same data the comps table uses — no manual scores. Excluded peers are removed from every multiple statistic and implied valuation.</div>`)}`;
+   <div class="note b">Candidates must pass provenance, period and date checks before entering COMPS. No size-based score implies business comparability. Excluded peers are removed from every multiple statistic and implied valuation.</div>`)}`;
 }

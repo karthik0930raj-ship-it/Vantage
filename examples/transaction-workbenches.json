@@ -1,0 +1,149 @@
+{
+  "purchaseAccounting": {
+    "name": "Fictional diversified company",
+    "currency": "USD",
+    "asOf": "2026-09-30",
+    "provenance": "SYNTHETIC",
+    "sources": [
+      {
+        "id": "training",
+        "description": "Invented instructional assumptions; no real issuer or market evidence."
+      }
+    ],
+    "sourceId": "training",
+    "equityPurchasePrice": 600,
+    "newDebt": 300,
+    "newEquity": 200,
+    "fees": 12,
+    "taxRate": 0.25,
+    "existingGoodwill": 30,
+    "acquirer": {
+      "cash": 200,
+      "otherAssets": 1500,
+      "debt": 500,
+      "otherLiabilities": 300,
+      "equity": 900
+    },
+    "target": {
+      "cash": 50,
+      "otherAssets": 450,
+      "debt": 150,
+      "otherLiabilities": 100,
+      "equity": 250
+    },
+    "stepUps": [
+      {
+        "name": "Customer relationships",
+        "amount": 180,
+        "taxBasisStepUp": 0,
+        "life": 10,
+        "sourceId": "training"
+      }
+    ],
+    "unit": "millions"
+  },
+  "credit": {
+    "name": "Fictional diversified company",
+    "currency": "USD",
+    "asOf": "2026-09-30",
+    "provenance": "SYNTHETIC",
+    "sources": [
+      {
+        "id": "training",
+        "description": "Invented instructional assumptions; no real issuer or market evidence."
+      }
+    ],
+    "sourceId": "training",
+    "ebitda": 150,
+    "cashAvailableBeforeInterest": 75,
+    "cash": 40,
+    "minimumCash": 20,
+    "debt": [
+      {
+        "name": "Term facility",
+        "face": 400,
+        "coupon": 0.06,
+        "marketYield": 0.075,
+        "matchedRiskFree": 0.04,
+        "maturityYears": 0.75,
+        "refinanceFraction": 0.8,
+        "sourceId": "training"
+      },
+      {
+        "name": "Senior notes",
+        "face": 200,
+        "coupon": 0.07,
+        "marketYield": 0.08,
+        "matchedRiskFree": 0.045,
+        "maturityYears": 4,
+        "refinanceFraction": 1,
+        "sourceId": "training"
+      }
+    ],
+    "shocks": [
+      -0.01,
+      0,
+      0.01,
+      0.02
+    ],
+    "coverageBands": {
+      "sourceId": "training",
+      "methodology": "Fictional teaching thresholds, not agency ratings or empirically calibrated bands.",
+      "rows": [
+        {
+          "label": "Training A",
+          "minCoverage": 5
+        },
+        {
+          "label": "Training B",
+          "minCoverage": 2
+        },
+        {
+          "label": "Training C",
+          "minCoverage": 0
+        }
+      ]
+    },
+    "unit": "millions"
+  },
+  "sotp": {
+    "name": "Fictional diversified company",
+    "currency": "USD",
+    "asOf": "2026-09-30",
+    "provenance": "SYNTHETIC",
+    "sources": [
+      {
+        "id": "training",
+        "description": "Invented instructional assumptions; no real issuer or market evidence."
+      }
+    ],
+    "sourceId": "training",
+    "consolidatedRevenue": 1500,
+    "revenueEliminations": 0,
+    "corporateCost": 12,
+    "corporateMultiple": 8,
+    "netDebt": 350,
+    "otherClaims": 25,
+    "nonOperatingAssets": 30,
+    "shares": 100,
+    "segments": [
+      {
+        "name": "Software",
+        "method": "EV/EBITDA",
+        "revenue": 700,
+        "ebitda": 210,
+        "multiple": 12,
+        "sourceId": "training"
+      },
+      {
+        "name": "Services",
+        "method": "EV/EBITDA",
+        "revenue": 800,
+        "ebitda": 120,
+        "multiple": 8,
+        "sourceId": "training"
+      }
+    ],
+    "unit": "millions"
+  }
+}

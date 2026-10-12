@@ -1,0 +1,280 @@
+{
+  "analyst": "VANTAGE Research",
+  "valuationDate": "2026-09-27",
+  "sources": [
+    {
+      "id": "sec-10k-fy2026",
+      "url": "https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/0001193125-26-323660-index.htm",
+      "period": "FY2026 (ended 2026-06-30)",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "id": "sec-xbrl-companyfacts",
+      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK0000789019.json",
+      "period": "FY2026 as-filed facts",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "id": "fmp-msft-statements",
+      "url": "https://financialmodelingprep.com/stable/income-statement?symbol=MSFT",
+      "period": "FY2026",
+      "accessedAt": "2026-09-27"
+    },
+    {
+      "id": "fmp-peer-multiples",
+      "url": "https://financialmodelingprep.com/stable/profile",
+      "period": "live quotes 2026-09-27",
+      "accessedAt": "2026-09-27"
+    }
+  ],
+  "notes": {
+    "thesis": "OPEN — MSFT: independently develop thesis. Prior generated assertions are withdrawn.",
+    "variantView": "OPEN — MSFT: independently develop variantView. Prior generated assertions are withdrawn.",
+    "valuationRationale": "Mechanical screening forecast. Growth, margins, working capital, tax, capital intensity and financing are all assumptions. Source reconciliation and commercial diligence remain open.",
+    "downside": "OPEN — MSFT: independently develop downside. Prior generated assertions are withdrawn.",
+    "catalysts": "OPEN — MSFT: independently develop catalysts. Prior generated assertions are withdrawn.",
+    "alternatives": "OPEN — MSFT: independently develop alternatives. Prior generated assertions are withdrawn.",
+    "recommendation": "OPEN — MSFT: independently develop recommendation. Prior generated assertions are withdrawn.",
+    "nextSteps": "OPEN — MSFT: independently develop nextSteps. Prior generated assertions are withdrawn."
+  },
+  "adjustments": [],
+  "diligence": [
+    {
+      "question": "Validate MSFT operating growth and cash conversion against disclosed evidence",
+      "owner": "VANTAGE Research",
+      "priority": "HIGH",
+      "status": "OPEN",
+      "resolution": "",
+      "sourceId": ""
+    }
+  ],
+  "companyEvidence": {
+    "debtMaturities18m": null,
+    "goingConcern": null,
+    "sourceId": "sec-10k-fy2026"
+  },
+  "threeStatement": {
+    "opening": {
+      "revenue": 331839000000,
+      "cash": 20935000000,
+      "receivables": 80876000000,
+      "inventory": 1397000000,
+      "ppe": 337253000000,
+      "otherAssets": 317915000000,
+      "payables": 42416000000,
+      "debt": 128808300000,
+      "otherLiabilities": 144764700000,
+      "equity": 442387000000
+    },
+    "years": [
+      {
+        "growth": 0.12,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 43158080000,
+        "capex": 129861760000,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 29618400000,
+        "equityRaise": 0
+      },
+      {
+        "growth": 0.11,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 47477741400,
+        "capex": 142859530800,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 32582884500,
+        "equityRaise": 0
+      },
+      {
+        "growth": 0.1,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 51288754000,
+        "capex": 154326788000,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 35198295000,
+        "equityRaise": 0
+      },
+      {
+        "growth": 0.09,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 54393885760,
+        "capex": 163670064516,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 37329275676,
+        "equityRaise": 0
+      },
+      {
+        "growth": 0.08,
+        "ebitdaMargin": 0.6254,
+        "cogsPct": 0.3206,
+        "tax": 0.194,
+        "interestRate": 0.0237,
+        "da": 56619088111,
+        "capex": 170365651849,
+        "dso": 89,
+        "dio": 4.8,
+        "dpo": 145.5,
+        "debtDraw": 0,
+        "debtRepay": 0,
+        "dividends": 38856380991,
+        "equityRaise": 0
+      }
+    ]
+  },
+  "peers": [],
+  "process": [],
+  "meta": {
+    "built": "2026-09-27",
+    "by": "scripts/build-case-msft.cjs",
+    "growthNote": "All forward drivers are assumptions. Prior completed-case claims withdrawn.",
+    "status": "UNREVIEWED SCREENING DRAFT",
+    "financialsAsOf": "2026-06-30",
+    "peerAudit": "Period audit only; economic rationale, currencies and sources still require review.",
+    "terminalReview": "OPEN — unnormalized terminal FCFF, concentration above the 65% trigger in disclosed sensitivity cases, no compatible peer median.",
+    "discountRateReview": "OPEN — source-linked company-specific WACC inputs required; no preferred range is imposed.",
+    "independentReview": "NOT PERFORMED",
+    "criticalReviewReport": "reports/MSFT-TERMINAL-REVIEW.md"
+  },
+  "versions": [
+    {
+      "seq": 1,
+      "ts": "2026-09-27T14:53:37.752Z",
+      "actor": "VANTAGE Research",
+      "action": "CASE CREATED",
+      "prev": "GENESIS",
+      "stateDigest": "examples/case-MSFT.json",
+      "hash": "ecb4ad43ea8c462207fa5a850de3f2dc9e38272e23ab0d69c1aebd3adb2630b8"
+    },
+    {
+      "seq": 2,
+      "ts": "2026-09-28T18:53:31.386Z",
+      "actor": "VANTAGE",
+      "action": "CORRECTION: unsupported assertions withdrawn",
+      "prev": "ecb4ad43ea8c462207fa5a850de3f2dc9e38272e23ab0d69c1aebd3adb2630b8",
+      "stateDigest": "examples/case-MSFT.json",
+      "hash": "7ca2850e2f9f7dc54245c376a0eeb96481ab341b3a53b6fea6d12426b01d005d"
+    },
+    {
+      "seq": 3,
+      "ts": "2026-09-30T04:27:42.395Z",
+      "actor": "Automated period audit (not independent review)",
+      "action": "QUARANTINE INCOMPATIBLE PEER PERIODS",
+      "prev": "7ca2850e2f9f7dc54245c376a0eeb96481ab341b3a53b6fea6d12426b01d005d",
+      "stateDigest": "6f1737f8198126de3d5d0a9c631d0d315b68088675bf120950fe02a11900a1dc",
+      "hash": "7e2d8ab38500ad1a8f4377eb6357741a1f7161dcbca80f648c33a88ac88d1892"
+    },
+    {
+      "seq": 4,
+      "ts": "2026-09-30T08:25:08.985Z",
+      "actor": "Automated exception record (not independent review)",
+      "action": "REGISTER TERMINAL, CALIBRATION AND HUMAN-REVIEW EXCEPTIONS",
+      "prev": "7e2d8ab38500ad1a8f4377eb6357741a1f7161dcbca80f648c33a88ac88d1892",
+      "stateDigest": "91d9b2af1a65b331b2d66d9a35da6d64aaead9441329325df8b0880142476106",
+      "hashAlgorithm": "SHA-256",
+      "hash": "3530764c233dc9212c0cacb7b761372278480dd132271d6a2b887494ba59b594"
+    }
+  ],
+  "approval": null,
+  "excludedPeers": [
+    {
+      "ticker": "GOOGL",
+      "name": "GOOGL",
+      "price": 343.92,
+      "marketCap": 4162158113480.9995,
+      "ev": 4190741113480.9995,
+      "evEbitda": 23.19,
+      "evRevenue": 10.4,
+      "pe": 31.49,
+      "period": "2025-12-31",
+      "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "EXCLUDED — CALENDARIZATION REQUIRED",
+      "exclusionReason": "Peer annual period exceeds the 100-day window from subject 2026-06-30. Retained only as a source observation."
+    },
+    {
+      "ticker": "META",
+      "name": "META",
+      "price": 751.66,
+      "marketCap": 1914843755206,
+      "ev": 1962867755206,
+      "evEbitda": 18.77,
+      "evRevenue": 9.77,
+      "pe": 31.67,
+      "period": "2025-12-31",
+      "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "EXCLUDED — CALENDARIZATION REQUIRED",
+      "exclusionReason": "Peer annual period exceeds the 100-day window from subject 2026-06-30. Retained only as a source observation."
+    },
+    {
+      "ticker": "NVDA",
+      "name": "NVDA",
+      "price": 225.07,
+      "marketCap": 5451420470000,
+      "ev": 5452227470000,
+      "evEbitda": 37.72,
+      "evRevenue": 25.25,
+      "pe": 45.4,
+      "period": "2026-01-25",
+      "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "EXCLUDED — CALENDARIZATION REQUIRED",
+      "exclusionReason": "Peer annual period exceeds the 100-day window from subject 2026-06-30. Retained only as a source observation."
+    },
+    {
+      "ticker": "AMD",
+      "name": "AMD",
+      "price": 630.63,
+      "marketCap": 1028305278000,
+      "ev": 1027238278000,
+      "evEbitda": 141.2,
+      "evRevenue": 29.66,
+      "pe": 237.21,
+      "period": "2025-12-27",
+      "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "EXCLUDED — CALENDARIZATION REQUIRED",
+      "exclusionReason": "Peer annual period exceeds the 100-day window from subject 2026-06-30. Retained only as a source observation."
+    }
+  ]
+}

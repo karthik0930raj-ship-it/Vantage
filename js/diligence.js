@@ -86,7 +86,7 @@ export function validateForecastDrivers(sector, years) {
 export function quarterlyExpand(annual, seasonality = [0.25, 0.25, 0.25, 0.25]) {
   const w = seasonality.map(x => Number.isFinite(x) ? x : 0);
   const total = w.reduce((s, x) => s + x, 0);
-  if (Math.abs(total - 1) > 1e-9 || w.some(x => x < 0)) return { error: 'Seasonality weights must be nonnegative and sum to 1.' };
+  if (w.length !== 4 || Math.abs(total - 1) > 1e-9 || w.some(x => x < 0)) return { error: 'Seasonality weights must be nonnegative and sum to 1.' };
   const flowKeys = ['revenue', 'ebitda', 'ebit', 'taxes', 'netIncome', 'cfo', 'cfi', 'cff', 'fcff', 'da', 'capex'];
   const stockKeys = ['cash', 'receivables', 'inventory', 'payables', 'ppe', 'debt', 'equity'];
   const rows = [];
@@ -101,7 +101,7 @@ export function quarterlyExpand(annual, seasonality = [0.25, 0.25, 0.25, 0.25]) 
       rows.push(row);
     }
   });
-  return { rows, period: 'quarterly', why: `Annual flows expanded with seasonality [${w.map(x => (x * 100).toFixed(0) + '%').join(', ')}]; balance-sheet items interpolate without plugs. Stub periods: supply a partial seasonality (e.g. 2 quarters) with the corresponding annual rows.` };
+  return { rows, period: 'annual-allocation-only', isQuarterlyModel:false, why: `Annual flows expanded with seasonality [${w.map(x => (x * 100).toFixed(0) + '%').join(', ')}]; balance-sheet items interpolate without plugs. Illustrative allocation only: not a quarterly three-statement model, seasonality forecast or supported stub-period model.` };
 }
 
 /* ---- Calendarization: peer fiscal ends vs the subject ----------------

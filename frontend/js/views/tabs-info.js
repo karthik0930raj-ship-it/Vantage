@@ -5,7 +5,7 @@ import { S, baseFor, scenFor, irmFor } from '../state.js';
 import { byTicker } from '../data.js';
 import { dcf, compsAnalysis, audit, runScen, h4 } from '../engines.js';
 import { fN, fM, fP, fX, mulberry, hsh, sum, safeDiv, cagr } from '../utils.js';
-import { precPrice } from './tabs-valuation.js';
+import { precPrice, terminalReviewHTML } from './tabs-valuation.js';
 import { ratingDecision, positionSizing, riskIndex, computeDispersion } from '../irm.js';
 import { panel, render } from './shell.js';
 import { fetchFilings, FILINGS_CACHE, fetchNews, NEWS_CACHE } from '../loader.js';
@@ -58,21 +58,7 @@ export function tNews(){
     </table><div class="note">Live mode queries NewsAPI with deterministic sentiment & topic rules.</div>`);
   }
 
-  // Fallback demo news
-  const r = mulberry(hsh(co.ticker + 'news'));
-  const topics = ['EARNINGS','M&A','REGULATION','MANAGEMENT','CAPITAL ALLOCATION','PRODUCT','LITIGATION','MACRO'];
-  const heads = [
-    `${co.name} reports quarterly results ${r() > .5 ? 'ahead of' : 'below'} consensus (demo)`,
-    `Analysts revise ${co.ticker} estimates; ${r() > .5 ? 'upward' : 'downward'} drift in consensus (demo)`,
-    `${co.name} addresses capital structure questions at investor meet (demo)`,
-    `Sector regulator consults on pricing framework — potential read-across to ${co.ticker} (demo)`,
-    `Peer consolidation speculation lifts ${co.sector} names including ${co.ticker} (demo)`
-  ];
-  return panel('NEWS TERMINAL <span class="prov p-demo">DEMO</span>', `<table class="dt">
-    <tr><th>Headline</th><th>Topic</th><th>Sentiment</th><th>Time</th></tr>
-    ${heads.map((h2, i) => `<tr><td style="text-align:left">${h2}</td><td>${topics[Math.floor(r() * topics.length)]}</td>
-      <td class="${r() > .5 ? 'pos' : 'neg'}">${r() > .5 ? 'POSITIVE' : 'NEGATIVE'}</td><td class="faint">${String(Math.floor(r() * 23)).padStart(2, '0')}:${String(Math.floor(r() * 59)).padStart(2, '0')}</td></tr>`).join('')}
-  </table><div class="note">Live mode wires licensed news APIs (sentiment + topic tags). Configure news provider in .env to enable live journalism.</div>`);
+  return panel('NEWS TERMINAL — UNAVAILABLE', '<div class="note">No news provider is configured. No simulated headlines or publication dates are shown.</div>');
 }
 
 export function tFilings(){
@@ -81,7 +67,7 @@ export function tFilings(){
   // Non-US issuer
   if (co.country !== 'United States') {
     const exchangeName = co.cur === 'INR' ? 'NSE/SEBI' : co.cur === 'GBP' ? 'LSE' : 'local exchange';
-    return panel(`FILINGS TERMINAL <span class="prov p-demo">DEMO</span>`, `<table class="dt">
+    return panel(`FILINGS TERMINAL — UNAVAILABLE`, `<table class="dt">
       <tr><th>Date</th><th>Type</th><th>Source</th><th></th></tr>
       <tr><td colspan="4" style="text-align:center;padding:28px 16px;color:var(--faint);font-family:var(--sans);line-height:1.6">
         <b style="color:var(--text)">Non-US issuer (${co.country}) — EDGAR unavailable.</b><br>
@@ -92,15 +78,7 @@ export function tFilings(){
 
   // US issuer, but EDGAR unconfigured / invalid
   if (!window.__edgar?.configured) {
-    const r = mulberry(hsh(co.ticker + 'fil'));
-    const types = ['Annual Report', 'Quarterly Results', 'Investor Presentation', 'Regulatory Filing'];
-    return panel(`FILINGS TERMINAL <span class="prov p-demo">DEMO</span>`, `<table class="dt">
-      <tr><th>Date</th><th>Type</th><th>Source</th><th></th></tr>
-      ${Array.from({length:7},(_,i)=>{const y2=2025-Math.floor(i/2);
-        return`<tr><td>${y2}-${String(1+(i*3)%12).padStart(2,'0')}-15</td><td>${types[i%4]}</td>
-        <td class="faint">SEC EDGAR — configure SEC_USER_AGENT server-side</td>
-        <td><button class="abtn" data-act="toast" data-msg="Configure SEC_USER_AGENT in .env to enable live EDGAR retrieval.">OPEN</button></td></tr>`}).join('')}
-    </table><div class="note">Live mode integrates SEC EDGAR for US issuers and exchange/IR feeds elsewhere, with per-document lineage.</div>`);
+    return panel('FILINGS TERMINAL — UNAVAILABLE', '<div class="note">SEC retrieval is not configured. No filing dates or document links are available.</div>');
   }
 
   // US issuer and EDGAR configured
@@ -159,10 +137,7 @@ export function tModel(){
    </div>`)}
   </div>
   <div class="grid2" style="margin-top:16px">
-   ${panel('DATA QUALITY (this company)',`<table class="dt">
-    ${[['Market data',100],['Financial statements',100],['Estimates',62],['Transactions',45],['Filings',0]]
-     .map(([l,v])=>`<tr><td>${l}</td><td><div style="background:var(--border);height:8px;border-radius:4px;overflow:auto"><div style="width:${v}%;height:8px;background:${v>70?'var(--green)':v>30?'var(--yellow)':'var(--red)'}"></div></div></td><td class="num">${v}%</td></tr>`).join('')}</table>
-    <div class="note">Estimates & transactions are demo proxies; filings require a live connection. Explains every gap shown as N/A elsewhere.</div>`)}
+   ${panel('DATA AVAILABILITY',`<div class="note">${esc(co.prov)} · Financial basis ${esc(co.ltm?.basis||'Unavailable')}. Completeness is not scored; review missing fields, source documents and exception rows below.</div>`)}
     ${panel('DATA EXCEPTION REPORT',(() => {
       const ex=dataExceptions(co);
       return `<table class="dt"><tr><th>Period</th><th>Exception</th></tr>${ex.exceptions.map(e=>`<tr><td class="mono">${esc(e.period||'—')}</td><td style="text-align:left">${esc(e.flag)}</td></tr>`).join('')||'<tr><td colspan="2" class="faint">No unexplained period-to-period breaks detected in the available history.</td></tr>'}</table><div class="note">${esc(ex.why)}. Corporate actions (splits, discontinued operations) must be confirmed against filings before treating a break as an error.</div>`;
@@ -215,6 +190,7 @@ export function tReport(){
   const metric=(label,value)=>`<tr><td>${label}</td><td>${fN(value,2)}</td><td>${Number.isFinite(value)&&co.price>0?fP(value/co.price-1):'N/A'}</td></tr>`;
   return `<div id="printable">
     ${execSummary(a)}${statusStrip(a)}
+    ${panel('TERMINAL VALUE — EXECUTIVE EXCEPTION',terminalReviewHTML(a))}
     ${panel('VALUATION & DECISION REVIEW',`<h2>${esc(co.name)} · ${esc(co.ticker)}</h2>${reviewSummary(a)}<div class="note">${esc(decision.rating)} · Investment sizing withheld until review is complete. Model version: VANTAGE 2.0 · ${esc(co.cur)} · ${esc(co.ltm?.basis||'UNAVAILABLE')} reference period ending ${esc(co.ltm?.asOf||'unavailable')}.</div>`)}
     ${panel('VALUATION RANGE & DOWNSIDE',`<table class="dt"><tr><th>Method</th><th>Value / share</th><th>Upside to current price</th></tr>${metric('Current price',co.price)}${metric('DCF base',d.price)}${metric('Trading comps',C.blend)}${metric('Verified precedents',a.precPx)}${scen.map(s=>metric(`${s.nm} (${fP(s.prob,1)})`,s.price)).join('')}${metric('Probability-weighted',ledgerRes.v_pw)}</table><div class="note">${d.error?esc(d.error):`Terminal value ${fP(d.tvShare)} of EV. WACC ${fP(b.wacc)}. CAPM cost of equity ${fP(decision.Re)}. Annualized return illustration uses ${a.irm.horizonYears} years to fair-value realization; this is an explicit assumption, not a forecast price target.`}</div>`)}
     ${panel('REVIEW FINDINGS',`<ul>${review.blockers.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>No automated blockers; inspect the independent review record.</li>'}</ul><div class="note">${review.warnings.map(esc).join('<br>')}</div>`)}

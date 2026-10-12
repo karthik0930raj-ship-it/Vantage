@@ -1,0 +1,3 @@
+* text=auto eol=lf
+/snapshots/** -text
+/reports/archive/** -text whitespace=cr-at-eol

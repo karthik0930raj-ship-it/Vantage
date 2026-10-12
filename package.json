@@ -3,11 +3,17 @@
   "version": "2.0.0",
   "private": true,
   "description": "Financial research and transaction modeling with explicit review controls",
-  "engines": { "node": ">=22.7.0" },
+  "engines": {
+    "node": ">=22.7.0"
+  },
   "scripts": {
     "start": "node server.js",
     "test": "node tests/run.cjs",
     "sync": "node scripts/sync-frontend.cjs",
-    "test:ui": "node tests/ui.test.cjs && node tests/explorer-ui.test.cjs"
+    "review:msft": "node scripts/review-msft-terminal.cjs",
+    "case:msft": "node scripts/worked-msft-issuer.cjs",
+    "capture:research": "node scripts/capture-research.cjs --live",
+    "test:ui": "node tests/ui.test.cjs && node tests/explorer-ui.test.cjs && node tests/remediation-ui.test.cjs && node tests/major-review-ui.test.cjs && node tests/linked-controls-ui.test.cjs",
+    "test:coverage": "node scripts/test-coverage.cjs"
   }
 }

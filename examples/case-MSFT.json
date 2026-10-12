@@ -28,29 +28,29 @@
     }
   ],
   "notes": {
-    "thesis": "Microsoft FY2026: revenue $331.8B and net income $133.7B per the as-filed 10-K (source sec-10k-fy2026), with every reconciled line tied to XBRL at zero variance (reports/reconciliation-MSFT.md). Azure and commercial cloud remain the growth engines; the forecast carries a documented 12%→8% revenue fade.",
-    "variantView": "Peers GOOGL 23.19x, META 18.77x, NVDA 37.72x, AMD 141.2x at 2026-09-27 prices (source fmp-peer-multiples). The bull variant requires margin above FY2026's 62.5%; the bear case prices a cloud-growth step-down below the documented fade.",
-    "valuationRationale": "Linked five-year model opens from the as-filed balance sheet (opening revenue reconciles to the filing by construction). DSO 89 days, DIO 4.8, DPO 145.5, tax 19.4% and interest 2.37% on debt are FY2026 actuals, not assumptions.",
-    "downside": "Leverage is modest (total debt $129B); principal risks are cloud growth deceleration and multiple compression vs the 4-peer set.",
-    "catalysts": "Quarterly cloud growth disclosures; capital-return announcements; peer multiple re-rating.",
-    "alternatives": "Hold-to-fair-value vs trim into strength; the IRM position engine zeroes sizing until independent review records.",
-    "recommendation": "Analyst conclusion pre-review: constructive — base value from the linked DCF; rating withheld until a named independent reviewer records (IRM §14–16).",
-    "nextSteps": "Independent reviewer records approval; monthly reconciliation refresh; refresh peer multiples before any committee use."
+    "thesis": "OPEN — MSFT: independently develop thesis. Prior generated assertions are withdrawn.",
+    "variantView": "OPEN — MSFT: independently develop variantView. Prior generated assertions are withdrawn.",
+    "valuationRationale": "Mechanical screening forecast. Growth, margins, working capital, tax, capital intensity and financing are all assumptions. Source reconciliation and commercial diligence remain open.",
+    "downside": "OPEN — MSFT: independently develop downside. Prior generated assertions are withdrawn.",
+    "catalysts": "OPEN — MSFT: independently develop catalysts. Prior generated assertions are withdrawn.",
+    "alternatives": "OPEN — MSFT: independently develop alternatives. Prior generated assertions are withdrawn.",
+    "recommendation": "OPEN — MSFT: independently develop recommendation. Prior generated assertions are withdrawn.",
+    "nextSteps": "OPEN — MSFT: independently develop nextSteps. Prior generated assertions are withdrawn."
   },
   "adjustments": [],
   "diligence": [
     {
-      "question": "Validate Azure growth persistence against quarterly disclosures",
+      "question": "Validate MSFT operating growth and cash conversion against disclosed evidence",
       "owner": "VANTAGE Research",
       "priority": "HIGH",
-      "status": "RESOLVED",
-      "resolution": "Documented 12%→8% fade applied; quarterly refresh scheduled",
-      "sourceId": "sec-10k-fy2026"
+      "status": "OPEN",
+      "resolution": "",
+      "sourceId": ""
     }
   ],
   "companyEvidence": {
-    "debtMaturities18m": 0,
-    "goingConcern": false,
+    "debtMaturities18m": null,
+    "goingConcern": null,
     "sourceId": "sec-10k-fy2026"
   },
   "threeStatement": {
@@ -149,7 +149,61 @@
       }
     ]
   },
-  "peers": [
+  "peers": [],
+  "process": [],
+  "meta": {
+    "built": "2026-09-27",
+    "by": "scripts/build-case-msft.cjs",
+    "growthNote": "All forward drivers are assumptions. Prior completed-case claims withdrawn.",
+    "status": "UNREVIEWED SCREENING DRAFT",
+    "financialsAsOf": "2026-06-30",
+    "peerAudit": "Period audit only; economic rationale, currencies and sources still require review.",
+    "terminalReview": "OPEN — unnormalized terminal FCFF, concentration above the 65% trigger in disclosed sensitivity cases, no compatible peer median.",
+    "discountRateReview": "OPEN — source-linked company-specific WACC inputs required; no preferred range is imposed.",
+    "independentReview": "NOT PERFORMED",
+    "criticalReviewReport": "reports/MSFT-TERMINAL-REVIEW.md"
+  },
+  "versions": [
+    {
+      "seq": 1,
+      "ts": "2026-09-27T14:53:37.752Z",
+      "actor": "VANTAGE Research",
+      "action": "CASE CREATED",
+      "prev": "GENESIS",
+      "stateDigest": "examples/case-MSFT.json",
+      "hash": "ecb4ad43ea8c462207fa5a850de3f2dc9e38272e23ab0d69c1aebd3adb2630b8"
+    },
+    {
+      "seq": 2,
+      "ts": "2026-09-28T18:53:31.386Z",
+      "actor": "VANTAGE",
+      "action": "CORRECTION: unsupported assertions withdrawn",
+      "prev": "ecb4ad43ea8c462207fa5a850de3f2dc9e38272e23ab0d69c1aebd3adb2630b8",
+      "stateDigest": "examples/case-MSFT.json",
+      "hash": "7ca2850e2f9f7dc54245c376a0eeb96481ab341b3a53b6fea6d12426b01d005d"
+    },
+    {
+      "seq": 3,
+      "ts": "2026-09-30T04:27:42.395Z",
+      "actor": "Automated period audit (not independent review)",
+      "action": "QUARANTINE INCOMPATIBLE PEER PERIODS",
+      "prev": "7ca2850e2f9f7dc54245c376a0eeb96481ab341b3a53b6fea6d12426b01d005d",
+      "stateDigest": "6f1737f8198126de3d5d0a9c631d0d315b68088675bf120950fe02a11900a1dc",
+      "hash": "7e2d8ab38500ad1a8f4377eb6357741a1f7161dcbca80f648c33a88ac88d1892"
+    },
+    {
+      "seq": 4,
+      "ts": "2026-09-30T08:25:08.985Z",
+      "actor": "Automated exception record (not independent review)",
+      "action": "REGISTER TERMINAL, CALIBRATION AND HUMAN-REVIEW EXCEPTIONS",
+      "prev": "7e2d8ab38500ad1a8f4377eb6357741a1f7161dcbca80f648c33a88ac88d1892",
+      "stateDigest": "91d9b2af1a65b331b2d66d9a35da6d64aaead9441329325df8b0880142476106",
+      "hashAlgorithm": "SHA-256",
+      "hash": "3530764c233dc9212c0cacb7b761372278480dd132271d6a2b887494ba59b594"
+    }
+  ],
+  "approval": null,
+  "excludedPeers": [
     {
       "ticker": "GOOGL",
       "name": "GOOGL",
@@ -161,7 +215,12 @@
       "pe": 31.49,
       "period": "2025-12-31",
       "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
-      "accessedAt": "2026-09-27"
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "EXCLUDED — CALENDARIZATION REQUIRED",
+      "exclusionReason": "Peer annual period exceeds the 100-day window from subject 2026-06-30. Retained only as a source observation."
     },
     {
       "ticker": "META",
@@ -174,7 +233,12 @@
       "pe": 31.67,
       "period": "2025-12-31",
       "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
-      "accessedAt": "2026-09-27"
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "EXCLUDED — CALENDARIZATION REQUIRED",
+      "exclusionReason": "Peer annual period exceeds the 100-day window from subject 2026-06-30. Retained only as a source observation."
     },
     {
       "ticker": "NVDA",
@@ -187,7 +251,12 @@
       "pe": 45.4,
       "period": "2026-01-25",
       "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
-      "accessedAt": "2026-09-27"
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "EXCLUDED — CALENDARIZATION REQUIRED",
+      "exclusionReason": "Peer annual period exceeds the 100-day window from subject 2026-06-30. Retained only as a source observation."
     },
     {
       "ticker": "AMD",
@@ -200,37 +269,12 @@
       "pe": 237.21,
       "period": "2025-12-27",
       "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
-      "accessedAt": "2026-09-27"
-    }
-  ],
-  "process": [
-    {
-      "date": "2026-09-27",
-      "stage": "TEASER",
-      "counterparty": "—",
-      "note": "Sector screen; MSFT selected for the filing-reconciliation pilot"
-    },
-    {
-      "date": "2026-09-27",
-      "stage": "DUE DILIGENCE",
-      "counterparty": "—",
-      "note": "XBRL reconciliation 5/5 lines at zero variance (reports/reconciliation-MSFT.md)"
-    }
-  ],
-  "meta": {
-    "built": "2026-09-27",
-    "by": "scripts/build-case-msft.cjs",
-    "growthNote": "Growth path is analyst judgment, disclosed in notes.valuationRationale; every other model input is fetched or derived from fetched data."
-  },
-  "versions": [
-    {
-      "seq": 1,
-      "ts": "2026-09-27T14:53:37.752Z",
-      "actor": "VANTAGE Research",
-      "action": "CASE CREATED",
-      "prev": "GENESIS",
-      "stateDigest": "examples/case-MSFT.json",
-      "hash": "ecb4ad43ea8c462207fa5a850de3f2dc9e38272e23ab0d69c1aebd3adb2630b8"
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "EXCLUDED — CALENDARIZATION REQUIRED",
+      "exclusionReason": "Peer annual period exceeds the 100-day window from subject 2026-06-30. Retained only as a source observation."
     }
   ]
 }

@@ -1,9 +1,10 @@
+import { footballField } from './football-field.js';
 import { analysisFor } from '../analysis.js';
 import { $, fN, fP, fM, fS, fX, safeDiv, clamp } from '../utils.js';
 import { S, baseFor, scenFor, irmFor } from '../state.js';
 import { byTicker } from '../data.js';
 import { dcf, compsAnalysis } from '../engines.js';
-import { precPrice } from './tabs-valuation.js';
+import { precPrice, terminalReviewHTML } from './tabs-valuation.js';
 import { panel, whyBtn } from './shell.js';
 import {
   IRM,
@@ -21,49 +22,6 @@ import {
   positionSizing,
   governancePack
 } from '../irm.js';
-
-function footballFieldSVG(co, bars, minP, maxP, D) {
-  const W = 580, padL = 145, padR = 25, padT = 20, padB = 25;
-  bars=bars.filter(b=>Number.isFinite(b.lo)&&Number.isFinite(b.hi));
-  const H = Math.max(190, padT + padB + bars.length * 22);
-  const range = Math.max(0.01, maxP - minP);
-  const X = v => Math.round(padL + ((v - minP) / range) * (W - padL - padR));
-  const pxX = Math.max(padL, Math.min(W - padR, X(co.price)));
-
-  const ticks = [0, 0.33, 0.66, 1.0].map(frac => {
-    const v = minP + frac * (maxP - minP);
-    const x = X(v);
-    return `<line x1="${x}" y1="${padT}" x2="${x}" y2="${H - padB}" stroke="var(--chart-grid)" stroke-width="1"/>
-            <text x="${x}" y="${H - 8}" fill="var(--chart-label)" font-family="IBM Plex Mono" font-size="9" text-anchor="middle">${fN(v, 1)}</text>`;
-  }).join('');
-
-  const rowH = 22;
-  const barSvg = bars.map((b, i) => {
-    const y = padT + i * rowH + 2;
-    const x1 = Math.max(padL, X(b.lo));
-    const x2 = Math.min(W - padR, X(b.hi));
-    const w = Math.max(x2 - x1, 4);
-    const fill = b.color || '#2563eb';
-    return `
-      <g>
-        <text x="10" y="${y + 11}" fill="var(--chart-label)" font-family="IBM Plex Sans" font-size="10">${b.name}</text>
-        <rect x="${x1}" y="${y}" width="${w}" height="14" rx="3" fill="${fill}" fill-opacity="0.85"/>
-        <text x="${Math.max(padL, x1 - 4)}" y="${y + 11}" fill="var(--chart-label)" font-family="IBM Plex Mono" font-size="9" text-anchor="end">${fN(b.lo, 1)}</text>
-        <text x="${Math.min(W - 4, x2 + 4)}" y="${y + 11}" fill="var(--chart-text)" font-family="IBM Plex Mono" font-size="9" text-anchor="start">${fN(b.hi, 1)}</text>
-      </g>`;
-  }).join('');
-
-  return `
-    <div style="margin-top:14px">
-      <div style="font-size:11px;font-weight:600;color:var(--faint);margin-bottom:4px">TRIANGULATION FOOTBALL FIELD (DISPERSION D = ${fX(D, 1)})</div>
-      <svg width="100%" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;background:var(--bg2);border:1px solid var(--border);border-radius:4px">
-        ${ticks}
-        ${barSvg}
-        <line x1="${pxX}" y1="10" x2="${pxX}" y2="${H - padB}" stroke="var(--chart-accent)" stroke-width="1.5" stroke-dasharray="4 3"/>
-        <text x="${Math.min(W - 45, pxX + 4)}" y="16" fill="var(--chart-accent)" font-family="IBM Plex Mono" font-size="10" font-weight="700">PX ${fN(co.price, 1)}</text>
-      </svg>
-    </div>`;
-}
 
 export function tIrm() {
   const {co,base,irm,dcfRes,compsRes,scen:sc,scenarioPrices,ledgerRes,precPx,basePx,bearPx,bullPx,tieOutsRes,route,indPrior,viability,gateRes,D,tvPct,lboGate,methods,cwRes,riskRows,rIndex,interest,ebitda,netDebt,coverage,ndEbitda,decision,sizing,gov,review} = analysisFor(S.t);
@@ -90,9 +48,9 @@ export function tIrm() {
               Mandate-Segmented · Risk-Gated · Kelly-Sized Decision Pipeline
             </div>
           </div>
-          <div style="text-align:right">
+          <div style="text-align:right;max-width:100%;flex:1 1 360px;min-width:0">
             <div class="faint" style="font-size:10px;margin-bottom:4px">REVIEW STATUS</div>
-            <span class="rec ${recBadgeClass}" style="font-size:18px;padding:6px 16px">${displayRating}</span>
+            <span class="rec ${recBadgeClass}" style="font-size:15px;padding:6px 16px;white-space:normal;display:inline-block;max-width:100%">${displayRating}</span>
           </div>
         </div>
 
@@ -107,6 +65,7 @@ export function tIrm() {
       </div>
     </div>
 
+    ${panel('TERMINAL VALUE — EXECUTIVE EXCEPTION',terminalReviewHTML({base,dcfRes,compsRes,co,decision}))}
     <!-- STAGE 0: Pre-Registration Sheet -->
     ${panel('STAGE 0 — PRE-REGISTRATION SHEET (§5) ' + whyBtn('irmPreReg', {}, 'Pre-Registration Sheet'), `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
@@ -245,24 +204,7 @@ export function tIrm() {
             <div class="note">${lboGate.why}</div>
           </div>
         </div>
-        ${(() => {
-          // Bars carry their method-confidence (Stage 7 weights) and the historical
-          // 52-week trading range anchors the field in what the market actually paid.
-          const cf=irm.conf||{};
-          const ffBars = [
-            { name: '52-week trading range', lo: co.lo52, hi: co.hi52, color: '#64748b' },
-            { name: `Trading comps · ${cf.comps||'?'} confidence`, lo: compsRes.blend, hi: compsRes.blend, color: '#2563eb' },
-            { name: `Precedent deals · ${cf.precedent||'?'} confidence`, lo: precPx, hi: precPx, color: '#3b82f6' },
-            { name: `DCF · ${cf.dcf||'?'} confidence`, lo: dcfRes.price, hi: dcfRes.price, color: '#0ea5e9' },
-            { name: 'Scenarios (bear–bull) · analyst assumption', lo: bearPx, hi: bullPx, color: '#6366f1' },
-            { name: 'Probability-weighted · calculated', lo: ledgerRes.band[0], hi: ledgerRes.band[1], color: '#d97706' },
-            { name: 'Confidence-weighted · calculated', lo: cwRes.v_cw, hi: cwRes.v_cw, color: '#10b981' }
-          ];
-          const allFFVals = [co.price, ...ffBars.flatMap(b => [b.lo, b.hi])].filter(v => v != null && isFinite(v) && v > 0);
-          const minFF = Math.min(...allFFVals) * 0.85;
-          const maxFF = Math.max(...allFFVals) * 1.15;
-          return footballFieldSVG(co, ffBars, minFF, maxFF, D);
-        })()}
+        ${footballField(analysisFor(S.t))}
       `)}
     </div>
 

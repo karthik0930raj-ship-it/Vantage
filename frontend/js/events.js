@@ -1,4 +1,8 @@
+import { workbenchModels } from './transaction-analysis.js';
+import { fetchEstimates } from './loader.js';
 import { analysisFor } from './analysis.js';
+import { buyout, buyoutMemo } from './buyout.js';
+import { sponsorDraft, sponsorDrafts } from './views/tabs-buyout.js';
 import { validateDossier } from './research.js';
 import { dossierFor } from './views/tabs-review.js';
 import { $, $$, clamp } from './utils.js';
@@ -21,6 +25,18 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-act],[data-tab],[data-open],[data-why],[data-peer],[data-stat],[data-tf],[data-mc],[data-sc],[data-dcf],[data-lbo],[data-ma],[data-cmd],[data-acitem]');
   if(!t)return;
   const d=t.dataset;
+  if(d.act==='quartertemplate')fetch('/examples/quarterly-dossier.json').then(r=>{if(!r.ok)throw new Error('Example unavailable');return r.text();}).then(text=>download('fictional-quarterly-dossier.json',text,'application/json')).catch(err=>toastMsg(err.message,'err'));
+  if(d.act==='loadforward'){
+    const ticker=S.t,peers=analysisFor(ticker).compsRes.peers;t.disabled=true;
+    (async()=>{for(const co of [byTicker(ticker),...peers])await fetchEstimates(co.ticker);if(S.t===ticker)render();})().catch(err=>{toastMsg(err.message,'err');t.disabled=false;});
+  }
+  if(d.act==='loadworkbench'){
+    const ticker=S.t,kind=d.kind;
+    if(workbenchModels[kind])fetch('/examples/transaction-workbenches.json').then(r=>{if(!r.ok)throw new Error('Example unavailable');return r.json();}).then(data=>{const dossier=dossierFor(ticker);dossier[kind]=data[kind];dossier.approval=null;if(S.t===ticker)render();}).catch(err=>toastMsg(err.message,'err'));
+  }
+  if(d.act==='applyworkbench'){
+    try{if(!workbenchModels[d.kind])throw new Error('Unknown workbench');const draft=JSON.parse(document.getElementById('workbench-json').value),result=workbenchModels[d.kind](draft);if(result.error)throw new Error(result.error);const dossier=dossierFor(S.t);dossier[d.kind]=draft;dossier.approval=null;render();toastMsg('Inputs validated; outputs remain subject to independent review.','ok');}catch(err){toastMsg(err.message,'err');}
+  }
   if(d.act==='home')nav('home');
   if(d.act==='settings')showModal('DATA PROVIDERS',settingsHTML());
   if(d.act==='refreshrates')refreshLiveRates();
@@ -30,10 +46,32 @@ document.addEventListener('click',e=>{
   if(d.act==='print'){window.print()}
   if(d.act==='exportcsv')exportCSV();
   if(d.act==='exportcase')exportCase();
+  if(d.act==='loadsponsor'){
+    const ticker=S.t;
+    fetch('/examples/sponsor-platform.json').then(r=>{if(!r.ok)throw new Error('Training case unavailable.');return r.json();}).then(draft=>{
+      sponsorDrafts[ticker]=draft;if(S.t===ticker)render();toastMsg('Synthetic training case loaded. Export your changes to retain them.','ok');
+    }).catch(err=>toastMsg(err.message,'err'));
+  }
+  if(d.act==='applysponsor'){
+    try{
+      const draft=JSON.parse(document.getElementById('sponsor-json').value),result=buyout(draft);
+      if(result.errors.length)throw new Error(result.errors.join(' '));
+      if(!draft.name||!draft.currency||!draft.memo||!Array.isArray(draft.sources)||!Array.isArray(draft.diligence))throw new Error('Name, currency, memo, sources and diligence are required.');
+      if(typeof draft.analyst!=='string'||Object.values(draft.memo).some(v=>typeof v!=='string')||draft.sources.some(s=>!s||typeof s!=='object')||draft.diligence.some(s=>!s||typeof s!=='object'))throw new Error('Use text for analyst and memo fields, and objects for source and diligence records.');
+      sponsorDrafts[S.t]=draft;render();toastMsg('Sponsor case recalculated. Evidence exceptions remain visible.','ok');
+    }catch(err){toastMsg(err.message,'err');}
+  }
+  if(d.act==='exportsponsormemo'){
+    const draft=sponsorDraft(),result=buyout(draft);
+    if(result.errors.length){toastMsg('Correct model inputs before exporting the memo.','err');return;}
+    download(`${S.t}-sponsor-IC.md`,buyoutMemo(draft),'text/markdown');
+  }
+  if(d.act==='exportsponsorcase')download(`${S.t}-sponsor-case.json`,JSON.stringify(sponsorDraft(),null,2),'application/json');
   if(d.act==='exportxlsx'||d.act==='exportpptx'){
     const a=analysisFor(S.t),dossier=dossierFor(S.t);
     const qoe=qoeSchedule(a.co.ltm?.ebitda??0,dossier.adjustments||[]);
     if(d.act==='exportxlsx'){
+      if(a.dcfRes.error){toastMsg(a.dcfRes.error,'err');return;}
       download(`${S.t}-VANTAGE-model.xlsx`,analysisWorkbook(a,{qoe:qoe.lines,process:dossier.process||[]}),
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       toastMsg('Excel workbook exported — formulas recalculate on open; audit cell-by-cell.','ok');
@@ -115,8 +153,9 @@ document.addEventListener('input',e=>{
     }
     render();return;
   }
+  if(d.terminal&&co){const b=baseFor(S.t);if(d.terminal==='mode')b.terminal=e.target.value==='normalized'?{roic:null,ebitMargin:null,tax:null,daPct:null,nwcPct:null}:null;else if(b.terminal)b.terminal[d.terminal]=e.target.value.trim()===''?null:parseFloat(e.target.value)/100;S.mc.res=null;render();return;}
   if(d.dcf&&co){const b=baseFor(S.t);const v=parseFloat(e.target.value);
-    const snap=()=>({g13:b.growth[0],g45:b.growth[3],m:b.margin[0],da:b.daPct,cx:b.capexPct,nwc:b.nwcPct,tax:b.tax,rf:b.rf,erp:b.erp,kd:b.preTaxDebt,tgr:b.tgr,xmult:b.exitMult,nd:b.netDebt,sh:b.shares,beta:co.beta});
+    const snap=()=>({g13:b.growth[0],g45:b.growth[3],m:b.margin[0],da:b.daPct,cx:b.capexPct,nwc:b.nwcPct,tax:b.tax,rf:b.rf,erp:b.erp,kd:b.preTaxDebt,tgr:b.tgr,xmult:b.exitMult,nd:b.netDebt,sh:b.shares,beta:b.beta});
     const before=snap(),p0=dcf(b).price;
     const map={g13:()=>{const g=clamp(v/100,-0.2,0.4);b.growth=[g,g,g,b.growth[3],b.growth[4]]},
       g45:()=>{const g=clamp(v/100,-0.2,0.4);b.growth=[b.growth[0],b.growth[1],b.growth[2],g,g]},
@@ -127,7 +166,8 @@ document.addEventListener('input',e=>{
       erp:()=>b.erp=v/100,kd:()=>b.preTaxDebt=v/100,
       tgr:()=>b.tgr=clamp(v/100,0,0.1),xmult:()=>b.exitMult=v||1,
       tvm:()=>b.tvMethod=e.target.value,nd:()=>b.netDebt=v,sh:()=>b.shares=v,beta:()=>{}};
-    if(d.dcf==='beta'){if(Number.isFinite(v))co.beta=v}else map[d.dcf]?.();
+    if(d.dcf==='beta'){if(Number.isFinite(v)){b.beta=v;b.betaProv='ASSUM (user)';}}else map[d.dcf]?.();
+    baseFor(S.t); // Refresh the shared discount rate before recording valuation impact.
     // Assumption change log: old value, new value, author, date and the valuation
     // impact (re-solved DCF price delta) — surfaced on the Model tab.
     const after=snap();
@@ -153,7 +193,7 @@ document.addEventListener('input',e=>{
     if(d.ma==='acq')S.ma.acq=v;else {const n=Number(v);if(!Number.isFinite(n)||n<0)return;S.ma[d.ma]=n;}
     if(d.ma==='prem')S.ma.prem=clamp(S.ma.prem,0,100)/100;
     if(d.ma==='stock')S.ma.stock=clamp(S.ma.stock,0,100)/100;
-    if(['rate','cashYield'].includes(d.ma))S.ma[d.ma]=clamp(S.ma[d.ma],0,100)/100;
+    if(['rate','cashYield','feesPct','phase1','phase2','phase3'].includes(d.ma))S.ma[d.ma]=clamp(S.ma[d.ma],0,100)/100;
     render();return}
 });
 
@@ -269,4 +309,3 @@ document.addEventListener('keydown',e=>{
   const k=e.key.toLowerCase();
   if(k==='g')nav('home');else if(map[k])setTab(map[k]);
 });
-

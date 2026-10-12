@@ -28,3 +28,5 @@
   #printable table.dt{font-size:10.5px}
   #printable .note{font-size:10px}
 }
+
+@media print { :root, :root[data-theme] { --chart-grid:#d5d9d7; --chart-label:#424b46; --chart-text:#17221b; --chart-accent:#116548; --chart-bar:#357c60; --chart-fill:#d9e8df; --bg2:#fff; } }

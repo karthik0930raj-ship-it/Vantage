@@ -1,54 +1,39 @@
-# The core case in three minutes — Microsoft (MSFT), FY2026
+# A real issuer conclusion and a separate sponsor training decision
 
-*No application required. Everything below traces to `examples/case-MSFT.json`,
-`reports/reconciliation-MSFT.md`, and the engines they were built with.*
+The [Microsoft conditional memo](../reports/MSFT-ISSUER-MEMO.html) supplies real-company work:
+official FY2026 segment actuals, a ten-year house FCFF build, a management-versus-house bridge,
+capital-claims reconciliation, operating sensitivities and explicit thesis falsifiers.
+Read the [text memo](../reports/MSFT-ISSUER-MEMO.md) and [full model schedules](../reports/MSFT-ISSUER-MODEL.json)
+to inspect the calculation. Reproduce with `node scripts/worked-msft-issuer.cjs`.
 
-## The company, from the filing
+The conclusion is **WATCHLIST / REQUIRE PRICE DISCIPLINE**: under the specified assumptions,
+base modeled value is USD381.20 per share and a 20% error buffer gives a conditional entry ceiling
+of USD304.96. The downside model is USD160.57. These values use a retrospective June 30, 2026
+anchor with results published later; they must be rebased before any market comparison.
+No current quote, authenticated Street consensus, complete dilution/claims review or second-human
+approval was obtained. The memo does not assert market mispricing or a current buy recommendation.
 
-Microsoft's FY2026 10-K (fiscal year ended 2026-06-30) reports **revenue of $331.8B**
-and **net income of $133.7B**. Before any analysis, every provider figure the terminal
-consumes was tied to the as-filed XBRL facts: revenue, net income, total assets
-($758.4B), total liabilities ($316.0B) and stockholders' equity ($442.4B) all reconcile
-**at zero variance** (`node scripts/reconcile-xbrl.cjs`). The balance sheet and cash-flow
-lines the model opens from — cash $20.9B, receivables $80.9B, capex $115.9B, dividends
-$26.4B — are fetched, dated and attributed (source register: SEC 10-K accession,
-SEC XBRL companyfacts, FMP statements; all with `accessedAt`).
+The economic question is whether AI/cloud monetization permits capex intensity to decline without
+destroying growth or margins. The forecast separately models Productivity and Business Processes,
+Intelligent Cloud and More Personal Computing. It retains SBC cost, includes finance-lease debt,
+and normalizes terminal reinvestment through g/ROIC. The company-specific conclusion is now
+inspectable, while unsupported forward inputs remain labeled house assumptions. The earlier MSFT
+and NVDA dossiers retain their withdrawn, unreviewed status.
 
-## What the market pays
+## Sponsor training decision
 
-Live same-technology peers (as of the build date): **GOOGL 23.2x, META 18.8x,
-NVDA 37.7x, AMD 141.2x** EV/EBITDA. AMD's multiple shows why a mechanical blend is
-refused: the comp set is ordered by a scale-comparability score and the blend is the
-median of enterprise-basis methods only — P/E is reported separately because it mixes
-capital-structure bases.
+Open the [offline investment sheet](../reports/SPONSOR-IC.html) directly in a browser. The [full memo](../reports/SPONSOR-IC.md) and [inputs and schedules](../reports/sponsor-results.json) provide the supporting detail. Reproduce all three with `node scripts/worked-sponsor.cjs`.
 
-## The model, in five lines
+The case is a **synthetic consumer platform**, not an investment in ITC, Cipla, MSFT or NVDA. It demonstrates a completed modeling decision under stated assumptions, not completed commercial diligence.
 
-A five-year linked three-statement forecast opens from the as-filed balance sheet.
-DSO (88.9 days), DIO, DPO, the 19.4% effective tax rate and the cost of debt are
-**FY2026 actuals**, not assumptions. The single judgment input — a revenue fade from
-12% to 8% as the AI/cloud capex cycle normalizes — is disclosed as such in the dossier.
-Discounting: bottom-up beta (peers un-levered at their own taxes, median asset beta,
-re-levered to Microsoft), an explicit size premium (0% at this scale — the bucket table
-is disclosed as an approximation), and market-value debt (interest ÷ market yield).
+At an asking enterprise value of INR 8,000 million, the modeled sponsor contributes INR 3,668 million. The base case earns 17.02% gross IRR against a 20% hurdle. The decision is **pass at the modeled price and hold for diligence**, rather than approve because the base case generates a positive return.
 
-## The discipline
+With debt face held fixed, the hurdle supports EV of 7,557.08. Re-solving financing at each tested price under illustrative limits of 4× entry EBITDA, 60% debt/EV and 35% minimum sponsor equity/uses reduces that price to 7,398.73. The loan-to-value constraint reduces debt as price falls. Annual cash and covenant constraints may restrict capacity further. These are policy-dependent prices, not bids or financing commitments, and do not optimize capital structure for the highest IRR.
 
-- Scenario shocks derive from Microsoft's own history, not a universal template; the
-  30/50/20 prior is pre-registered and labeled uncalibrated.
-- Every DCF input edit is logged with old value, new value, author, date, and the
-  re-solved price impact.
-- The dossier carries a SHA-256 version chain — retro-editing a recorded version is
-  detectable. Sources can be archived server-side (`POST /api/archive`) with content digests.
-- **The rating is withheld.** The IRM pipeline computes everything, but until a named
-  reviewer who is not the analyst records against the exact model state, the decision
-  reads `REVIEW REQUIRED` and position sizing stays zero. That is the point: the
-  application does not certify judgment; it disciplines it.
+The downside and severe cases fail financing constraints, so headline returns are withheld. That failure matters more than the base-case price solve: the analyst must resolve financing resilience before advancing a transaction. Operating improvements contribute incremental EBITDA but also incur implementation costs. The engine separates those initiatives from the organic margin and reconciles equity gain to operating growth, multiple change, debt reduction, cash and costs.
 
-## What to look at, in order
+Eleven evidence/readiness exceptions remain. The next deliverables are independently reconciled accounts, a QoE bridge, lender terms, an executable control perimeter, evidence for savings and credible exit buyers. The diligence register assigns owners and rejection criteria. Filling fields alone cannot establish those facts.
 
-1. `reports/RECONCILIATION.md` — evidence before arithmetic (3 companies, all lines, $0 delta).
-2. `examples/case-MSFT.json` — the dossier: sources, peers, forecast drivers, process log, version chain.
-3. `node server.js` → open MSFT → **REPORT** tab — executive summary, valuation range,
-   football field with the 52-week range and per-method confidence, and the Excel/PPTX exports.
-4. `docs/IRM_METHODOLOGY.md` — the rules, and the honest list of what remains unvalidated.
+The MSFT and NVDA dossiers remain unreviewed public-equity screening drafts. Their withdrawn conclusions have not been reinstated. MSFT's four stored peer observations are now quarantined because their annual dates exceed the application's 100-day window; no invented replacements are supplied. NVDA candidates still require economic and source review.
+
+This work demonstrates annual acquisition modeling, debt mechanics, cash-flow reconciliation, downside testing, price discipline and an explicit decision trail. It does not demonstrate a closed transaction, institutional investment approval or validated public-equity ratings.

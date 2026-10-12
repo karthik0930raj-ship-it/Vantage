@@ -8,52 +8,16 @@ import { toastMsg } from '../settings.js';
 import { render } from './shell.js';
 
 // Read the active palette once per chart, including after theme changes.
+let printing=false;
 function chartPalette(){
+  if(printing||window.matchMedia?.('print').matches)return {grid:'#d5d9d7',label:'#424b46',text:'#17221b',accent:'#116548',bar:'#357c60',fill:'#d9e8df'};
   const style=getComputedStyle(document.documentElement);
   return Object.fromEntries(['grid','label','text','accent','bar','fill'].map(key=>[key,style.getPropertyValue('--chart-'+key).trim()]));
 }
 window.addEventListener('themechange',()=>{
   if(S.view!=='co')return;
-  drawFF();drawMCHist();drawPx(document.querySelector('[data-tf].on')?.dataset.tf||'1Y');
+  drawMCHist();drawPx(document.querySelector('[data-tf].on')?.dataset.tf||'1Y');
 });
-export function drawFF(){
-  const colors=chartPalette();
-  const cv=$('#ff');if(!cv)return;
-  const {co,base:b,dcfRes:d,compsRes:C,scen,ledgerRes}=analysisFor(S.t);if(d.error)return;
-  const wv=ledgerRes.v_pw;
-  const m=stats6(precedents(co).map(t=>t.m)),precLo=co.ltm.ebitda*(m?.p25)-co.debt+co.cash,precHi=co.ltm.ebitda*(m?.p75)-co.debt+co.cash;
-  const waccs=[.10,.105,.11,.115,.12,.125,.13,.135,.14,.145,.15],tgrs=[.01,.02,.03,.04];
-  const g=sensGrid(b,waccs,tgrs);const all=g.flatMap(r=>r.row);
-  const compsLo=Math.min(C.evEbitda?.p25?.price??C.evEbitda?.price,C.evRev?.p25?.price??C.evRev?.price),compsHi=Math.max(C.evEbitda?.p75?.price??C.evEbitda?.price,C.evRev?.p75?.price??C.evRev?.price);
-  const rg=reverse(b,'tgr',co.price);
-  let bars=[
-   ['Trading comps',Math.max(0,compsLo),compsHi],
-   ['Precedent txns',precLo/co.sharesDil,precHi/co.sharesDil],
-   ['DCF (sensitivity)',Math.min(...all),Math.max(...all)],
-   ['Reverse DCF ±1pp',...(()=>{const lo=dcf({...b,tgr:clamp((isFinite(rg)?rg:b.tgr)-0.01,0,b.wacc-0.005)}).price;const hi=dcf({...b,tgr:clamp((isFinite(rg)?rg:b.tgr)+0.01,0,b.wacc-0.005)}).price;return[Math.min(lo,hi),Math.max(lo,hi)]})()],
-   ['Scenarios (bear–bull)',scen[0].price,scen[2].price],
-   ['Prob-weighted',wv*0.97,wv*1.03]];
-  bars=bars.filter(b=>Number.isFinite(b[1])&&Number.isFinite(b[2]));
-  if(!bars.length)return;
-  if(S.mc.res&&S.mc.res.runs){const r2=S.mc.res;bars.splice(5,0,['Monte Carlo (P25–P75)',r2.p25,r2.p75])}
-  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=360;cv.width=W*dpr;cv.height=H*dpr;
-  const x=cv.getContext('2d');x.scale(dpr,dpr);x.clearRect(0,0,W,H);
-  const padL=130,padR=24,padT=14,padB=30;
-  const lo=Math.min(...bars.map(b2=>b2[1]),co.price)*0.9,hi=Math.max(...bars.map(b2=>b2[2]),co.price)*1.06;
-  const X=v=>padL+(v-lo)/(hi-lo)*(W-padL-padR);
-  x.font='10px IBM Plex Mono';
-  for(let i=0;i<=5;i++){const v=lo+(hi-lo)*i/5;x.strokeStyle=colors.grid;x.beginPath();x.moveTo(X(v),padT);x.lineTo(X(v),H-padB);x.stroke();
-    x.fillStyle=colors.label;x.fillText(fN(v,1),X(v)-10,H-12)}
-  x.strokeStyle=colors.accent;x.setLineDash([5,4]);x.beginPath();x.moveTo(X(co.price),padT);x.lineTo(X(co.price),H-padB);x.stroke();x.setLineDash([]);
-  x.fillStyle=colors.accent;x.fillText('PX '+fN(co.price,1),X(co.price)+4,padT+9);
-  const bh=22,gap=(H-padT-padB)/bars.length;
-  bars.forEach((b2,i)=>{const y=padT+gap*i+(gap-bh)/2;
-    x.fillStyle=colors.label;x.font='10px IBM Plex Sans';x.fillText(b2[0],8,y+bh/2+3);
-    x.fillStyle=colors.bar;x.beginPath();x.roundRect(X(b2[1]),y,Math.max(X(b2[2])-X(b2[1]),2),bh,2);x.fill();
-    x.fillStyle=colors.text;x.font='10px IBM Plex Mono';x.fillText(fN(b2[1],1),X(b2[1])-2,y-4);
-    x.fillText(fN(b2[2],1),X(b2[2])-18,y-4)});
-}
-
 export function drawPx(tf){
   const colors=chartPalette();
   const cv=$('#pxchart');if(!cv)return;
@@ -90,7 +54,7 @@ export function drawMCHist(){
 
 export function afterTab(){
   if(S.tab==='markets'){drawPx('1Y')}
-  if(S.tab==='valuation'){requestAnimationFrame(()=>{drawFF();if(S.mc.res)drawMCHist()});
+  if(S.tab==='valuation'){requestAnimationFrame(()=>{if(S.mc.res)drawMCHist()});
     if(!S.mc.res && !S.mc.running)doMC(5000,false)}
 }
 
@@ -99,11 +63,15 @@ export function afterTab(){
 export const MC_DEFAULTS={growthSd:0.015,mSd:0.02,waccSd:0.01,gMean:null,gSd:0.005,seed:202601};
 export function doMC(runs,toast=true){
   if(S.mc.running) return;
-  if(dcf(baseFor(S.t)).error||baseFor(S.t).forecastRows)return;
+  if(dcf(baseFor(S.t)).error)return;
   const b=baseFor(S.t);
   S.mc.running=true;S.mc.runs=runs;S.mc.res=null;render();
-  const ticker=S.t;
-  setTimeout(()=>{if(S.t!==ticker){S.mc.running=false;return;}S.mc.res=monteCarlo(b,{...MC_DEFAULTS,gMean:b.tgr},runs);
+  const ticker=S.t,generation=S.mc.generation||0;
+  setTimeout(()=>{baseFor(ticker);if(S.t!==ticker||generation!==(S.mc.generation||0))return;S.mc.res=monteCarlo(b,{...MC_DEFAULTS,gMean:b.tgr},runs);
     S.mc.running=false;
     if(toast)toastMsg(`Monte Carlo complete — ${S.mc.res.runs.toLocaleString()} valid runs`, 'ok');render();},30);
 }
+
+window.addEventListener('beforeprint',()=>{printing=true;drawMCHist();});
+window.addEventListener('afterprint',()=>{printing=false;drawMCHist();});
+window.matchMedia?.('print').addEventListener('change',e=>{printing=e.matches;drawMCHist();});

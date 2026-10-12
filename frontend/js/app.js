@@ -39,7 +39,7 @@ export function updateModeBadge() {
     badge.textContent = 'DEMO DATA · NEWS LIVE';
     badge.className = 'badge b-live';
   } else {
-    badge.textContent = 'DEMO MODE';
+    badge.textContent = 'NO PROVIDER';
     badge.className = 'badge b-demo';
   }
 }
@@ -164,4 +164,3 @@ probeFred();
 probeEdgar();
 render();
 toastMsg('VANTAGE ready. Press / to search, ⌘K for commands.','ok');
-

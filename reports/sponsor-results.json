@@ -1,0 +1,2656 @@
+{
+  "sourceHashes": {
+    "examples/sponsor-platform.json": "7ac82291496eb5443b9c9153377d23f8b11d1ca61162914f9b6fcbb958c41888",
+    "js/buyout.js": "a4e7184e533fbb7d5f3b92a8515a5484c0f1d5ffea8b4b9aabd5dc0382a538b0",
+    "scripts/worked-sponsor.cjs": "0c5e04ac3c53d28f46259f9022d92db560d62d4902289256dfce8889184238f8",
+    "lib/sponsor-tearsheet.cjs": "a43274c55c0b25a8384aab7d3d42abd02c00c7d417b2b04baa68c5014f65062d"
+  },
+  "input": {
+    "name": "Illustrative specialty consumer platform",
+    "currency": "INR million",
+    "provenance": "SYNTHETIC TRAINING CASE — NOT ITC OR CIPLA",
+    "analyst": "Training case; replace with preparer",
+    "entryEv": 8000,
+    "revenue": 10000,
+    "entryEbitda": 1200,
+    "feesPct": 0.02,
+    "exitFeesPct": 0.01,
+    "tax": 0.25,
+    "minCash": 200,
+    "openingNwcPct": 0.12,
+    "revolverLimit": 500,
+    "revolverRate": 0.11,
+    "sweep": 1,
+    "managementPct": 0.1,
+    "hurdle": 0.2,
+    "exitMultiple": 6.5,
+    "maxLeverage": 5,
+    "minCoverage": 2,
+    "financingPolicy": {
+      "maxDebtEbitda": 4,
+      "maxDebtToEv": 0.6,
+      "minEquityPct": 0.35,
+      "maxPrice": 12000
+    },
+    "tranches": [
+      {
+        "name": "Senior term loan",
+        "amount": 3600,
+        "cashRate": 0.09,
+        "pikRate": 0,
+        "amort": 0.05,
+        "oid": 0.02,
+        "maturity": 7
+      },
+      {
+        "name": "Junior debt",
+        "amount": 1200,
+        "cashRate": 0.04,
+        "pikRate": 0.05,
+        "amort": 0,
+        "oid": 0.03,
+        "maturity": 8
+      }
+    ],
+    "years": [
+      {
+        "growth": 0.05,
+        "margin": 0.12,
+        "daPct": 0.02,
+        "capexPct": 0.03,
+        "nwcPct": 0.12,
+        "initiativeEbitda": 0,
+        "costToAchieve": 80
+      },
+      {
+        "growth": 0.05,
+        "margin": 0.12,
+        "daPct": 0.02,
+        "capexPct": 0.03,
+        "nwcPct": 0.115,
+        "initiativeEbitda": 60,
+        "costToAchieve": 60
+      },
+      {
+        "growth": 0.045,
+        "margin": 0.12,
+        "daPct": 0.02,
+        "capexPct": 0.03,
+        "nwcPct": 0.11,
+        "initiativeEbitda": 120,
+        "costToAchieve": 20
+      },
+      {
+        "growth": 0.04,
+        "margin": 0.12,
+        "daPct": 0.02,
+        "capexPct": 0.03,
+        "nwcPct": 0.11,
+        "initiativeEbitda": 180,
+        "costToAchieve": 0
+      },
+      {
+        "growth": 0.035,
+        "margin": 0.12,
+        "daPct": 0.02,
+        "capexPct": 0.03,
+        "nwcPct": 0.11,
+        "initiativeEbitda": 180,
+        "costToAchieve": 0
+      }
+    ],
+    "sources": [
+      {
+        "id": "training",
+        "location": "All numerical inputs are invented for reproducible model training.",
+        "asOf": "2026-09-27"
+      },
+      {
+        "id": "itc-reference",
+        "location": "equity research report 1.pdf, Shreyansh Jain, business overview and segment / SOTP analysis; qualitative reference only",
+        "asOf": "report snapshot September 4, 2026; not independently verified"
+      },
+      {
+        "id": "cipla-reference",
+        "location": "equity research report 2.pdf, Mohit Shahu, business mix, forecasts and risk / governance; qualitative reference only",
+        "asOf": "report snapshot July 22, 2026; not independently verified"
+      }
+    ],
+    "evidence": {},
+    "memo": {
+      "thesis": "Training hypothesis: acquire a separable consumer platform with recurring demand and controllable working capital. No actual sale process, seller willingness or acquisition financing is established.",
+      "ownership": "Require an executable control acquisition or a defined carve-out perimeter. The ITC reference suggests segment economics deserve separate examination; it does not establish that any segment is for sale. Verify standalone costs, transition services, brand ownership and tax leakage.",
+      "valueCreation": "First 100 days: CFO validates SKU/customer profitability and working-capital baseline; operations lead identifies procurement savings. Y2-Y4 initiative EBITDA ramps to 180 with total implementation spend of 160. These figures are invented hypotheses, not diligence findings. Do not double-count savings in the constant organic margin.",
+      "downside": "Reject price if a five-point growth reduction and three-point margin reduction create a financing gap without a committed remedy. Severe case removes initiatives and adds interest/capex stress. For a pharma analogue, separately test launch delays, plant remediation, product concentration and pricing erosion; regulatory claims in the Cipla reference require primary-source verification.",
+      "exit": "Five-year sale at 6.5x EBITDA, below the 6.67x entry multiple. Identify strategic and sponsor buyers and financing capacity before relying on exit liquidity. No multiple expansion is required by the input assumption; compute whether operating growth and deleveraging actually meet the hurdle.",
+      "recommendation": "HOLD FOR DILIGENCE. Use the maximum-bid calculation as a case-dependent ceiling. Reduce leverage or price if downside covenants fail. Neither source report establishes buyout feasibility or supports a purchase recommendation."
+    },
+    "diligence": [
+      {
+        "question": "Are EBITDA addbacks recurring, cash-backed and independently supportable?",
+        "owner": "Financial diligence lead",
+        "killCriterion": "Unsupported adjustments exceed 5% of normalized EBITDA",
+        "status": "OPEN",
+        "sourceId": ""
+      },
+      {
+        "question": "Can the business be acquired with operational control and a clean perimeter?",
+        "owner": "Deal lead and counsel",
+        "killCriterion": "No seller access, control path, or separable IP/operations",
+        "status": "OPEN",
+        "sourceId": ""
+      },
+      {
+        "question": "Will lenders commit the proposed debt, covenants and cash sweep?",
+        "owner": "Financing lead",
+        "killCriterion": "Downside liquidity gap or covenant breach without committed cure",
+        "status": "OPEN",
+        "sourceId": ""
+      },
+      {
+        "question": "Are savings incremental to the base margin and achievable after costs?",
+        "owner": "Operating partner",
+        "killCriterion": "Benefits require unbudgeted capex or depend on unverified supplier/customer terms",
+        "status": "OPEN",
+        "sourceId": ""
+      },
+      {
+        "question": "Which buyers can acquire the platform at the modeled exit size?",
+        "owner": "Sector lead",
+        "killCriterion": "Exit depends on a single buyer or unsupported premium multiple",
+        "status": "OPEN",
+        "sourceId": ""
+      }
+    ]
+  },
+  "base": {
+    "errors": [],
+    "sourcesUses": {
+      "purchaseEv": 8000,
+      "fees": 160,
+      "openingCash": 200,
+      "debtFace": 4800,
+      "oid": 108,
+      "debtProceeds": 4692,
+      "sponsorEquity": 3668,
+      "totalUses": 8360,
+      "totalSources": 8360
+    },
+    "rows": [
+      {
+        "year": 1,
+        "revenue": 10500,
+        "organicEbitda": 1260,
+        "ebitda": 1260,
+        "initiativeEbitda": 0,
+        "costToAchieve": 80,
+        "da": 210,
+        "capex": 315,
+        "deltaNwc": 60,
+        "taxes": 149.5,
+        "interest": 372,
+        "fcf": 283.5,
+        "draw": 0,
+        "revolverPay": 0,
+        "revolver": 0,
+        "cash": 200,
+        "totalDebt": 4576.5,
+        "leverage": 3.632142857142857,
+        "coverage": 3.3870967741935485,
+        "leverageHeadroom": 1723.5,
+        "coverageHeadroom": 516,
+        "shortfall": 0,
+        "breach": false,
+        "cashCheck": 0,
+        "debtCheck": 0,
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "opening": 3600,
+            "cashInterest": 324,
+            "pik": 0,
+            "mandatory": 180,
+            "sweep": 103.5,
+            "ending": 3316.5
+          },
+          {
+            "name": "Junior debt",
+            "opening": 1200,
+            "cashInterest": 48,
+            "pik": 60,
+            "mandatory": 0,
+            "sweep": 0,
+            "ending": 1260
+          }
+        ]
+      },
+      {
+        "year": 2,
+        "revenue": 11025,
+        "organicEbitda": 1323,
+        "ebitda": 1383,
+        "initiativeEbitda": 60,
+        "costToAchieve": 60,
+        "da": 220.5,
+        "capex": 330.75,
+        "deltaNwc": 7.875,
+        "taxes": 188.40375,
+        "interest": 348.885,
+        "fcf": 447.08625000000006,
+        "draw": 0,
+        "revolverPay": 0,
+        "revolver": 0,
+        "cash": 200,
+        "totalDebt": 4192.41375,
+        "leverage": 3.0313909978308025,
+        "coverage": 3.9640569242013846,
+        "leverageHeadroom": 2722.5862500000003,
+        "coverageHeadroom": 685.23,
+        "shortfall": 0,
+        "breach": false,
+        "cashCheck": 0,
+        "debtCheck": 0,
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "opening": 3316.5,
+            "cashInterest": 298.485,
+            "pik": 0,
+            "mandatory": 180,
+            "sweep": 267.08625000000006,
+            "ending": 2869.4137499999997
+          },
+          {
+            "name": "Junior debt",
+            "opening": 1260,
+            "cashInterest": 50.4,
+            "pik": 63,
+            "mandatory": 0,
+            "sweep": 0,
+            "ending": 1323
+          }
+        ]
+      },
+      {
+        "year": 3,
+        "revenue": 11521.125,
+        "organicEbitda": 1382.5349999999999,
+        "ebitda": 1502.5349999999999,
+        "initiativeEbitda": 120,
+        "costToAchieve": 20,
+        "da": 230.4225,
+        "capex": 345.63374999999996,
+        "deltaNwc": -0.5512499999999818,
+        "taxes": 235.23631562499992,
+        "interest": 311.1672375,
+        "fcf": 591.048946875,
+        "draw": 0,
+        "revolverPay": 0,
+        "revolver": 0,
+        "cash": 200,
+        "totalDebt": 3667.5148031249996,
+        "leverage": 2.440884773482814,
+        "coverage": 4.828705657034346,
+        "leverageHeadroom": 3845.1601968749997,
+        "coverageHeadroom": 880.2005249999999,
+        "shortfall": 0,
+        "breach": false,
+        "cashCheck": 0,
+        "debtCheck": 0,
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "opening": 2869.4137499999997,
+            "cashInterest": 258.2472375,
+            "pik": 0,
+            "mandatory": 180,
+            "sweep": 411.04894687499996,
+            "ending": 2278.3648031249995
+          },
+          {
+            "name": "Junior debt",
+            "opening": 1323,
+            "cashInterest": 52.92,
+            "pik": 66.15,
+            "mandatory": 0,
+            "sweep": 0,
+            "ending": 1389.15
+          }
+        ]
+      },
+      {
+        "year": 4,
+        "revenue": 11981.970000000001,
+        "organicEbitda": 1437.8364000000001,
+        "ebitda": 1617.8364000000001,
+        "initiativeEbitda": 180,
+        "costToAchieve": 0,
+        "da": 239.63940000000002,
+        "capex": 359.45910000000003,
+        "deltaNwc": 50.69295000000011,
+        "taxes": 279.39454192968753,
+        "interest": 260.61883228125,
+        "fcf": 667.6709757890626,
+        "draw": 0,
+        "revolverPay": 0,
+        "revolver": 0,
+        "cash": 200,
+        "totalDebt": 3069.301327335937,
+        "leverage": 1.8971642171828602,
+        "coverage": 6.2076726606390915,
+        "leverageHeadroom": 5019.880672664063,
+        "coverageHeadroom": 1096.5987354375002,
+        "shortfall": 0,
+        "breach": false,
+        "cashCheck": 0,
+        "debtCheck": 0,
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "opening": 2278.3648031249995,
+            "cashInterest": 205.05283228124995,
+            "pik": 0,
+            "mandatory": 180,
+            "sweep": 487.6709757890626,
+            "ending": 1610.693827335937
+          },
+          {
+            "name": "Junior debt",
+            "opening": 1389.15,
+            "cashInterest": 55.566,
+            "pik": 69.45750000000001,
+            "mandatory": 0,
+            "sweep": 0,
+            "ending": 1458.6075
+          }
+        ]
+      },
+      {
+        "year": 5,
+        "revenue": 12401.33895,
+        "organicEbitda": 1488.160674,
+        "ebitda": 1668.160674,
+        "initiativeEbitda": 180,
+        "costToAchieve": 0,
+        "da": 248.026779,
+        "capex": 372.0401685,
+        "deltaNwc": 46.13058449999971,
+        "taxes": 304.2067876349414,
+        "interest": 203.3067444602343,
+        "fcf": 742.4763889048247,
+        "draw": 0,
+        "revolverPay": 0,
+        "revolver": 0,
+        "cash": 200,
+        "totalDebt": 2399.755313431112,
+        "leverage": 1.4385636532701958,
+        "coverage": 8.20514183348346,
+        "leverageHeadroom": 5941.048056568888,
+        "coverageHeadroom": 1261.5471850795313,
+        "shortfall": 0,
+        "breach": false,
+        "cashCheck": 0,
+        "debtCheck": 0,
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "opening": 1610.693827335937,
+            "cashInterest": 144.9624444602343,
+            "pik": 0,
+            "mandatory": 180,
+            "sweep": 562.4763889048247,
+            "ending": 868.2174384311122
+          },
+          {
+            "name": "Junior debt",
+            "opening": 1458.6075,
+            "cashInterest": 58.344300000000004,
+            "pik": 72.93037500000001,
+            "mandatory": 0,
+            "sweep": 0,
+            "ending": 1531.537875
+          }
+        ]
+      }
+    ],
+    "equity": 3668,
+    "entryMultiple": 6.666666666666667,
+    "exitEv": 10843.044381,
+    "exitFees": 108.43044381,
+    "exitEquity": 8534.858623758886,
+    "management": 486.68586237588863,
+    "sponsorExit": 8048.172761382997,
+    "breached": false,
+    "mechanicalMoic": 2.194158331892856,
+    "mechanicalIrr": 0.1701824829971308,
+    "moic": 2.194158331892856,
+    "irr": 0.1701824829971308,
+    "attribution": {
+      "organicEarnings": 1921.07116,
+      "initiatives": 1200,
+      "multipleChange": -278.0267790000005,
+      "enterpriseFloor": 0,
+      "debtReduction": 2400.244686568888,
+      "cashBuild": 0,
+      "entryFees": -160,
+      "oid": -108,
+      "exitFees": -108.43044381,
+      "management": -486.68586237588863,
+      "equityFloor": 0
+    },
+    "attributionCheck": 1.8189894035458565e-12
+  },
+  "bid": {
+    "value": 7557.082622924621,
+    "impliedMultiple": 6.297568852437184,
+    "irr": 0.19999999999999996,
+    "reason": "Fixed debt face amounts; no interim distributions; management participates only in equity gains."
+  },
+  "capacityBid": {
+    "value": 7398.73050896857,
+    "irr": 0.20000000000000018,
+    "impliedMultiple": 6.165608757473808,
+    "capacity": {
+      "value": 4439.238305381142,
+      "errors": [],
+      "caps": {
+        "entryLeverage": 4800,
+        "loanToValue": 4439.238305381142,
+        "equityFloor": 5151.261716057455
+      },
+      "inputs": {
+        "name": "Illustrative specialty consumer platform",
+        "currency": "INR million",
+        "provenance": "SYNTHETIC TRAINING CASE — NOT ITC OR CIPLA",
+        "analyst": "Training case; replace with preparer",
+        "entryEv": 7398.73050896857,
+        "revenue": 10000,
+        "entryEbitda": 1200,
+        "feesPct": 0.02,
+        "exitFeesPct": 0.01,
+        "tax": 0.25,
+        "minCash": 200,
+        "openingNwcPct": 0.12,
+        "revolverLimit": 500,
+        "revolverRate": 0.11,
+        "sweep": 1,
+        "managementPct": 0.1,
+        "hurdle": 0.2,
+        "exitMultiple": 6.5,
+        "maxLeverage": 5,
+        "minCoverage": 2,
+        "financingPolicy": {
+          "maxDebtEbitda": 4,
+          "maxDebtToEv": 0.6,
+          "minEquityPct": 0.35,
+          "maxPrice": 12000
+        },
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "amount": 3329.428729035856,
+            "cashRate": 0.09,
+            "pikRate": 0,
+            "amort": 0.05,
+            "oid": 0.02,
+            "maturity": 7
+          },
+          {
+            "name": "Junior debt",
+            "amount": 1109.8095763452854,
+            "cashRate": 0.04,
+            "pikRate": 0.05,
+            "amort": 0,
+            "oid": 0.03,
+            "maturity": 8
+          }
+        ],
+        "years": [
+          {
+            "growth": 0.05,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.12,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80
+          },
+          {
+            "growth": 0.05,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.115,
+            "initiativeEbitda": 60,
+            "costToAchieve": 60
+          },
+          {
+            "growth": 0.045,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 120,
+            "costToAchieve": 20
+          },
+          {
+            "growth": 0.04,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0
+          },
+          {
+            "growth": 0.035,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0
+          }
+        ],
+        "sources": [
+          {
+            "id": "training",
+            "location": "All numerical inputs are invented for reproducible model training.",
+            "asOf": "2026-09-27"
+          },
+          {
+            "id": "itc-reference",
+            "location": "equity research report 1.pdf, Shreyansh Jain, business overview and segment / SOTP analysis; qualitative reference only",
+            "asOf": "report snapshot September 4, 2026; not independently verified"
+          },
+          {
+            "id": "cipla-reference",
+            "location": "equity research report 2.pdf, Mohit Shahu, business mix, forecasts and risk / governance; qualitative reference only",
+            "asOf": "report snapshot July 22, 2026; not independently verified"
+          }
+        ],
+        "evidence": {},
+        "memo": {
+          "thesis": "Training hypothesis: acquire a separable consumer platform with recurring demand and controllable working capital. No actual sale process, seller willingness or acquisition financing is established.",
+          "ownership": "Require an executable control acquisition or a defined carve-out perimeter. The ITC reference suggests segment economics deserve separate examination; it does not establish that any segment is for sale. Verify standalone costs, transition services, brand ownership and tax leakage.",
+          "valueCreation": "First 100 days: CFO validates SKU/customer profitability and working-capital baseline; operations lead identifies procurement savings. Y2-Y4 initiative EBITDA ramps to 180 with total implementation spend of 160. These figures are invented hypotheses, not diligence findings. Do not double-count savings in the constant organic margin.",
+          "downside": "Reject price if a five-point growth reduction and three-point margin reduction create a financing gap without a committed remedy. Severe case removes initiatives and adds interest/capex stress. For a pharma analogue, separately test launch delays, plant remediation, product concentration and pricing erosion; regulatory claims in the Cipla reference require primary-source verification.",
+          "exit": "Five-year sale at 6.5x EBITDA, below the 6.67x entry multiple. Identify strategic and sponsor buyers and financing capacity before relying on exit liquidity. No multiple expansion is required by the input assumption; compute whether operating growth and deleveraging actually meet the hurdle.",
+          "recommendation": "HOLD FOR DILIGENCE. Use the maximum-bid calculation as a case-dependent ceiling. Reduce leverage or price if downside covenants fail. Neither source report establishes buyout feasibility or supports a purchase recommendation."
+        },
+        "diligence": [
+          {
+            "question": "Are EBITDA addbacks recurring, cash-backed and independently supportable?",
+            "owner": "Financial diligence lead",
+            "killCriterion": "Unsupported adjustments exceed 5% of normalized EBITDA",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Can the business be acquired with operational control and a clean perimeter?",
+            "owner": "Deal lead and counsel",
+            "killCriterion": "No seller access, control path, or separable IP/operations",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Will lenders commit the proposed debt, covenants and cash sweep?",
+            "owner": "Financing lead",
+            "killCriterion": "Downside liquidity gap or covenant breach without committed cure",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Are savings incremental to the base margin and achievable after costs?",
+            "owner": "Operating partner",
+            "killCriterion": "Benefits require unbudgeted capex or depend on unverified supplier/customer terms",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Which buyers can acquire the platform at the modeled exit size?",
+            "owner": "Sector lead",
+            "killCriterion": "Exit depends on a single buyer or unsupported premium multiple",
+            "status": "OPEN",
+            "sourceId": ""
+          }
+        ]
+      },
+      "result": {
+        "errors": [],
+        "sourcesUses": {
+          "purchaseEv": 7398.73050896857,
+          "fees": 147.9746101793714,
+          "openingCash": 200,
+          "debtFace": 4439.238305381142,
+          "oid": 99.88286187107587,
+          "debtProceeds": 4339.355443510066,
+          "sponsorEquity": 3407.3496756378754,
+          "totalUses": 7746.705119147941,
+          "totalSources": 7746.705119147941
+        },
+        "rows": [
+          {
+            "year": 1,
+            "revenue": 10500,
+            "organicEbitda": 1260,
+            "ebitda": 1260,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80,
+            "da": 210,
+            "capex": 315,
+            "deltaNwc": 60,
+            "taxes": 156.4897578332404,
+            "interest": 344.0409686670385,
+            "fcf": 304.4692734997211,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 4190.259510698685,
+            "leverage": 3.325602786268797,
+            "coverage": 3.662354529699697,
+            "leverageHeadroom": 2109.7404893013154,
+            "coverageHeadroom": 571.918062665923,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3329.428729035856,
+                "cashInterest": 299.64858561322706,
+                "pik": 0,
+                "mandatory": 166.4714364517928,
+                "sweep": 137.99783704792833,
+                "ending": 3024.959455536135
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1109.8095763452854,
+                "cashInterest": 44.39238305381142,
+                "pik": 55.490478817264275,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1165.3000551625498
+              }
+            ]
+          },
+          {
+            "year": 2,
+            "revenue": 11025,
+            "organicEbitda": 1323,
+            "ebitda": 1383,
+            "initiativeEbitda": 60,
+            "costToAchieve": 60,
+            "da": 220.5,
+            "capex": 330.75,
+            "deltaNwc": 7.875,
+            "taxes": 195.91041169881146,
+            "interest": 318.8583532047541,
+            "fcf": 469.6062350964344,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 3778.9182783603783,
+            "leverage": 2.7324065642519004,
+            "coverage": 4.337349127284459,
+            "leverageHeadroom": 3136.0817216396217,
+            "coverageHeadroom": 745.2832935904918,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3024.959455536135,
+                "cashInterest": 272.2463509982521,
+                "pik": 0,
+                "mandatory": 166.4714364517928,
+                "sweep": 303.1347986446416,
+                "ending": 2555.3532204397006
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1165.3000551625498,
+                "cashInterest": 46.61200220650199,
+                "pik": 58.265002758127494,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1223.5650579206774
+              }
+            ]
+          },
+          {
+            "year": 3,
+            "revenue": 11521.125,
+            "organicEbitda": 1382.5349999999999,
+            "ebitda": 1502.5349999999999,
+            "initiativeEbitda": 120,
+            "costToAchieve": 20,
+            "da": 230.4225,
+            "capex": 345.63374999999996,
+            "deltaNwc": -0.5512499999999818,
+            "taxes": 243.2970269608999,
+            "interest": 278.92439215640013,
+            "fcf": 615.2310808826998,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 3224.8654503737125,
+            "leverage": 2.146283081840831,
+            "coverage": 5.386889932370955,
+            "leverageHeadroom": 4287.809549626287,
+            "coverageHeadroom": 944.6862156871996,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 2555.3532204397006,
+                "cashInterest": 229.98178983957305,
+                "pik": 0,
+                "mandatory": 166.4714364517928,
+                "sweep": 448.759644430907,
+                "ending": 1940.122139557001
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1223.5650579206774,
+                "cashInterest": 48.9426023168271,
+                "pik": 61.178252896033875,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1284.7433108167113
+              }
+            ]
+          },
+          {
+            "year": 4,
+            "revenue": 11981.970000000001,
+            "organicEbitda": 1437.8364000000001,
+            "ebitda": 1617.8364000000001,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0,
+            "da": 239.63940000000002,
+            "capex": 359.45910000000003,
+            "deltaNwc": 50.69295000000011,
+            "taxes": 288.0490687518004,
+            "interest": 226.00072499279855,
+            "fcf": 693.6345562554011,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 2595.468059659147,
+            "leverage": 1.6042833871577786,
+            "coverage": 7.158545177461497,
+            "leverageHeadroom": 5493.713940340854,
+            "coverageHeadroom": 1165.8349500144031,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 1940.122139557001,
+                "cashInterest": 174.6109925601301,
+                "pik": 0,
+                "mandatory": 166.4714364517928,
+                "sweep": 527.1631198036083,
+                "ending": 1246.4875833016
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1284.7433108167113,
+                "cashInterest": 51.38973243266845,
+                "pik": 64.23716554083556,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1348.9804763575469
+              }
+            ]
+          },
+          {
+            "year": 5,
+            "revenue": 12401.33895,
+            "organicEbitda": 1488.160674,
+            "ebitda": 1668.160674,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0,
+            "da": 248.026779,
+            "capex": 372.0401685,
+            "deltaNwc": 46.13058449999971,
+            "taxes": 313.4976983621385,
+            "interest": 166.14310155144585,
+            "fcf": 770.3491210864161,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 1892.567962390608,
+            "leverage": 1.1345237853212982,
+            "coverage": 10.04050519355122,
+            "leverageHeadroom": 6448.235407609392,
+            "coverageHeadroom": 1335.8744708971083,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 1246.4875833016,
+                "cashInterest": 112.18388249714398,
+                "pik": 0,
+                "mandatory": 166.4714364517928,
+                "sweep": 603.8776846346233,
+                "ending": 476.1384622151837
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1348.9804763575469,
+                "cashInterest": 53.959219054301876,
+                "pik": 67.44902381787735,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1416.4295001754242
+              }
+            ]
+          }
+        ],
+        "equity": 3407.3496756378754,
+        "entryMultiple": 6.165608757473808,
+        "exitEv": 10843.044381,
+        "exitFees": 108.43044381,
+        "exitEquity": 9042.045974799392,
+        "management": 563.4696299161517,
+        "sponsorExit": 8478.57634488324,
+        "breached": false,
+        "mechanicalMoic": 2.4883200000000008,
+        "mechanicalIrr": 0.20000000000000018,
+        "moic": 2.4883200000000008,
+        "irr": 0.20000000000000018,
+        "attribution": {
+          "organicEarnings": 1776.6859751739548,
+          "initiatives": 1109.8095763452854,
+          "multipleChange": 557.8183205121901,
+          "enterpriseFloor": 0,
+          "debtReduction": 2546.6703429905338,
+          "cashBuild": 0,
+          "entryFees": -147.9746101793714,
+          "oid": -99.88286187107587,
+          "exitFees": -108.43044381,
+          "management": -563.4696299161517,
+          "equityFloor": 0
+        },
+        "attributionCheck": 9.094947017729282e-13
+      },
+      "binding": "loanToValue",
+      "convention": "Maximum modeled debt under supplied entry limits and base-case annual constraints, with fixed tranche mix. No financing commitment or downside underwriting implied."
+    },
+    "capped": false,
+    "reason": "Debt re-sized at every price under supplied entry limits and base-case cash/covenant constraints. Fixed tranche mix; annual model; financing and downside diligence still required."
+  },
+  "scenarios": [
+    {
+      "name": "Base",
+      "inputs": {
+        "name": "Illustrative specialty consumer platform",
+        "currency": "INR million",
+        "provenance": "SYNTHETIC TRAINING CASE — NOT ITC OR CIPLA",
+        "analyst": "Training case; replace with preparer",
+        "entryEv": 8000,
+        "revenue": 10000,
+        "entryEbitda": 1200,
+        "feesPct": 0.02,
+        "exitFeesPct": 0.01,
+        "tax": 0.25,
+        "minCash": 200,
+        "openingNwcPct": 0.12,
+        "revolverLimit": 500,
+        "revolverRate": 0.11,
+        "sweep": 1,
+        "managementPct": 0.1,
+        "hurdle": 0.2,
+        "exitMultiple": 6.5,
+        "maxLeverage": 5,
+        "minCoverage": 2,
+        "financingPolicy": {
+          "maxDebtEbitda": 4,
+          "maxDebtToEv": 0.6,
+          "minEquityPct": 0.35,
+          "maxPrice": 12000
+        },
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "amount": 3600,
+            "cashRate": 0.09,
+            "pikRate": 0,
+            "amort": 0.05,
+            "oid": 0.02,
+            "maturity": 7
+          },
+          {
+            "name": "Junior debt",
+            "amount": 1200,
+            "cashRate": 0.04,
+            "pikRate": 0.05,
+            "amort": 0,
+            "oid": 0.03,
+            "maturity": 8
+          }
+        ],
+        "years": [
+          {
+            "growth": 0.05,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.12,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80
+          },
+          {
+            "growth": 0.05,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.115,
+            "initiativeEbitda": 60,
+            "costToAchieve": 60
+          },
+          {
+            "growth": 0.045,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 120,
+            "costToAchieve": 20
+          },
+          {
+            "growth": 0.04,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0
+          },
+          {
+            "growth": 0.035,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0
+          }
+        ],
+        "sources": [
+          {
+            "id": "training",
+            "location": "All numerical inputs are invented for reproducible model training.",
+            "asOf": "2026-09-27"
+          },
+          {
+            "id": "itc-reference",
+            "location": "equity research report 1.pdf, Shreyansh Jain, business overview and segment / SOTP analysis; qualitative reference only",
+            "asOf": "report snapshot September 4, 2026; not independently verified"
+          },
+          {
+            "id": "cipla-reference",
+            "location": "equity research report 2.pdf, Mohit Shahu, business mix, forecasts and risk / governance; qualitative reference only",
+            "asOf": "report snapshot July 22, 2026; not independently verified"
+          }
+        ],
+        "evidence": {},
+        "memo": {
+          "thesis": "Training hypothesis: acquire a separable consumer platform with recurring demand and controllable working capital. No actual sale process, seller willingness or acquisition financing is established.",
+          "ownership": "Require an executable control acquisition or a defined carve-out perimeter. The ITC reference suggests segment economics deserve separate examination; it does not establish that any segment is for sale. Verify standalone costs, transition services, brand ownership and tax leakage.",
+          "valueCreation": "First 100 days: CFO validates SKU/customer profitability and working-capital baseline; operations lead identifies procurement savings. Y2-Y4 initiative EBITDA ramps to 180 with total implementation spend of 160. These figures are invented hypotheses, not diligence findings. Do not double-count savings in the constant organic margin.",
+          "downside": "Reject price if a five-point growth reduction and three-point margin reduction create a financing gap without a committed remedy. Severe case removes initiatives and adds interest/capex stress. For a pharma analogue, separately test launch delays, plant remediation, product concentration and pricing erosion; regulatory claims in the Cipla reference require primary-source verification.",
+          "exit": "Five-year sale at 6.5x EBITDA, below the 6.67x entry multiple. Identify strategic and sponsor buyers and financing capacity before relying on exit liquidity. No multiple expansion is required by the input assumption; compute whether operating growth and deleveraging actually meet the hurdle.",
+          "recommendation": "HOLD FOR DILIGENCE. Use the maximum-bid calculation as a case-dependent ceiling. Reduce leverage or price if downside covenants fail. Neither source report establishes buyout feasibility or supports a purchase recommendation."
+        },
+        "diligence": [
+          {
+            "question": "Are EBITDA addbacks recurring, cash-backed and independently supportable?",
+            "owner": "Financial diligence lead",
+            "killCriterion": "Unsupported adjustments exceed 5% of normalized EBITDA",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Can the business be acquired with operational control and a clean perimeter?",
+            "owner": "Deal lead and counsel",
+            "killCriterion": "No seller access, control path, or separable IP/operations",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Will lenders commit the proposed debt, covenants and cash sweep?",
+            "owner": "Financing lead",
+            "killCriterion": "Downside liquidity gap or covenant breach without committed cure",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Are savings incremental to the base margin and achievable after costs?",
+            "owner": "Operating partner",
+            "killCriterion": "Benefits require unbudgeted capex or depend on unverified supplier/customer terms",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Which buyers can acquire the platform at the modeled exit size?",
+            "owner": "Sector lead",
+            "killCriterion": "Exit depends on a single buyer or unsupported premium multiple",
+            "status": "OPEN",
+            "sourceId": ""
+          }
+        ]
+      },
+      "result": {
+        "errors": [],
+        "sourcesUses": {
+          "purchaseEv": 8000,
+          "fees": 160,
+          "openingCash": 200,
+          "debtFace": 4800,
+          "oid": 108,
+          "debtProceeds": 4692,
+          "sponsorEquity": 3668,
+          "totalUses": 8360,
+          "totalSources": 8360
+        },
+        "rows": [
+          {
+            "year": 1,
+            "revenue": 10500,
+            "organicEbitda": 1260,
+            "ebitda": 1260,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80,
+            "da": 210,
+            "capex": 315,
+            "deltaNwc": 60,
+            "taxes": 149.5,
+            "interest": 372,
+            "fcf": 283.5,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 4576.5,
+            "leverage": 3.632142857142857,
+            "coverage": 3.3870967741935485,
+            "leverageHeadroom": 1723.5,
+            "coverageHeadroom": 516,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3600,
+                "cashInterest": 324,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 103.5,
+                "ending": 3316.5
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1200,
+                "cashInterest": 48,
+                "pik": 60,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1260
+              }
+            ]
+          },
+          {
+            "year": 2,
+            "revenue": 11025,
+            "organicEbitda": 1323,
+            "ebitda": 1383,
+            "initiativeEbitda": 60,
+            "costToAchieve": 60,
+            "da": 220.5,
+            "capex": 330.75,
+            "deltaNwc": 7.875,
+            "taxes": 188.40375,
+            "interest": 348.885,
+            "fcf": 447.08625000000006,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 4192.41375,
+            "leverage": 3.0313909978308025,
+            "coverage": 3.9640569242013846,
+            "leverageHeadroom": 2722.5862500000003,
+            "coverageHeadroom": 685.23,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3316.5,
+                "cashInterest": 298.485,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 267.08625000000006,
+                "ending": 2869.4137499999997
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1260,
+                "cashInterest": 50.4,
+                "pik": 63,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1323
+              }
+            ]
+          },
+          {
+            "year": 3,
+            "revenue": 11521.125,
+            "organicEbitda": 1382.5349999999999,
+            "ebitda": 1502.5349999999999,
+            "initiativeEbitda": 120,
+            "costToAchieve": 20,
+            "da": 230.4225,
+            "capex": 345.63374999999996,
+            "deltaNwc": -0.5512499999999818,
+            "taxes": 235.23631562499992,
+            "interest": 311.1672375,
+            "fcf": 591.048946875,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 3667.5148031249996,
+            "leverage": 2.440884773482814,
+            "coverage": 4.828705657034346,
+            "leverageHeadroom": 3845.1601968749997,
+            "coverageHeadroom": 880.2005249999999,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 2869.4137499999997,
+                "cashInterest": 258.2472375,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 411.04894687499996,
+                "ending": 2278.3648031249995
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1323,
+                "cashInterest": 52.92,
+                "pik": 66.15,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1389.15
+              }
+            ]
+          },
+          {
+            "year": 4,
+            "revenue": 11981.970000000001,
+            "organicEbitda": 1437.8364000000001,
+            "ebitda": 1617.8364000000001,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0,
+            "da": 239.63940000000002,
+            "capex": 359.45910000000003,
+            "deltaNwc": 50.69295000000011,
+            "taxes": 279.39454192968753,
+            "interest": 260.61883228125,
+            "fcf": 667.6709757890626,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 3069.301327335937,
+            "leverage": 1.8971642171828602,
+            "coverage": 6.2076726606390915,
+            "leverageHeadroom": 5019.880672664063,
+            "coverageHeadroom": 1096.5987354375002,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 2278.3648031249995,
+                "cashInterest": 205.05283228124995,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 487.6709757890626,
+                "ending": 1610.693827335937
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1389.15,
+                "cashInterest": 55.566,
+                "pik": 69.45750000000001,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1458.6075
+              }
+            ]
+          },
+          {
+            "year": 5,
+            "revenue": 12401.33895,
+            "organicEbitda": 1488.160674,
+            "ebitda": 1668.160674,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0,
+            "da": 248.026779,
+            "capex": 372.0401685,
+            "deltaNwc": 46.13058449999971,
+            "taxes": 304.2067876349414,
+            "interest": 203.3067444602343,
+            "fcf": 742.4763889048247,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 2399.755313431112,
+            "leverage": 1.4385636532701958,
+            "coverage": 8.20514183348346,
+            "leverageHeadroom": 5941.048056568888,
+            "coverageHeadroom": 1261.5471850795313,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 1610.693827335937,
+                "cashInterest": 144.9624444602343,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 562.4763889048247,
+                "ending": 868.2174384311122
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1458.6075,
+                "cashInterest": 58.344300000000004,
+                "pik": 72.93037500000001,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1531.537875
+              }
+            ]
+          }
+        ],
+        "equity": 3668,
+        "entryMultiple": 6.666666666666667,
+        "exitEv": 10843.044381,
+        "exitFees": 108.43044381,
+        "exitEquity": 8534.858623758886,
+        "management": 486.68586237588863,
+        "sponsorExit": 8048.172761382997,
+        "breached": false,
+        "mechanicalMoic": 2.194158331892856,
+        "mechanicalIrr": 0.1701824829971308,
+        "moic": 2.194158331892856,
+        "irr": 0.1701824829971308,
+        "attribution": {
+          "organicEarnings": 1921.07116,
+          "initiatives": 1200,
+          "multipleChange": -278.0267790000005,
+          "enterpriseFloor": 0,
+          "debtReduction": 2400.244686568888,
+          "cashBuild": 0,
+          "entryFees": -160,
+          "oid": -108,
+          "exitFees": -108.43044381,
+          "management": -486.68586237588863,
+          "equityFloor": 0
+        },
+        "attributionCheck": 1.8189894035458565e-12
+      }
+    },
+    {
+      "name": "Downside",
+      "inputs": {
+        "name": "Illustrative specialty consumer platform",
+        "currency": "INR million",
+        "provenance": "SYNTHETIC TRAINING CASE — NOT ITC OR CIPLA",
+        "analyst": "Training case; replace with preparer",
+        "entryEv": 8000,
+        "revenue": 10000,
+        "entryEbitda": 1200,
+        "feesPct": 0.02,
+        "exitFeesPct": 0.01,
+        "tax": 0.25,
+        "minCash": 200,
+        "openingNwcPct": 0.12,
+        "revolverLimit": 500,
+        "revolverRate": 0.11,
+        "sweep": 1,
+        "managementPct": 0.1,
+        "hurdle": 0.2,
+        "exitMultiple": 4.5,
+        "maxLeverage": 5,
+        "minCoverage": 2,
+        "financingPolicy": {
+          "maxDebtEbitda": 4,
+          "maxDebtToEv": 0.6,
+          "minEquityPct": 0.35,
+          "maxPrice": 12000
+        },
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "amount": 3600,
+            "cashRate": 0.09,
+            "pikRate": 0,
+            "amort": 0.05,
+            "oid": 0.02,
+            "maturity": 7
+          },
+          {
+            "name": "Junior debt",
+            "amount": 1200,
+            "cashRate": 0.04,
+            "pikRate": 0.05,
+            "amort": 0,
+            "oid": 0.03,
+            "maturity": 8
+          }
+        ],
+        "years": [
+          {
+            "growth": 0,
+            "margin": 0.09,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.12,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80
+          },
+          {
+            "growth": 0,
+            "margin": 0.09,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.115,
+            "initiativeEbitda": 0,
+            "costToAchieve": 60
+          },
+          {
+            "growth": -0.0050000000000000044,
+            "margin": 0.09,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 0,
+            "costToAchieve": 20
+          },
+          {
+            "growth": -0.010000000000000002,
+            "margin": 0.09,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 0,
+            "costToAchieve": 0
+          },
+          {
+            "growth": -0.015,
+            "margin": 0.09,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 0,
+            "costToAchieve": 0
+          }
+        ],
+        "sources": [
+          {
+            "id": "training",
+            "location": "All numerical inputs are invented for reproducible model training.",
+            "asOf": "2026-09-27"
+          },
+          {
+            "id": "itc-reference",
+            "location": "equity research report 1.pdf, Shreyansh Jain, business overview and segment / SOTP analysis; qualitative reference only",
+            "asOf": "report snapshot September 4, 2026; not independently verified"
+          },
+          {
+            "id": "cipla-reference",
+            "location": "equity research report 2.pdf, Mohit Shahu, business mix, forecasts and risk / governance; qualitative reference only",
+            "asOf": "report snapshot July 22, 2026; not independently verified"
+          }
+        ],
+        "evidence": {},
+        "memo": {
+          "thesis": "Training hypothesis: acquire a separable consumer platform with recurring demand and controllable working capital. No actual sale process, seller willingness or acquisition financing is established.",
+          "ownership": "Require an executable control acquisition or a defined carve-out perimeter. The ITC reference suggests segment economics deserve separate examination; it does not establish that any segment is for sale. Verify standalone costs, transition services, brand ownership and tax leakage.",
+          "valueCreation": "First 100 days: CFO validates SKU/customer profitability and working-capital baseline; operations lead identifies procurement savings. Y2-Y4 initiative EBITDA ramps to 180 with total implementation spend of 160. These figures are invented hypotheses, not diligence findings. Do not double-count savings in the constant organic margin.",
+          "downside": "Reject price if a five-point growth reduction and three-point margin reduction create a financing gap without a committed remedy. Severe case removes initiatives and adds interest/capex stress. For a pharma analogue, separately test launch delays, plant remediation, product concentration and pricing erosion; regulatory claims in the Cipla reference require primary-source verification.",
+          "exit": "Five-year sale at 6.5x EBITDA, below the 6.67x entry multiple. Identify strategic and sponsor buyers and financing capacity before relying on exit liquidity. No multiple expansion is required by the input assumption; compute whether operating growth and deleveraging actually meet the hurdle.",
+          "recommendation": "HOLD FOR DILIGENCE. Use the maximum-bid calculation as a case-dependent ceiling. Reduce leverage or price if downside covenants fail. Neither source report establishes buyout feasibility or supports a purchase recommendation."
+        },
+        "diligence": [
+          {
+            "question": "Are EBITDA addbacks recurring, cash-backed and independently supportable?",
+            "owner": "Financial diligence lead",
+            "killCriterion": "Unsupported adjustments exceed 5% of normalized EBITDA",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Can the business be acquired with operational control and a clean perimeter?",
+            "owner": "Deal lead and counsel",
+            "killCriterion": "No seller access, control path, or separable IP/operations",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Will lenders commit the proposed debt, covenants and cash sweep?",
+            "owner": "Financing lead",
+            "killCriterion": "Downside liquidity gap or covenant breach without committed cure",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Are savings incremental to the base margin and achievable after costs?",
+            "owner": "Operating partner",
+            "killCriterion": "Benefits require unbudgeted capex or depend on unverified supplier/customer terms",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Which buyers can acquire the platform at the modeled exit size?",
+            "owner": "Sector lead",
+            "killCriterion": "Exit depends on a single buyer or unsupported premium multiple",
+            "status": "OPEN",
+            "sourceId": ""
+          }
+        ]
+      },
+      "result": {
+        "errors": [],
+        "sourcesUses": {
+          "purchaseEv": 8000,
+          "fees": 160,
+          "openingCash": 200,
+          "debtFace": 4800,
+          "oid": 108,
+          "debtProceeds": 4692,
+          "sponsorEquity": 3668,
+          "totalUses": 8360,
+          "totalSources": 8360
+        },
+        "rows": [
+          {
+            "year": 1,
+            "revenue": 10000,
+            "organicEbitda": 900,
+            "ebitda": 900,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80,
+            "da": 200,
+            "capex": 300,
+            "deltaNwc": 0,
+            "taxes": 62,
+            "interest": 372,
+            "fcf": 86,
+            "draw": 94,
+            "revolverPay": 0,
+            "revolver": 94,
+            "cash": 200,
+            "totalDebt": 4774,
+            "leverage": 5.304444444444444,
+            "coverage": 2.4193548387096775,
+            "leverageHeadroom": -274,
+            "coverageHeadroom": 156,
+            "shortfall": 0,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3600,
+                "cashInterest": 324,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 0,
+                "ending": 3420
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1200,
+                "cashInterest": 48,
+                "pik": 60,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1260
+              }
+            ]
+          },
+          {
+            "year": 2,
+            "revenue": 10000,
+            "organicEbitda": 900,
+            "ebitda": 900,
+            "initiativeEbitda": 0,
+            "costToAchieve": 60,
+            "da": 200,
+            "capex": 300,
+            "deltaNwc": -50,
+            "taxes": 67.86500000000001,
+            "interest": 368.53999999999996,
+            "fcf": 153.59500000000003,
+            "draw": 26.404999999999973,
+            "revolverPay": 0,
+            "revolver": 120.40499999999997,
+            "cash": 200,
+            "totalDebt": 4683.405,
+            "leverage": 5.203783333333333,
+            "coverage": 2.4420687035328594,
+            "leverageHeadroom": -183.40499999999975,
+            "coverageHeadroom": 162.92000000000007,
+            "shortfall": 0,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3420,
+                "cashInterest": 307.8,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 0,
+                "ending": 3240
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1260,
+                "cashInterest": 50.4,
+                "pik": 63,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1323
+              }
+            ]
+          },
+          {
+            "year": 3,
+            "revenue": 9950,
+            "organicEbitda": 895.5,
+            "ebitda": 895.5,
+            "initiativeEbitda": 0,
+            "costToAchieve": 20,
+            "da": 199,
+            "capex": 298.5,
+            "deltaNwc": -55.5,
+            "taxes": 79.6838625,
+            "interest": 357.76455,
+            "fcf": 195.05158749999998,
+            "draw": 0,
+            "revolverPay": 15.051587499999982,
+            "revolver": 105.35341249999999,
+            "cash": 200,
+            "totalDebt": 4554.503412499999,
+            "leverage": 5.085989293690675,
+            "coverage": 2.503042853183749,
+            "leverageHeadroom": -77.00341249999929,
+            "coverageHeadroom": 179.97090000000003,
+            "shortfall": 0,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3240,
+                "cashInterest": 291.59999999999997,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 0,
+                "ending": 3060
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1323,
+                "cashInterest": 52.92,
+                "pik": 66.15,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1389.15
+              }
+            ]
+          },
+          {
+            "year": 4,
+            "revenue": 9850.5,
+            "organicEbitda": 886.545,
+            "ebitda": 886.545,
+            "initiativeEbitda": 0,
+            "costToAchieve": 0,
+            "da": 197.01,
+            "capex": 295.515,
+            "deltaNwc": -10.944999999999936,
+            "taxes": 86.74503115625,
+            "interest": 342.554875375,
+            "fcf": 172.67509346874988,
+            "draw": 7.324906531250122,
+            "revolverPay": 0,
+            "revolver": 112.67831903125011,
+            "cash": 200,
+            "totalDebt": 4451.28581903125,
+            "leverage": 5.020936127360992,
+            "coverage": 2.58803789912342,
+            "leverageHeadroom": -18.560819031250503,
+            "coverageHeadroom": 201.43524924999997,
+            "shortfall": 0,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3060,
+                "cashInterest": 275.4,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 0,
+                "ending": 2880
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1389.15,
+                "cashInterest": 55.566,
+                "pik": 69.45750000000001,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1458.6075
+              }
+            ]
+          },
+          {
+            "year": 5,
+            "revenue": 9702.7425,
+            "organicEbitda": 873.246825,
+            "ebitda": 873.246825,
+            "initiativeEbitda": 0,
+            "costToAchieve": 0,
+            "da": 194.05485000000002,
+            "capex": 291.082275,
+            "deltaNwc": -16.25332500000013,
+            "taxes": 87.31326497664061,
+            "interest": 329.9389150934375,
+            "fcf": 181.16569492992193,
+            "draw": 0,
+            "revolverPay": 1.1656949299219264,
+            "revolver": 111.51262410132819,
+            "cash": 200,
+            "totalDebt": 4343.050499101329,
+            "leverage": 4.973451233677636,
+            "coverage": 2.6466924180577474,
+            "leverageHeadroom": 23.18362589867138,
+            "coverageHeadroom": 213.3689948131249,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 9.094947017729282e-13,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 2880,
+                "cashInterest": 259.2,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 0,
+                "ending": 2700
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1458.6075,
+                "cashInterest": 58.344300000000004,
+                "pik": 72.93037500000001,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1531.537875
+              }
+            ]
+          }
+        ],
+        "equity": 3668,
+        "entryMultiple": 6.666666666666667,
+        "exitEv": 3929.6107125,
+        "exitFees": 39.296107125,
+        "exitEquity": 0,
+        "management": 0,
+        "sponsorExit": 0,
+        "breached": true,
+        "mechanicalMoic": 0,
+        "mechanicalIrr": -1,
+        "moic": null,
+        "irr": null,
+        "attribution": {
+          "organicEarnings": -2178.3545000000004,
+          "initiatives": 0,
+          "multipleChange": -1892.0347875000002,
+          "enterpriseFloor": 0,
+          "debtReduction": 456.94950089867143,
+          "cashBuild": 0,
+          "entryFees": -160,
+          "oid": -108,
+          "exitFees": -39.296107125,
+          "management": 0,
+          "equityFloor": 252.73589372632887
+        },
+        "attributionCheck": -4.547473508864641e-13
+      }
+    },
+    {
+      "name": "Severe",
+      "inputs": {
+        "name": "Illustrative specialty consumer platform",
+        "currency": "INR million",
+        "provenance": "SYNTHETIC TRAINING CASE — NOT ITC OR CIPLA",
+        "analyst": "Training case; replace with preparer",
+        "entryEv": 8000,
+        "revenue": 10000,
+        "entryEbitda": 1200,
+        "feesPct": 0.02,
+        "exitFeesPct": 0.01,
+        "tax": 0.25,
+        "minCash": 200,
+        "openingNwcPct": 0.12,
+        "revolverLimit": 500,
+        "revolverRate": 0.13,
+        "sweep": 1,
+        "managementPct": 0.1,
+        "hurdle": 0.2,
+        "exitMultiple": 3.5,
+        "maxLeverage": 5,
+        "minCoverage": 2,
+        "financingPolicy": {
+          "maxDebtEbitda": 4,
+          "maxDebtToEv": 0.6,
+          "minEquityPct": 0.35,
+          "maxPrice": 12000
+        },
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "amount": 3600,
+            "cashRate": 0.11,
+            "pikRate": 0,
+            "amort": 0.05,
+            "oid": 0.02,
+            "maturity": 7
+          },
+          {
+            "name": "Junior debt",
+            "amount": 1200,
+            "cashRate": 0.06,
+            "pikRate": 0.05,
+            "amort": 0,
+            "oid": 0.03,
+            "maturity": 8
+          }
+        ],
+        "years": [
+          {
+            "growth": -0.05,
+            "margin": 0.06999999999999999,
+            "daPct": 0.02,
+            "capexPct": 0.04,
+            "nwcPct": 0.12,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80
+          },
+          {
+            "growth": -0.05,
+            "margin": 0.06999999999999999,
+            "daPct": 0.02,
+            "capexPct": 0.04,
+            "nwcPct": 0.115,
+            "initiativeEbitda": 0,
+            "costToAchieve": 60
+          },
+          {
+            "growth": -0.05500000000000001,
+            "margin": 0.06999999999999999,
+            "daPct": 0.02,
+            "capexPct": 0.04,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 0,
+            "costToAchieve": 20
+          },
+          {
+            "growth": -0.060000000000000005,
+            "margin": 0.06999999999999999,
+            "daPct": 0.02,
+            "capexPct": 0.04,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 0,
+            "costToAchieve": 0
+          },
+          {
+            "growth": -0.065,
+            "margin": 0.06999999999999999,
+            "daPct": 0.02,
+            "capexPct": 0.04,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 0,
+            "costToAchieve": 0
+          }
+        ],
+        "sources": [
+          {
+            "id": "training",
+            "location": "All numerical inputs are invented for reproducible model training.",
+            "asOf": "2026-09-27"
+          },
+          {
+            "id": "itc-reference",
+            "location": "equity research report 1.pdf, Shreyansh Jain, business overview and segment / SOTP analysis; qualitative reference only",
+            "asOf": "report snapshot September 4, 2026; not independently verified"
+          },
+          {
+            "id": "cipla-reference",
+            "location": "equity research report 2.pdf, Mohit Shahu, business mix, forecasts and risk / governance; qualitative reference only",
+            "asOf": "report snapshot July 22, 2026; not independently verified"
+          }
+        ],
+        "evidence": {},
+        "memo": {
+          "thesis": "Training hypothesis: acquire a separable consumer platform with recurring demand and controllable working capital. No actual sale process, seller willingness or acquisition financing is established.",
+          "ownership": "Require an executable control acquisition or a defined carve-out perimeter. The ITC reference suggests segment economics deserve separate examination; it does not establish that any segment is for sale. Verify standalone costs, transition services, brand ownership and tax leakage.",
+          "valueCreation": "First 100 days: CFO validates SKU/customer profitability and working-capital baseline; operations lead identifies procurement savings. Y2-Y4 initiative EBITDA ramps to 180 with total implementation spend of 160. These figures are invented hypotheses, not diligence findings. Do not double-count savings in the constant organic margin.",
+          "downside": "Reject price if a five-point growth reduction and three-point margin reduction create a financing gap without a committed remedy. Severe case removes initiatives and adds interest/capex stress. For a pharma analogue, separately test launch delays, plant remediation, product concentration and pricing erosion; regulatory claims in the Cipla reference require primary-source verification.",
+          "exit": "Five-year sale at 6.5x EBITDA, below the 6.67x entry multiple. Identify strategic and sponsor buyers and financing capacity before relying on exit liquidity. No multiple expansion is required by the input assumption; compute whether operating growth and deleveraging actually meet the hurdle.",
+          "recommendation": "HOLD FOR DILIGENCE. Use the maximum-bid calculation as a case-dependent ceiling. Reduce leverage or price if downside covenants fail. Neither source report establishes buyout feasibility or supports a purchase recommendation."
+        },
+        "diligence": [
+          {
+            "question": "Are EBITDA addbacks recurring, cash-backed and independently supportable?",
+            "owner": "Financial diligence lead",
+            "killCriterion": "Unsupported adjustments exceed 5% of normalized EBITDA",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Can the business be acquired with operational control and a clean perimeter?",
+            "owner": "Deal lead and counsel",
+            "killCriterion": "No seller access, control path, or separable IP/operations",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Will lenders commit the proposed debt, covenants and cash sweep?",
+            "owner": "Financing lead",
+            "killCriterion": "Downside liquidity gap or covenant breach without committed cure",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Are savings incremental to the base margin and achievable after costs?",
+            "owner": "Operating partner",
+            "killCriterion": "Benefits require unbudgeted capex or depend on unverified supplier/customer terms",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Which buyers can acquire the platform at the modeled exit size?",
+            "owner": "Sector lead",
+            "killCriterion": "Exit depends on a single buyer or unsupported premium multiple",
+            "status": "OPEN",
+            "sourceId": ""
+          }
+        ]
+      },
+      "result": {
+        "errors": [],
+        "sourcesUses": {
+          "purchaseEv": 8000,
+          "fees": 160,
+          "openingCash": 200,
+          "debtFace": 4800,
+          "oid": 108,
+          "debtProceeds": 4692,
+          "sponsorEquity": 3668,
+          "totalUses": 8360,
+          "totalSources": 8360
+        },
+        "rows": [
+          {
+            "year": 1,
+            "revenue": 9500,
+            "organicEbitda": 664.9999999999999,
+            "ebitda": 664.9999999999999,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80,
+            "da": 190,
+            "capex": 380,
+            "deltaNwc": -60,
+            "taxes": 0,
+            "interest": 468,
+            "fcf": -203.0000000000001,
+            "draw": 383.0000000000001,
+            "revolverPay": 0,
+            "revolver": 383.0000000000001,
+            "cash": 200,
+            "totalDebt": 5063,
+            "leverage": 7.613533834586468,
+            "coverage": 1.4209401709401708,
+            "leverageHeadroom": -1738.0000000000005,
+            "coverageHeadroom": -271.0000000000001,
+            "shortfall": 0,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3600,
+                "cashInterest": 396,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 0,
+                "ending": 3420
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1200,
+                "cashInterest": 72,
+                "pik": 60,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1260
+              }
+            ]
+          },
+          {
+            "year": 2,
+            "revenue": 9025,
+            "organicEbitda": 631.7499999999999,
+            "ebitda": 631.7499999999999,
+            "initiativeEbitda": 0,
+            "costToAchieve": 60,
+            "da": 180.5,
+            "capex": 361,
+            "deltaNwc": -102.125,
+            "taxes": 0,
+            "interest": 501.59,
+            "fcf": -188.7150000000001,
+            "draw": 116.99999999999989,
+            "revolverPay": 0,
+            "revolver": 500,
+            "cash": 128.2849999999998,
+            "totalDebt": 5243,
+            "leverage": 8.299168975069254,
+            "coverage": 1.2594948065152813,
+            "leverageHeadroom": -2084.2500000000005,
+            "coverageHeadroom": -371.43000000000006,
+            "shortfall": 251.7150000000002,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3420,
+                "cashInterest": 376.2,
+                "pik": 0,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 3420
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1260,
+                "cashInterest": 75.6,
+                "pik": 63,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1323
+              }
+            ]
+          },
+          {
+            "year": 3,
+            "revenue": 8528.625,
+            "organicEbitda": 597.00375,
+            "ebitda": 597.00375,
+            "initiativeEbitda": 0,
+            "costToAchieve": 20,
+            "da": 170.5725,
+            "capex": 341.145,
+            "deltaNwc": -99.72625000000005,
+            "taxes": 0,
+            "interest": 520.5799999999999,
+            "fcf": -184.9949999999999,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 500,
+            "cash": -56.71000000000009,
+            "totalDebt": 5309.15,
+            "leverage": 8.892992715707397,
+            "coverage": 1.1468050059548967,
+            "leverageHeadroom": -2324.13125,
+            "coverageHeadroom": -444.1562499999999,
+            "shortfall": 436.7100000000001,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3420,
+                "cashInterest": 376.2,
+                "pik": 0,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 3420
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1323,
+                "cashInterest": 79.38,
+                "pik": 66.15,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1389.15
+              }
+            ]
+          },
+          {
+            "year": 4,
+            "revenue": 8016.907499999999,
+            "organicEbitda": 561.1835249999999,
+            "ebitda": 561.1835249999999,
+            "initiativeEbitda": 0,
+            "costToAchieve": 0,
+            "da": 160.33814999999998,
+            "capex": 320.67629999999997,
+            "deltaNwc": -56.28892500000006,
+            "taxes": 0,
+            "interest": 524.549,
+            "fcf": -227.75284999999997,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 500,
+            "cash": -284.46285000000006,
+            "totalDebt": 5378.6075,
+            "leverage": 9.584400219161816,
+            "coverage": 1.0698400435421667,
+            "leverageHeadroom": -2572.6898750000005,
+            "coverageHeadroom": -487.91447500000004,
+            "shortfall": 664.4628500000001,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3420,
+                "cashInterest": 376.2,
+                "pik": 0,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 3420
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1389.15,
+                "cashInterest": 83.349,
+                "pik": 69.45750000000001,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1458.6075
+              }
+            ]
+          },
+          {
+            "year": 5,
+            "revenue": 7495.8085125,
+            "organicEbitda": 524.706595875,
+            "ebitda": 524.706595875,
+            "initiativeEbitda": 0,
+            "costToAchieve": 0,
+            "da": 149.91617025,
+            "capex": 299.8323405,
+            "deltaNwc": -57.32088862499995,
+            "taxes": 0,
+            "interest": 528.71645,
+            "fcf": -246.5213060000001,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 500,
+            "cash": -530.9841560000002,
+            "totalDebt": 5451.537875,
+            "leverage": 10.38968809970651,
+            "coverage": 0.9924158703119601,
+            "leverageHeadroom": -2828.0048956250002,
+            "coverageHeadroom": -532.7263041250001,
+            "shortfall": 910.9841560000002,
+            "breach": true,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3420,
+                "cashInterest": 376.2,
+                "pik": 0,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 3420
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1458.6075,
+                "cashInterest": 87.51645,
+                "pik": 72.93037500000001,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1531.537875
+              }
+            ]
+          }
+        ],
+        "equity": 3668,
+        "entryMultiple": 6.666666666666667,
+        "exitEv": 1836.4730855624998,
+        "exitFees": 18.364730855624998,
+        "exitEquity": 0,
+        "management": 0,
+        "sponsorExit": 0,
+        "breached": true,
+        "mechanicalMoic": 0,
+        "mechanicalIrr": -1,
+        "moic": null,
+        "irr": null,
+        "attribution": {
+          "organicEarnings": -4501.9560275,
+          "initiatives": 0,
+          "multipleChange": -1661.5708869375,
+          "enterpriseFloor": 0,
+          "debtReduction": -651.537875,
+          "cashBuild": -730.9841560000002,
+          "entryFees": -160,
+          "oid": -108,
+          "exitFees": -18.364730855624998,
+          "management": 0,
+          "equityFloor": 4164.413676293126
+        },
+        "attributionCheck": 0
+      }
+    },
+    {
+      "name": "No multiple expansion",
+      "inputs": {
+        "name": "Illustrative specialty consumer platform",
+        "currency": "INR million",
+        "provenance": "SYNTHETIC TRAINING CASE — NOT ITC OR CIPLA",
+        "analyst": "Training case; replace with preparer",
+        "entryEv": 8000,
+        "revenue": 10000,
+        "entryEbitda": 1200,
+        "feesPct": 0.02,
+        "exitFeesPct": 0.01,
+        "tax": 0.25,
+        "minCash": 200,
+        "openingNwcPct": 0.12,
+        "revolverLimit": 500,
+        "revolverRate": 0.11,
+        "sweep": 1,
+        "managementPct": 0.1,
+        "hurdle": 0.2,
+        "exitMultiple": 6.5,
+        "maxLeverage": 5,
+        "minCoverage": 2,
+        "financingPolicy": {
+          "maxDebtEbitda": 4,
+          "maxDebtToEv": 0.6,
+          "minEquityPct": 0.35,
+          "maxPrice": 12000
+        },
+        "tranches": [
+          {
+            "name": "Senior term loan",
+            "amount": 3600,
+            "cashRate": 0.09,
+            "pikRate": 0,
+            "amort": 0.05,
+            "oid": 0.02,
+            "maturity": 7
+          },
+          {
+            "name": "Junior debt",
+            "amount": 1200,
+            "cashRate": 0.04,
+            "pikRate": 0.05,
+            "amort": 0,
+            "oid": 0.03,
+            "maturity": 8
+          }
+        ],
+        "years": [
+          {
+            "growth": 0.05,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.12,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80
+          },
+          {
+            "growth": 0.05,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.115,
+            "initiativeEbitda": 60,
+            "costToAchieve": 60
+          },
+          {
+            "growth": 0.045,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 120,
+            "costToAchieve": 20
+          },
+          {
+            "growth": 0.04,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0
+          },
+          {
+            "growth": 0.035,
+            "margin": 0.12,
+            "daPct": 0.02,
+            "capexPct": 0.03,
+            "nwcPct": 0.11,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0
+          }
+        ],
+        "sources": [
+          {
+            "id": "training",
+            "location": "All numerical inputs are invented for reproducible model training.",
+            "asOf": "2026-09-27"
+          },
+          {
+            "id": "itc-reference",
+            "location": "equity research report 1.pdf, Shreyansh Jain, business overview and segment / SOTP analysis; qualitative reference only",
+            "asOf": "report snapshot September 4, 2026; not independently verified"
+          },
+          {
+            "id": "cipla-reference",
+            "location": "equity research report 2.pdf, Mohit Shahu, business mix, forecasts and risk / governance; qualitative reference only",
+            "asOf": "report snapshot July 22, 2026; not independently verified"
+          }
+        ],
+        "evidence": {},
+        "memo": {
+          "thesis": "Training hypothesis: acquire a separable consumer platform with recurring demand and controllable working capital. No actual sale process, seller willingness or acquisition financing is established.",
+          "ownership": "Require an executable control acquisition or a defined carve-out perimeter. The ITC reference suggests segment economics deserve separate examination; it does not establish that any segment is for sale. Verify standalone costs, transition services, brand ownership and tax leakage.",
+          "valueCreation": "First 100 days: CFO validates SKU/customer profitability and working-capital baseline; operations lead identifies procurement savings. Y2-Y4 initiative EBITDA ramps to 180 with total implementation spend of 160. These figures are invented hypotheses, not diligence findings. Do not double-count savings in the constant organic margin.",
+          "downside": "Reject price if a five-point growth reduction and three-point margin reduction create a financing gap without a committed remedy. Severe case removes initiatives and adds interest/capex stress. For a pharma analogue, separately test launch delays, plant remediation, product concentration and pricing erosion; regulatory claims in the Cipla reference require primary-source verification.",
+          "exit": "Five-year sale at 6.5x EBITDA, below the 6.67x entry multiple. Identify strategic and sponsor buyers and financing capacity before relying on exit liquidity. No multiple expansion is required by the input assumption; compute whether operating growth and deleveraging actually meet the hurdle.",
+          "recommendation": "HOLD FOR DILIGENCE. Use the maximum-bid calculation as a case-dependent ceiling. Reduce leverage or price if downside covenants fail. Neither source report establishes buyout feasibility or supports a purchase recommendation."
+        },
+        "diligence": [
+          {
+            "question": "Are EBITDA addbacks recurring, cash-backed and independently supportable?",
+            "owner": "Financial diligence lead",
+            "killCriterion": "Unsupported adjustments exceed 5% of normalized EBITDA",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Can the business be acquired with operational control and a clean perimeter?",
+            "owner": "Deal lead and counsel",
+            "killCriterion": "No seller access, control path, or separable IP/operations",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Will lenders commit the proposed debt, covenants and cash sweep?",
+            "owner": "Financing lead",
+            "killCriterion": "Downside liquidity gap or covenant breach without committed cure",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Are savings incremental to the base margin and achievable after costs?",
+            "owner": "Operating partner",
+            "killCriterion": "Benefits require unbudgeted capex or depend on unverified supplier/customer terms",
+            "status": "OPEN",
+            "sourceId": ""
+          },
+          {
+            "question": "Which buyers can acquire the platform at the modeled exit size?",
+            "owner": "Sector lead",
+            "killCriterion": "Exit depends on a single buyer or unsupported premium multiple",
+            "status": "OPEN",
+            "sourceId": ""
+          }
+        ]
+      },
+      "result": {
+        "errors": [],
+        "sourcesUses": {
+          "purchaseEv": 8000,
+          "fees": 160,
+          "openingCash": 200,
+          "debtFace": 4800,
+          "oid": 108,
+          "debtProceeds": 4692,
+          "sponsorEquity": 3668,
+          "totalUses": 8360,
+          "totalSources": 8360
+        },
+        "rows": [
+          {
+            "year": 1,
+            "revenue": 10500,
+            "organicEbitda": 1260,
+            "ebitda": 1260,
+            "initiativeEbitda": 0,
+            "costToAchieve": 80,
+            "da": 210,
+            "capex": 315,
+            "deltaNwc": 60,
+            "taxes": 149.5,
+            "interest": 372,
+            "fcf": 283.5,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 4576.5,
+            "leverage": 3.632142857142857,
+            "coverage": 3.3870967741935485,
+            "leverageHeadroom": 1723.5,
+            "coverageHeadroom": 516,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3600,
+                "cashInterest": 324,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 103.5,
+                "ending": 3316.5
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1200,
+                "cashInterest": 48,
+                "pik": 60,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1260
+              }
+            ]
+          },
+          {
+            "year": 2,
+            "revenue": 11025,
+            "organicEbitda": 1323,
+            "ebitda": 1383,
+            "initiativeEbitda": 60,
+            "costToAchieve": 60,
+            "da": 220.5,
+            "capex": 330.75,
+            "deltaNwc": 7.875,
+            "taxes": 188.40375,
+            "interest": 348.885,
+            "fcf": 447.08625000000006,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 4192.41375,
+            "leverage": 3.0313909978308025,
+            "coverage": 3.9640569242013846,
+            "leverageHeadroom": 2722.5862500000003,
+            "coverageHeadroom": 685.23,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 3316.5,
+                "cashInterest": 298.485,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 267.08625000000006,
+                "ending": 2869.4137499999997
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1260,
+                "cashInterest": 50.4,
+                "pik": 63,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1323
+              }
+            ]
+          },
+          {
+            "year": 3,
+            "revenue": 11521.125,
+            "organicEbitda": 1382.5349999999999,
+            "ebitda": 1502.5349999999999,
+            "initiativeEbitda": 120,
+            "costToAchieve": 20,
+            "da": 230.4225,
+            "capex": 345.63374999999996,
+            "deltaNwc": -0.5512499999999818,
+            "taxes": 235.23631562499992,
+            "interest": 311.1672375,
+            "fcf": 591.048946875,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 3667.5148031249996,
+            "leverage": 2.440884773482814,
+            "coverage": 4.828705657034346,
+            "leverageHeadroom": 3845.1601968749997,
+            "coverageHeadroom": 880.2005249999999,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 2869.4137499999997,
+                "cashInterest": 258.2472375,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 411.04894687499996,
+                "ending": 2278.3648031249995
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1323,
+                "cashInterest": 52.92,
+                "pik": 66.15,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1389.15
+              }
+            ]
+          },
+          {
+            "year": 4,
+            "revenue": 11981.970000000001,
+            "organicEbitda": 1437.8364000000001,
+            "ebitda": 1617.8364000000001,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0,
+            "da": 239.63940000000002,
+            "capex": 359.45910000000003,
+            "deltaNwc": 50.69295000000011,
+            "taxes": 279.39454192968753,
+            "interest": 260.61883228125,
+            "fcf": 667.6709757890626,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 3069.301327335937,
+            "leverage": 1.8971642171828602,
+            "coverage": 6.2076726606390915,
+            "leverageHeadroom": 5019.880672664063,
+            "coverageHeadroom": 1096.5987354375002,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 2278.3648031249995,
+                "cashInterest": 205.05283228124995,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 487.6709757890626,
+                "ending": 1610.693827335937
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1389.15,
+                "cashInterest": 55.566,
+                "pik": 69.45750000000001,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1458.6075
+              }
+            ]
+          },
+          {
+            "year": 5,
+            "revenue": 12401.33895,
+            "organicEbitda": 1488.160674,
+            "ebitda": 1668.160674,
+            "initiativeEbitda": 180,
+            "costToAchieve": 0,
+            "da": 248.026779,
+            "capex": 372.0401685,
+            "deltaNwc": 46.13058449999971,
+            "taxes": 304.2067876349414,
+            "interest": 203.3067444602343,
+            "fcf": 742.4763889048247,
+            "draw": 0,
+            "revolverPay": 0,
+            "revolver": 0,
+            "cash": 200,
+            "totalDebt": 2399.755313431112,
+            "leverage": 1.4385636532701958,
+            "coverage": 8.20514183348346,
+            "leverageHeadroom": 5941.048056568888,
+            "coverageHeadroom": 1261.5471850795313,
+            "shortfall": 0,
+            "breach": false,
+            "cashCheck": 0,
+            "debtCheck": 0,
+            "tranches": [
+              {
+                "name": "Senior term loan",
+                "opening": 1610.693827335937,
+                "cashInterest": 144.9624444602343,
+                "pik": 0,
+                "mandatory": 180,
+                "sweep": 562.4763889048247,
+                "ending": 868.2174384311122
+              },
+              {
+                "name": "Junior debt",
+                "opening": 1458.6075,
+                "cashInterest": 58.344300000000004,
+                "pik": 72.93037500000001,
+                "mandatory": 0,
+                "sweep": 0,
+                "ending": 1531.537875
+              }
+            ]
+          }
+        ],
+        "equity": 3668,
+        "entryMultiple": 6.666666666666667,
+        "exitEv": 10843.044381,
+        "exitFees": 108.43044381,
+        "exitEquity": 8534.858623758886,
+        "management": 486.68586237588863,
+        "sponsorExit": 8048.172761382997,
+        "breached": false,
+        "mechanicalMoic": 2.194158331892856,
+        "mechanicalIrr": 0.1701824829971308,
+        "moic": 2.194158331892856,
+        "irr": 0.1701824829971308,
+        "attribution": {
+          "organicEarnings": 1921.07116,
+          "initiatives": 1200,
+          "multipleChange": -278.0267790000005,
+          "enterpriseFloor": 0,
+          "debtReduction": 2400.244686568888,
+          "cashBuild": 0,
+          "entryFees": -160,
+          "oid": -108,
+          "exitFees": -108.43044381,
+          "management": -486.68586237588863,
+          "equityFloor": 0
+        },
+        "attributionCheck": 1.8189894035458565e-12
+      }
+    }
+  ]
+}

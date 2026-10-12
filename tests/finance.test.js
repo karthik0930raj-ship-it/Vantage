@@ -1,4 +1,4 @@
-import './browser-stub.js';
+import './seeded-stub.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -32,7 +32,7 @@ test('LBO covenant failures block apparently attractive returns',()=>{const r=lb
 test('LBO missing inputs produce an explicit error, never 400% IRR',()=>assert.ok(lboRun({...lbo,daPct:undefined}).error));
 test('LBO gate identifies sponsor equity instead of rejecting partial debt funding',()=>{const r=lboFeasibilityGate({price:10,sharesDil:100,debt:0,cash:0,ltm:{ebitda:100},cur:'USD'},0);near(r.requiredSponsorEquity,450);assert.equal(r.isViable,null);});
 const hist=Array.from({length:5},()=>({revenue:1000,ebitda:200,netIncome:100,interest:20,equity:500,cfo:130,capex:30,assets:1000,liab:500}));
-const target={ticker:'TEST-T',price:10,shares:100,sharesDil:100,debt:200,cash:50,cur:'USD',tax:.25,hist,ltm:{revenue:1000,ebitda:200,netIncome:100,basis:'DEMO'},sector:'Test',prov:'DEMO'};
+const target={ticker:'TEST-T',price:10,shares:100,sharesDil:100,debt:200,cash:50,cur:'USD',tax:.25,hist,ltm:{revenue:1000,ebitda:200,netIncome:100,basis:'DEMO',asOf:'2025-12-31'},sector:'Test',prov:'DEMO'};
 const acquirer={...target,ticker:'TEST-A',price:20,cash:1000,debt:0,hist:hist.map(h=>({...h,netIncome:200,interest:0})),ltm:{...target.ltm,netIncome:200}};
 test('P/E gives equity value directly; EV methods deduct net debt once',()=>{UNIVERSE[target.ticker]=target;UNIVERSE[acquirer.ticker]=acquirer;const r=compsAnalysis(target,new Set());near(r.pe.eq,1000);near(r.pe.price,10);near(r.evEbitda.eq,850);});
 test('Comps exclude mixed provenance',()=>{UNIVERSE[acquirer.ticker]={...acquirer,prov:'LIVE'};assert.equal(compsAnalysis(target,new Set()).rows.length,0);UNIVERSE[acquirer.ticker]=acquirer;});
@@ -56,13 +56,19 @@ test('Historical padding creates missing slots, not invented values',()=>{const 
 test('Financial statements align by period rather than array position',()=>assert.equal(matchPeriod([{date:'2024-12-31',debt:1},{date:'2025-12-31',debt:2}],{date:'2025-12-31'}).debt,2));
 test('LTM requires four consecutive distinct quarters in one currency',()=>{const qs=['2026-06-30','2026-03-31','2025-12-31','2025-09-30'].map(date=>({date,revenue:100,ebitda:20,netIncome:10,reportedCurrency:'USD'}));near(trailingFour(qs,'USD').revenue,400);assert.equal(trailingFour(qs.slice(0,3),'USD'),null);assert.equal(trailingFour(qs,'INR'),null);assert.equal(trailingFour([qs[0],qs[0],...qs.slice(2)],'USD'),null);});
 test('Annual data is labeled FY and missing financials stay unavailable',()=>{const r=stampCompany({hist:[{date:'2025-12-31',revenue:100,ebitda:20,netIncome:10}],ltm:{revenue:100,ebitda:20}});assert.equal(r.ltm.basis,'FY');assert.ok(r.dataIssues.length);const q=stampCompany({hist:[],debt:0,cash:0});assert.equal(q.debt,null);});
-test('Demo decisions and sizes are blocked; scenarios use the DCF engine',()=>{S.t='IDEA';const a=analysisFor(S.t);assert.match(a.decision.rating,/DEMO/);near(a.sizing.s,0);assert.equal(a.review.status,'BLOCKED');const s=scenFor(S.t)[0],b=baseFor(S.t);near(a.bearPx,dcf({...b,growth:b.growth.map(g=>g+s.ov.gD),margin:b.margin.map(m=>Math.max(-1,Math.min(.8,m+s.ov.mD))),wacc:b.wacc+s.ov.wacc,tgr:s.ov.tgr}).price);});
+test('Demo decisions and sizes are blocked; scenarios use the DCF engine',()=>{S.t='IDEA';const a=analysisFor(S.t);assert.match(a.decision.rating,/NO RATING.*generic defaults/);assert.equal(a.co.prov,'DEMO');near(a.sizing.s,0);assert.equal(a.review.status,'BLOCKED');const s=scenFor(S.t)[0],b=baseFor(S.t);near(a.bearPx,dcf({...b,growth:b.growth.map(g=>g+s.ov.gD),margin:b.margin.map(m=>Math.max(-1,Math.min(.8,m+s.ov.mD))),wacc:b.wacc+s.ov.wacc,tgr:s.ov.tgr}).price);});
 test('CSV contains matching probabilities, values and data provenance',()=>{const a=analysisFor('IDEA'),csv=valuationCSV(a);assert.ok(csv.includes(String(a.ledgerRes.v_pw)));assert.ok(csv.includes('BLOCKED'));assert.ok(csv.includes('DEMO'));assert.ok(!csv.includes('NaN'));});
 test('Review record is invalidated by a change to assumptions',()=>{
   const co={...target,prov:'LIVE',financialsAsOf:'2025-12-31',debtMaturities18m:0,goingConcern:false,ltm:{...target.ltm,interest:20,basis:'LTM',asOf:'2026-06-30'}};
   const d={...example,analyst:'Analyst',sources:[{id:'filing',url:'https://example.com/filing',period:'2025',accessedAt:'2026-09-26'}],diligence:[{question:'Test',owner:'Analyst',priority:'HIGH',status:'RESOLVED',resolution:'Documented',sourceId:'filing'}]};
-  const scenarios=[{prob:.3,price:8},{prob:.5,price:10},{prob:.2,price:12}],first=reviewStatus(co,base,scenarios,d);assert.equal(first.blockers.length,0,first.blockers.join(';'));
-  d.approval={signature:first.signature,reviewer:'Reviewer',date:'2026-09-26'};assert.equal(reviewStatus(co,base,scenarios,d).approved,true);assert.equal(reviewStatus(co,{...base,wacc:.11},scenarios,d).approved,false);
+  // Completeness fixture only; these records do not authenticate external review.
+  d.underwriting=Object.fromEntries(['segments','estimates','claims','commercial','assumptions','probabilities','excel'].map(k=>[k,{sourceId:'filing',asOf:d.valuationDate,conclusion:'Test evidence'}]));
+  d.peers=[{rationale:'Comparable product economics',differences:'Scale',sourceId:'filing'},{rationale:'Comparable customers',differences:'Geography',sourceId:'filing'}];
+  d.debtSchedule={currency:co.cur,asOf:d.valuationDate,instruments:[{id:'loan',sourceId:'filing',face:co.debt,yield:.05,cashflows:[{years:2,interest:20,principal:co.debt}]}]};
+  Object.assign(d.diligence[0],{testPerformed:'Independent comparison',evidenceExcerpt:'Observed result',reviewedBy:'Reviewer'});
+  const reviewedBase={...base,terminal:{roic:.1,ebitMargin:.17,tax:.25,daPct:.03,nwcPct:.1}};
+  const scenarios=[{prob:.3,price:8},{prob:.5,price:10},{prob:.2,price:12}],first=reviewStatus(co,reviewedBase,scenarios,d);assert.equal(first.blockers.length,0,first.blockers.join(';'));
+  d.approval={signature:first.signature,reviewer:'Reviewer',date:'2026-09-26'};assert.equal(reviewStatus(co,reviewedBase,scenarios,d).approved,true);assert.equal(reviewStatus(co,{...reviewedBase,wacc:.11},scenarios,d).approved,false);
 });
 /* ---- remediation regression tests: every changed engine behavior ---- */
 import { audit, netClaims, bankEquity, equityBeta, sizePremiumFor, scenarios } from '../js/engines.js';
@@ -81,7 +87,7 @@ test('Scenarios anchor to company history, not universal shocks',()=>{
 });
 test('Bottom-up beta unlevers peer median and relevers to the subject (Hamada)',()=>{
   const r=equityBeta({beta:1.5,tax:.25,price:10,shares:100,debt:250},[{beta:1.0,debt:100,price:10,shares:100},{beta:1.2,debt:300,price:10,shares:100}]);
-  near(r.beta,1.1632653061,1e-6);assert.ok(r.prov.startsWith('BOTTOM-UP'));
+  near(r.beta,((1/1.075+1.2/1.225)/2)*1.1875,1e-9);assert.ok(r.prov.startsWith('BOTTOM-UP'));
   assert.equal(equityBeta({tax:.25,price:0,shares:0,debt:0},[]).beta,null);
 });
 test('Size premium buckets are explicit and monotone',()=>{assert.equal(sizePremiumFor(20e9),0);assert.equal(sizePremiumFor(5e9),.005);assert.equal(sizePremiumFor(1e9),.015);assert.equal(sizePremiumFor(1e8),.025);});
@@ -119,9 +125,9 @@ test('Linked model carries an opening NOL pool against book taxes',()=>{
   assert.equal(r.rows[0].taxes,0);assert.equal(r.rows[0].nolPool,95);
   assert.equal(r.rows[1].nolUsed,95);assert.equal(r.rows[1].taxes,0);near(r.rows[1].netIncome,95);assert.equal(r.rows[1].nolPool,0);
 });
-test('LBO cash-free/debt-free: acquired cash offsets funding and the attribution still ties',()=>{
+test('LBO retained cash is purchased; sources, uses and economic attribution tie',()=>{
   const r=lboRun({...lbo,targetCash0:100,minCash:50});
-  near(r.eq0,420);near(r.exitEq,582.5);near(r.exitCash,50);near(r.moic,582.5/420);
+  near(r.eq0,520);near(r.exitEq,582.5);near(r.exitCash,50);near(r.moic,582.5/520);near(r.irr,582.5/520-1);near(r.sourcesUses.check,0);
   near(Object.values(r.attribution).reduce((a,b)=>a+b,0),r.exitEq-r.eq0);
 });
 test('M&A funding mix and target-cash usage are explicit inputs, sources still equal uses',()=>{
@@ -144,7 +150,7 @@ test('Kelly sizing consumes a Monte Carlo sample when supplied',()=>{
 });
 test('Beta un-levers each peer at its own tax and leverage before the median',()=>{
   const r=equityBeta({beta:1.5,tax:.25,price:10,shares:100,debt:250},[{beta:1.0,debt:100,price:10,shares:100,tax:.25},{beta:1.2,debt:300,price:10,shares:100,tax:.20}]);
-  near(r.beta,1.1491935,1e-6);assert.ok(r.prov.includes('asset betas'));
+  near(r.beta,((1/1.075+1.2/1.24)/2)*1.1875,1e-9);assert.ok(r.prov.includes('asset betas'));
 });
 test('CAPM can weight debt at an approximated market value',()=>{
   const r=capm({rf:.04,beta:1.2,erp:.05,preTaxDebt:.06,tax:.25,mktCap:800,debt:200,debtMarket:400});
@@ -167,7 +173,8 @@ test('Comps blend is a median of EV-method prices; P/E stands alone and needs no
   const r2=compsAnalysis(noClaims,new Set());
   near(r2.pe.price,10);assert.equal(r2.evEbitda,null);
   UNIVERSE[target.ticker]=target;
-  assert.ok(Number.isFinite(compsAnalysis(target,new Set()).rows[0].comparability));
+  assert.equal(compsAnalysis(target,new Set()).rows[0].comparability,null);
+  assert.ok(Number.isFinite(compsAnalysis(target,new Set()).rows[0].sizeProximity));
 });
 test('LBO distribution schedule: dated cash flows drive the IRR',()=>{
   const r=lboRun({...lbo,years:2,sweep:0,distributionPct:1});

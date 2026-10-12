@@ -1,0 +1,2823 @@
+{
+  "version": "MSFT conditional underwriting 1",
+  "researchDate": "2026-10-12",
+  "valuationAnchor": "2026-06-30",
+  "posture": "Retrospective conditional underwriting of a real issuer; not a backtest or current-price recommendation. No independent human approval.",
+  "evidenceExtractionSha256": "32705fa379e6f6f2fde580ccf45a51a30d6325c8b65ff5cf3bb7de05645ba576",
+  "houseForecastSha256": "4f4a77ea0e525c5e39661db57bd2a6c71ee3450f545b3a2eff4497601e57c20a",
+  "generatorSha256": "9697d3e935d8ed5a6b0ec65a6c216d8004a8614af3d260961e83759cbfdfc4bd",
+  "checks": {
+    "segmentRevenueResidual": 0,
+    "segmentEbitResidual": 0,
+    "balanceSheetResidual": 0,
+    "baseFcffResidual": 4.3087311496492475e-11,
+    "baseEquityBridgeResidual": 0,
+    "weightedFy27MarginContraction": 0.007578664268198532
+  },
+  "base": {
+    "parameters": {
+      "provenance": "HOUSE ASSUMPTIONS — forward estimates, not company actuals or consensus",
+      "horizonYears": 10,
+      "segmentGrowth": [
+        [
+          0.12,
+          0.11,
+          0.1,
+          0.09,
+          0.08,
+          0.07,
+          0.06,
+          0.05,
+          0.04,
+          0.03
+        ],
+        [
+          0.3,
+          0.26,
+          0.22,
+          0.18,
+          0.15,
+          0.12,
+          0.1,
+          0.08,
+          0.06,
+          0.04
+        ],
+        [
+          -0.08,
+          0,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03
+        ]
+      ],
+      "segmentEbitMargins": [
+        [
+          0.59,
+          0.595,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ],
+        [
+          0.405,
+          0.4,
+          0.4,
+          0.405,
+          0.41,
+          0.415,
+          0.42,
+          0.42,
+          0.42,
+          0.42
+        ],
+        [
+          0.25,
+          0.25,
+          0.255,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26
+        ]
+      ],
+      "allInCapexRevenue": [
+        0.45,
+        0.4,
+        0.34,
+        0.28,
+        0.23,
+        0.2,
+        0.18,
+        0.16,
+        0.15,
+        0.14
+      ],
+      "daRevenue": [
+        0.12,
+        0.14,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.14,
+        0.13,
+        0.12,
+        0.12
+      ],
+      "incrementalOperatingNwcRevenue": 0.01,
+      "tax": 0.2,
+      "wacc": 0.09,
+      "terminalGrowth": 0.03,
+      "terminalRoic": 0.15,
+      "terminalEbitMargin": 0.44,
+      "terminalDaRevenue": 0.12,
+      "marginOfSafety": 0.2,
+      "rationale": {
+        "segmentGrowth": "FY2027 house growth: PBP 12%, IC 30%, MPC -8%. IC below guided Q1 33–34% to allow capacity timing; MPC weak PC/gaming demand. Subsequent paths are explicit deceleration assumptions. No reported Azure revenue mix is inferred from overall Intelligent Cloud.",
+        "margins": "PBP pricing/scale partly offset by AI inference cost; IC mix and depreciation pressure precede moderate recovery; MPC stays below reported margin initially. Weighted FY2027 margin is checked against company guidance of less than 1pp contraction.",
+        "capex": "Cash asset purchases plus future finance-lease asset additions treated as economic investment. FY2027 all-in capex scales to roughly USD174bn. Calendar-2026 company guidance is not substituted for fiscal-year cash capex. The assumed fall toward 14% revenue is the central and unproven recovery thesis.",
+        "da": "Separate house D&A path. Reported cash-flow line 'depreciation, amortization, and other' is a composite and is not silently relabeled pure D&A. Future useful-life extension is not treated as cash savings.",
+        "lease": "Existing finance-lease obligations deducted once in EV/equity bridge; do not also subtract their principal from unlevered FCFF. Future finance-lease additions charged through all-in capex. Operating-lease rents stay within EBIT; operating-lease liabilities not separately deducted. Must reconcile lease classification before decision-grade use.",
+        "sbc": "Operating margins retain GAAP SBC expense and FCFF does not add SBC back. Constant annual weighted-average diluted shares are a proxy, not a point-in-time treasury-method solve; no future buyback benefit.",
+        "wacc": "9% is an explicit underwriting hurdle, not an estimated or validated company WACC. Use 8–10% sensitivity; obtain matched Treasury rate, ERP, peer beta and contractual debt yields before market use.",
+        "terminal": "FY2037 normalized NOPAT times (1-g/ROIC), rather than perpetuating year-10 cash capex ratios. Terminal 44% EBIT margin conservatively below final explicit aggregate; 15% ROIC remains an assumption.",
+        "capitalBridge": "Cash and short-term investments included at reported carrying value; financial debt and finance leases deducted. Equity/other investments omitted with no credited OpenAI option value. Unknown pension/preferred/minority/tax adjustments not treated as verified zero; not investment-ready until confirmed."
+      },
+      "scenarios": {
+        "downside": {
+          "growthShift": -0.05,
+          "marginShift": -0.04,
+          "capexShift": 0.03,
+          "wacc": 0.1,
+          "terminalGrowth": 0.025,
+          "terminalRoic": 0.1,
+          "terminalEbitMargin": 0.38
+        },
+        "upside": {
+          "growthShift": 0.03,
+          "marginShift": 0.01,
+          "capexShift": -0.03,
+          "wacc": 0.08,
+          "terminalGrowth": 0.035,
+          "terminalRoic": 0.2,
+          "terminalEbitMargin": 0.46
+        }
+      }
+    },
+    "claims": 30045,
+    "rows": [
+      {
+        "fiscalYear": 2027,
+        "revenue": 385651.6600000001,
+        "segmentRevenue": [
+          156795.52000000002,
+          179128.30000000002,
+          49727.840000000004
+        ],
+        "segmentEbit": [
+          92509.35680000001,
+          72546.9615,
+          12431.960000000001
+        ],
+        "ebit": 177488.2783,
+        "margin": 0.4602295198210737,
+        "da": 46278.19920000001,
+        "capex": 173543.24700000003,
+        "deltaNwc": 538.126600000001,
+        "nopat": 141990.62264000002,
+        "fcff": 14187.448239999985,
+        "df": 0.9174311926605504,
+        "pv": 13016.007559633013
+      },
+      {
+        "fiscalYear": 2028,
+        "revenue": 449472.5252000001,
+        "segmentRevenue": [
+          174043.02720000004,
+          225701.65800000002,
+          49727.840000000004
+        ],
+        "segmentEbit": [
+          103555.60118400001,
+          90280.66320000001,
+          12431.960000000001
+        ],
+        "ebit": 206268.22438400003,
+        "margin": 0.4589117528200809,
+        "da": 62926.15352800002,
+        "capex": 179789.01008000004,
+        "deltaNwc": 638.208652,
+        "nopat": 165014.57950720005,
+        "fcff": 47513.514303200034,
+        "df": 0.84167999326656,
+        "pv": 39991.174398788
+      },
+      {
+        "fiscalYear": 2029,
+        "revenue": 518023.02788000007,
+        "segmentRevenue": [
+          191447.32992000005,
+          275356.02276,
+          51219.675200000005
+        ],
+        "segmentEbit": [
+          114868.39795200003,
+          110142.40910400002,
+          13061.017176000001
+        ],
+        "ebit": 238071.82423200004,
+        "margin": 0.4595776855834087,
+        "da": 77703.454182,
+        "capex": 176127.82947920004,
+        "deltaNwc": 685.5050267999998,
+        "nopat": 190457.45938560006,
+        "fcff": 91347.57906160003,
+        "df": 0.7721834800610641,
+        "pv": 70537.09149493951
+      },
+      {
+        "fiscalYear": 2030,
+        "revenue": 586353.9619256001,
+        "segmentRevenue": [
+          208677.58961280007,
+          324920.10685680003,
+          52756.26545600001
+        ],
+        "segmentEbit": [
+          125206.55376768004,
+          131592.643277004,
+          13716.629018560003
+        ],
+        "ebit": 270515.8260632441,
+        "margin": 0.4613524315157073,
+        "da": 87953.09428884,
+        "capex": 164179.10933916803,
+        "deltaNwc": 683.3093404560001,
+        "nopat": 216412.66085059528,
+        "fcff": 139503.33645981125,
+        "df": 0.7084252110651964,
+        "pv": 98827.6805758409
+      },
+      {
+        "fiscalYear": 2031,
+        "revenue": 653368.8730868241,
+        "segmentRevenue": [
+          225371.7967818241,
+          373658.12288532,
+          54338.95341968001
+        ],
+        "segmentEbit": [
+          135223.07806909445,
+          153199.8303829812,
+          14128.127889116802
+        ],
+        "ebit": 302551.0363411925,
+        "margin": 0.46306313141579286,
+        "da": 98005.3309630236,
+        "capex": 150274.84080996955,
+        "deltaNwc": 670.1491116122401,
+        "nopat": 242040.82907295402,
+        "fcff": 189101.17011439582,
+        "df": 0.6499313862983452,
+        "pv": 122902.78564308849
+      },
+      {
+        "fiscalYear": 2032,
+        "revenue": 715614.0422103807,
+        "segmentRevenue": [
+          241147.82255655178,
+          418497.0976315584,
+          55969.12202227041
+        ],
+        "segmentEbit": [
+          144688.69353393107,
+          173676.29551709673,
+          14551.971725790307
+        ],
+        "ebit": 332916.9607768181,
+        "margin": 0.4652185970925164,
+        "da": 107342.1063315571,
+        "capex": 143122.80844207614,
+        "deltaNwc": 622.4516912355658,
+        "nopat": 266333.56862145447,
+        "fcff": 229930.41481969986,
+        "df": 0.5962673268792158,
+        "pv": 137099.99381277166
+      },
+      {
+        "fiscalYear": 2033,
+        "revenue": 773611.6949875978,
+        "segmentRevenue": [
+          255616.6919099449,
+          460346.8073947143,
+          57648.19568293852
+        ],
+        "segmentEbit": [
+          153370.01514596693,
+          193345.65910578,
+          14988.530877564017
+        ],
+        "ebit": 361704.205129311,
+        "margin": 0.46755265913490324,
+        "da": 108305.6372982637,
+        "capex": 139250.1050977676,
+        "deltaNwc": 579.9765277721709,
+        "nopat": 289363.3641034488,
+        "fcff": 257838.91977617276,
+        "df": 0.5470342448433172,
+        "pv": 141046.7187709753
+      },
+      {
+        "fiscalYear": 2034,
+        "revenue": 824949.7200451603,
+        "segmentRevenue": [
+          268397.52650544216,
+          497174.5519862915,
+          59377.64155342668
+        ],
+        "segmentEbit": [
+          161038.5159032653,
+          208813.31183424243,
+          15438.186803890936
+        ],
+        "ebit": 385290.0145413987,
+        "margin": 0.4670466637897722,
+        "da": 107243.46360587084,
+        "capex": 131991.95520722563,
+        "deltaNwc": 513.3802505756252,
+        "nopat": 308232.01163311896,
+        "fcff": 282970.13978118857,
+        "df": 0.501866279672768,
+        "pv": 142013.17131046823
+      },
+      {
+        "fiscalYear": 2035,
+        "revenue": 867297.4234711584,
+        "segmentRevenue": [
+          279133.42756565986,
+          527005.025105469,
+          61158.97080002948
+        ],
+        "segmentEbit": [
+          167480.0565393959,
+          221342.110544297,
+          15901.332408007665
+        ],
+        "ebit": 404723.49949170055,
+        "margin": 0.466649027817802,
+        "da": 104075.690816539,
+        "capex": 130094.61352067375,
+        "deltaNwc": 423.477034259981,
+        "nopat": 323778.79959336045,
+        "fcff": 297336.3998549657,
+        "df": 0.46042777951630093,
+        "pv": 136901.93835459283
+      },
+      {
+        "fiscalYear": 2036,
+        "revenue": 898586.3964263478,
+        "segmentRevenue": [
+          287507.43039262964,
+          548085.2261096878,
+          62993.739924030364
+        ],
+        "segmentEbit": [
+          172504.45823557777,
+          230195.79496606888,
+          16378.372380247894
+        ],
+        "ebit": 419078.62558189454,
+        "margin": 0.46637543952207394,
+        "da": 107830.36757116173,
+        "capex": 125802.0954996887,
+        "deltaNwc": 312.8897295518941,
+        "nopat": 335262.9004655157,
+        "fcff": 316978.2828074368,
+        "df": 0.4224108068956889,
+        "pv": 133895.05220909923
+      }
+    ],
+    "terminal": {
+      "revenue": 925543.9883191383,
+      "nopat": 325791.4838883367,
+      "reinvestment": 65158.29677766734,
+      "fcff": 260633.18711066936,
+      "da": 111065.27859829659,
+      "capex": 175953.99945703603,
+      "capexDa": 1.5842394822006474
+    },
+    "tv": 4343886.451844489,
+    "pvTv": 1834904.5811868815,
+    "pvF": 1036231.6141301973,
+    "ev": 2871136.195317079,
+    "equity": 2841091.195317079,
+    "price": 381.2010190952742,
+    "tvShare": 0.6390865693448028,
+    "impliedExitMultiple": 8.24409244915408
+  },
+  "downside": {
+    "parameters": {
+      "provenance": "HOUSE ASSUMPTIONS — forward estimates, not company actuals or consensus",
+      "horizonYears": 10,
+      "segmentGrowth": [
+        [
+          0.12,
+          0.11,
+          0.1,
+          0.09,
+          0.08,
+          0.07,
+          0.06,
+          0.05,
+          0.04,
+          0.03
+        ],
+        [
+          0.3,
+          0.26,
+          0.22,
+          0.18,
+          0.15,
+          0.12,
+          0.1,
+          0.08,
+          0.06,
+          0.04
+        ],
+        [
+          -0.08,
+          0,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03
+        ]
+      ],
+      "segmentEbitMargins": [
+        [
+          0.59,
+          0.595,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ],
+        [
+          0.405,
+          0.4,
+          0.4,
+          0.405,
+          0.41,
+          0.415,
+          0.42,
+          0.42,
+          0.42,
+          0.42
+        ],
+        [
+          0.25,
+          0.25,
+          0.255,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26
+        ]
+      ],
+      "allInCapexRevenue": [
+        0.45,
+        0.4,
+        0.34,
+        0.28,
+        0.23,
+        0.2,
+        0.18,
+        0.16,
+        0.15,
+        0.14
+      ],
+      "daRevenue": [
+        0.12,
+        0.14,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.14,
+        0.13,
+        0.12,
+        0.12
+      ],
+      "incrementalOperatingNwcRevenue": 0.01,
+      "tax": 0.2,
+      "wacc": 0.1,
+      "terminalGrowth": 0.025,
+      "terminalRoic": 0.1,
+      "terminalEbitMargin": 0.38,
+      "terminalDaRevenue": 0.12,
+      "marginOfSafety": 0.2,
+      "rationale": {
+        "segmentGrowth": "FY2027 house growth: PBP 12%, IC 30%, MPC -8%. IC below guided Q1 33–34% to allow capacity timing; MPC weak PC/gaming demand. Subsequent paths are explicit deceleration assumptions. No reported Azure revenue mix is inferred from overall Intelligent Cloud.",
+        "margins": "PBP pricing/scale partly offset by AI inference cost; IC mix and depreciation pressure precede moderate recovery; MPC stays below reported margin initially. Weighted FY2027 margin is checked against company guidance of less than 1pp contraction.",
+        "capex": "Cash asset purchases plus future finance-lease asset additions treated as economic investment. FY2027 all-in capex scales to roughly USD174bn. Calendar-2026 company guidance is not substituted for fiscal-year cash capex. The assumed fall toward 14% revenue is the central and unproven recovery thesis.",
+        "da": "Separate house D&A path. Reported cash-flow line 'depreciation, amortization, and other' is a composite and is not silently relabeled pure D&A. Future useful-life extension is not treated as cash savings.",
+        "lease": "Existing finance-lease obligations deducted once in EV/equity bridge; do not also subtract their principal from unlevered FCFF. Future finance-lease additions charged through all-in capex. Operating-lease rents stay within EBIT; operating-lease liabilities not separately deducted. Must reconcile lease classification before decision-grade use.",
+        "sbc": "Operating margins retain GAAP SBC expense and FCFF does not add SBC back. Constant annual weighted-average diluted shares are a proxy, not a point-in-time treasury-method solve; no future buyback benefit.",
+        "wacc": "9% is an explicit underwriting hurdle, not an estimated or validated company WACC. Use 8–10% sensitivity; obtain matched Treasury rate, ERP, peer beta and contractual debt yields before market use.",
+        "terminal": "FY2037 normalized NOPAT times (1-g/ROIC), rather than perpetuating year-10 cash capex ratios. Terminal 44% EBIT margin conservatively below final explicit aggregate; 15% ROIC remains an assumption.",
+        "capitalBridge": "Cash and short-term investments included at reported carrying value; financial debt and finance leases deducted. Equity/other investments omitted with no credited OpenAI option value. Unknown pension/preferred/minority/tax adjustments not treated as verified zero; not investment-ready until confirmed."
+      },
+      "scenarios": {
+        "downside": {
+          "growthShift": -0.05,
+          "marginShift": -0.04,
+          "capexShift": 0.03,
+          "wacc": 0.1,
+          "terminalGrowth": 0.025,
+          "terminalRoic": 0.1,
+          "terminalEbitMargin": 0.38
+        },
+        "upside": {
+          "growthShift": 0.03,
+          "marginShift": 0.01,
+          "capexShift": -0.03,
+          "wacc": 0.08,
+          "terminalGrowth": 0.035,
+          "terminalRoic": 0.2,
+          "terminalEbitMargin": 0.46
+        }
+      },
+      "growthShift": -0.05,
+      "marginShift": -0.04,
+      "capexShift": 0.03
+    },
+    "claims": 30045,
+    "rows": [
+      {
+        "fiscalYear": 2027,
+        "revenue": 369059.70999999996,
+        "segmentRevenue": [
+          149795.72,
+          172238.75,
+          47025.24
+        ],
+        "segmentEbit": [
+          82387.646,
+          62867.14375000001,
+          9875.3004
+        ],
+        "ebit": 155130.09015,
+        "margin": 0.42033873096036417,
+        "da": 44287.165199999996,
+        "capex": 177148.66079999998,
+        "deltaNwc": 372.2070999999996,
+        "nopat": 124104.07212000001,
+        "fcff": -9129.630579999968,
+        "df": 0.9090909090909091,
+        "pv": -8299.664163636335
+      },
+      {
+        "fiscalYear": 2028,
+        "revenue": 411866.32869999995,
+        "segmentRevenue": [
+          158783.4632,
+          208408.88749999998,
+          44673.977999999996
+        ],
+        "segmentEbit": [
+          88124.82207599998,
+          75027.1995,
+          9381.53538
+        ],
+        "ebit": 172533.55695599996,
+        "margin": 0.4189066814482715,
+        "da": 57661.286018,
+        "capex": 177102.521341,
+        "deltaNwc": 428.0661869999999,
+        "nopat": 138026.84556479997,
+        "fcff": 18157.544054799935,
+        "df": 0.8264462809917354,
+        "pv": 15006.234756033002
+      },
+      {
+        "fiscalYear": 2029,
+        "revenue": 454341.533175,
+        "segmentRevenue": [
+          166722.63636,
+          243838.39837499996,
+          43780.498439999996
+        ],
+        "segmentEbit": [
+          93364.6763616,
+          87781.82341499999,
+          9412.807164599999
+        ],
+        "ebit": 190559.3069412,
+        "margin": 0.41941863780215255,
+        "da": 68151.22997624999,
+        "capex": 168106.36727475,
+        "deltaNwc": 424.7520447500004,
+        "nopat": 152447.44555296,
+        "fcff": 52067.55620971002,
+        "df": 0.7513148009015775,
+        "pv": 39119.12562712998
+      },
+      {
+        "fiscalYear": 2030,
+        "revenue": 491833.82044934994,
+        "segmentRevenue": [
+          173391.5418144,
+          275537.3901637499,
+          42904.88847119999
+        ],
+        "segmentEbit": [
+          97099.26341606399,
+          100571.14740976873,
+          9439.075463663998
+        ],
+        "ebit": 207109.4862894967,
+        "margin": 0.42109647136562717,
+        "da": 73775.07306740248,
+        "capex": 152468.4843392985,
+        "deltaNwc": 374.92287274349945,
+        "nopat": 165687.58903159737,
+        "fcff": 86619.25488695783,
+        "df": 0.6830134553650705,
+        "pv": 59162.11658148884
+      },
+      {
+        "fiscalYear": 2031,
+        "revenue": 523731.2079507329,
+        "segmentRevenue": [
+          178593.28806883201,
+          303091.1291801249,
+          42046.79070177599
+        ],
+        "segmentEbit": [
+          100012.24131854592,
+          112143.71779664622,
+          9250.293954390718
+        ],
+        "ebit": 221406.25306958283,
+        "margin": 0.42274787087045307,
+        "da": 78559.68119260993,
+        "capex": 136170.11406719056,
+        "deltaNwc": 318.9738750138297,
+        "nopat": 177125.00245566628,
+        "fcff": 119195.5957060718,
+        "df": 0.6209213230591549,
+        "pv": 74011.08698863823
+      },
+      {
+        "fiscalYear": 2032,
+        "revenue": 547678.5169406828,
+        "segmentRevenue": [
+          182165.15383020867,
+          324307.5082227337,
+          41205.854887740476
+        ],
+        "segmentEbit": [
+          102012.48614491684,
+          121615.31558352514,
+          9065.288075302904
+        ],
+        "ebit": 232693.08980374486,
+        "margin": 0.42487167673393894,
+        "da": 82151.77754110242,
+        "capex": 125966.05889635705,
+        "deltaNwc": 239.47308989949875,
+        "nopat": 186154.4718429959,
+        "fcff": 142100.7173978418,
+        "df": 0.5644739300537771,
+        "pv": 80212.15041302089
+      },
+      {
+        "fiscalYear": 2033,
+        "revenue": 564891.4267923669,
+        "segmentRevenue": [
+          183986.80536851074,
+          340522.8836338704,
+          40381.737789985666
+        ],
+        "segmentEbit": [
+          103032.611006366,
+          129398.69578087075,
+          8883.982313796847
+        ],
+        "ebit": 241315.28910103362,
+        "margin": 0.42718879709557384,
+        "da": 79084.79975093137,
+        "capex": 118627.19962639705,
+        "deltaNwc": 172.1290985168412,
+        "nopat": 193052.2312808269,
+        "fcff": 153337.7023068444,
+        "df": 0.5131581182307065,
+        "pv": 78686.48676960054
+      },
+      {
+        "fiscalYear": 2034,
+        "revenue": 574299.4785455832,
+        "segmentRevenue": [
+          183986.80536851074,
+          350738.57014288654,
+          39574.10303418595
+        ],
+        "segmentEbit": [
+          103032.611006366,
+          133280.65665429688,
+          8706.30266752091
+        ],
+        "ebit": 245019.5703281838,
+        "margin": 0.42664076754639807,
+        "da": 74658.93221092582,
+        "capex": 109116.90092366081,
+        "deltaNwc": 94.08051753216307,
+        "nopat": 196015.65626254704,
+        "fcff": 161463.6070322799,
+        "df": 0.4665073802097331,
+        "pv": 75323.96431584274
+      },
+      {
+        "fiscalYear": 2035,
+        "revenue": 575175.5141326434,
+        "segmentRevenue": [
+          182146.93731482563,
+          354245.9558443154,
+          38782.620973502235
+        ],
+        "segmentEbit": [
+          102002.28489630234,
+          134613.46322083985,
+          8532.176614170492
+        ],
+        "ebit": 245147.92473131267,
+        "margin": 0.4262141184869323,
+        "da": 69021.0616959172,
+        "capex": 103531.5925438758,
+        "deltaNwc": 8.760355870601488,
+        "nopat": 196118.33978505014,
+        "fcff": 161599.04858122097,
+        "df": 0.4240976183724846,
+        "pv": 68533.77163455525
+      },
+      {
+        "fiscalYear": 2036,
+        "revenue": 567214.4634084335,
+        "segmentRevenue": [
+          178503.99856852912,
+          350703.49628587224,
+          38006.96855403219
+        ],
+        "segmentEbit": [
+          99962.2391983763,
+          133267.32858863144,
+          8361.53308188708
+        ],
+        "ebit": 241591.1008688948,
+        "margin": 0.4259254945953883,
+        "da": 68065.73560901202,
+        "capex": 96426.4587794337,
+        "deltaNwc": -79.61050724209869,
+        "nopat": 193272.88069511586,
+        "fcff": 164991.76803193626,
+        "df": 0.3855432894295314,
+        "pv": 63611.46897582691
+      }
+    ],
+    "terminal": {
+      "revenue": 581394.8249936443,
+      "nopat": 176744.02679806785,
+      "reinvestment": 44186.00669951696,
+      "fcff": 132558.0200985509,
+      "da": 69767.3789992373,
+      "capex": 113811.58208290215,
+      "capexDa": 1.6313008130081301
+    },
+    "tv": 1767440.2679806782,
+    "pvTv": 681424.7347874832,
+    "pvF": 545366.7418985,
+    "ev": 1226791.4766859831,
+    "equity": 1196746.4766859831,
+    "price": 160.57245091721228,
+    "tvShare": 0.5554527788440975,
+    "impliedExitMultiple": 5.707738566614144
+  },
+  "upside": {
+    "parameters": {
+      "provenance": "HOUSE ASSUMPTIONS — forward estimates, not company actuals or consensus",
+      "horizonYears": 10,
+      "segmentGrowth": [
+        [
+          0.12,
+          0.11,
+          0.1,
+          0.09,
+          0.08,
+          0.07,
+          0.06,
+          0.05,
+          0.04,
+          0.03
+        ],
+        [
+          0.3,
+          0.26,
+          0.22,
+          0.18,
+          0.15,
+          0.12,
+          0.1,
+          0.08,
+          0.06,
+          0.04
+        ],
+        [
+          -0.08,
+          0,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03
+        ]
+      ],
+      "segmentEbitMargins": [
+        [
+          0.59,
+          0.595,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ],
+        [
+          0.405,
+          0.4,
+          0.4,
+          0.405,
+          0.41,
+          0.415,
+          0.42,
+          0.42,
+          0.42,
+          0.42
+        ],
+        [
+          0.25,
+          0.25,
+          0.255,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26
+        ]
+      ],
+      "allInCapexRevenue": [
+        0.45,
+        0.4,
+        0.34,
+        0.28,
+        0.23,
+        0.2,
+        0.18,
+        0.16,
+        0.15,
+        0.14
+      ],
+      "daRevenue": [
+        0.12,
+        0.14,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.14,
+        0.13,
+        0.12,
+        0.12
+      ],
+      "incrementalOperatingNwcRevenue": 0.01,
+      "tax": 0.2,
+      "wacc": 0.08,
+      "terminalGrowth": 0.035,
+      "terminalRoic": 0.2,
+      "terminalEbitMargin": 0.46,
+      "terminalDaRevenue": 0.12,
+      "marginOfSafety": 0.2,
+      "rationale": {
+        "segmentGrowth": "FY2027 house growth: PBP 12%, IC 30%, MPC -8%. IC below guided Q1 33–34% to allow capacity timing; MPC weak PC/gaming demand. Subsequent paths are explicit deceleration assumptions. No reported Azure revenue mix is inferred from overall Intelligent Cloud.",
+        "margins": "PBP pricing/scale partly offset by AI inference cost; IC mix and depreciation pressure precede moderate recovery; MPC stays below reported margin initially. Weighted FY2027 margin is checked against company guidance of less than 1pp contraction.",
+        "capex": "Cash asset purchases plus future finance-lease asset additions treated as economic investment. FY2027 all-in capex scales to roughly USD174bn. Calendar-2026 company guidance is not substituted for fiscal-year cash capex. The assumed fall toward 14% revenue is the central and unproven recovery thesis.",
+        "da": "Separate house D&A path. Reported cash-flow line 'depreciation, amortization, and other' is a composite and is not silently relabeled pure D&A. Future useful-life extension is not treated as cash savings.",
+        "lease": "Existing finance-lease obligations deducted once in EV/equity bridge; do not also subtract their principal from unlevered FCFF. Future finance-lease additions charged through all-in capex. Operating-lease rents stay within EBIT; operating-lease liabilities not separately deducted. Must reconcile lease classification before decision-grade use.",
+        "sbc": "Operating margins retain GAAP SBC expense and FCFF does not add SBC back. Constant annual weighted-average diluted shares are a proxy, not a point-in-time treasury-method solve; no future buyback benefit.",
+        "wacc": "9% is an explicit underwriting hurdle, not an estimated or validated company WACC. Use 8–10% sensitivity; obtain matched Treasury rate, ERP, peer beta and contractual debt yields before market use.",
+        "terminal": "FY2037 normalized NOPAT times (1-g/ROIC), rather than perpetuating year-10 cash capex ratios. Terminal 44% EBIT margin conservatively below final explicit aggregate; 15% ROIC remains an assumption.",
+        "capitalBridge": "Cash and short-term investments included at reported carrying value; financial debt and finance leases deducted. Equity/other investments omitted with no credited OpenAI option value. Unknown pension/preferred/minority/tax adjustments not treated as verified zero; not investment-ready until confirmed."
+      },
+      "scenarios": {
+        "downside": {
+          "growthShift": -0.05,
+          "marginShift": -0.04,
+          "capexShift": 0.03,
+          "wacc": 0.1,
+          "terminalGrowth": 0.025,
+          "terminalRoic": 0.1,
+          "terminalEbitMargin": 0.38
+        },
+        "upside": {
+          "growthShift": 0.03,
+          "marginShift": 0.01,
+          "capexShift": -0.03,
+          "wacc": 0.08,
+          "terminalGrowth": 0.035,
+          "terminalRoic": 0.2,
+          "terminalEbitMargin": 0.46
+        }
+      },
+      "growthShift": 0.03,
+      "marginShift": 0.01,
+      "capexShift": -0.03
+    },
+    "claims": 30045,
+    "rows": [
+      {
+        "fiscalYear": 2027,
+        "revenue": 395606.8300000001,
+        "segmentRevenue": [
+          160995.40000000002,
+          183262.03,
+          51349.4
+        ],
+        "segmentEbit": [
+          96597.24,
+          76053.74245,
+          13350.844000000001
+        ],
+        "ebit": 186001.82645000002,
+        "margin": 0.47016839029295826,
+        "da": 47472.81960000001,
+        "capex": 166154.86860000005,
+        "deltaNwc": 637.6783000000007,
+        "nopat": 148801.46116000004,
+        "fcff": 29481.733860000008,
+        "df": 0.9259259259259258,
+        "pv": 27297.901722222225
+      },
+      {
+        "fiscalYear": 2028,
+        "revenue": 472832.65670000005,
+        "segmentRevenue": [
+          183534.75600000005,
+          236408.01870000002,
+          52889.882000000005
+        ],
+        "segmentEbit": [
+          111038.52738000003,
+          96927.28766700001,
+          13751.369320000002
+        ],
+        "ebit": 221717.18436700004,
+        "margin": 0.4689125872024398,
+        "da": 66196.57193800001,
+        "capex": 174948.08297900003,
+        "deltaNwc": 772.2582669999998,
+        "nopat": 177373.74749360004,
+        "fcff": 67849.97818560002,
+        "df": 0.8573388203017831,
+        "pv": 58170.42025514404
+      },
+      {
+        "fiscalYear": 2029,
+        "revenue": 558967.5725750001,
+        "segmentRevenue": [
+          207394.27428000007,
+          295510.023375,
+          56063.27492000001
+        ],
+        "segmentEbit": [
+          126510.50731080004,
+          121159.10958375,
+          14856.767853800004
+        ],
+        "ebit": 262526.38474835,
+        "margin": 0.46966299590326455,
+        "da": 83845.13588625002,
+        "capex": 173279.94749825005,
+        "deltaNwc": 861.3491587500007,
+        "nopat": 210021.10779868002,
+        "fcff": 119724.94702792997,
+        "df": 0.7938322410201696,
+        "pv": 95041.52300520275
+      },
+      {
+        "fiscalYear": 2030,
+        "revenue": 649275.7868925501,
+        "segmentRevenue": [
+          232281.5871936001,
+          357567.12828375,
+          59427.071415200015
+        ],
+        "segmentEbit": [
+          141691.76818809606,
+          148390.35823775624,
+          16045.309282104005
+        ],
+        "ebit": 306127.4357079563,
+        "margin": 0.47149060828694966,
+        "da": 97391.3680338825,
+        "capex": 162318.94672313752,
+        "deltaNwc": 903.0821431754995,
+        "nopat": 244901.94856636506,
+        "fcff": 179071.28773393456,
+        "df": 0.7350298527964533,
+        "pv": 131622.74226314525
+      },
+      {
+        "fiscalYear": 2031,
+        "revenue": 742754.4688598331,
+        "segmentRevenue": [
+          257832.56178489613,
+          421929.2113748249,
+          62992.69570011202
+        ],
+        "segmentEbit": [
+          157277.86268878664,
+          177210.26877742645,
+          17008.027839030245
+        ],
+        "ebit": 351496.15930524335,
+        "margin": 0.4732333146979355,
+        "da": 111413.17032897496,
+        "capex": 148550.89377196663,
+        "deltaNwc": 934.7868196728302,
+        "nopat": 281196.9274441947,
+        "fcff": 243124.41718153018,
+        "df": 0.6805831970337529,
+        "pv": 165466.3931223737
+      },
+      {
+        "fiscalYear": 2032,
+        "revenue": 835606.6684865532,
+        "segmentRevenue": [
+          283615.8179633858,
+          485218.59308104875,
+          66772.25744211875
+        ],
+        "segmentEbit": [
+          173005.6489576653,
+          206217.9020594457,
+          18028.509509372063
+        ],
+        "ebit": 397252.0605264831,
+        "margin": 0.4754055652116613,
+        "da": 125341.00027298299,
+        "capex": 142053.13364271406,
+        "deltaNwc": 928.5219962672016,
+        "nopat": 317801.6484211865,
+        "fcff": 300160.9930551882,
+        "df": 0.6301696268831045,
+        "pv": 189152.3409984501
+      },
+      {
+        "fiscalYear": 2033,
+        "revenue": 928216.8446503214,
+        "segmentRevenue": [
+          309141.24158009054,
+          548297.0101815851,
+          70778.59288864587
+        ],
+        "segmentEbit": [
+          188576.15736385522,
+          235767.71437808158,
+          19110.22007993439
+        ],
+        "ebit": 443454.0918218712,
+        "margin": 0.4777483778469131,
+        "da": 129950.358251045,
+        "capex": 139232.5266975482,
+        "deltaNwc": 926.1017616376816,
+        "nopat": 354763.27345749695,
+        "fcff": 344555.0032493561,
+        "df": 0.5834903952621338,
+        "pv": 201044.53503551258
+      },
+      {
+        "fiscalYear": 2034,
+        "revenue": 1017507.5306700219,
+        "segmentRevenue": [
+          333872.5409064978,
+          608609.6813015596,
+          75025.30846196463
+        ],
+        "segmentEbit": [
+          203662.24995296364,
+          261702.16295967062,
+          20256.833284730452
+        ],
+        "ebit": 485621.2461973647,
+        "margin": 0.47726550571825876,
+        "da": 132275.97898710286,
+        "capex": 132275.97898710286,
+        "deltaNwc": 892.9068601970049,
+        "nopat": 388496.9969578918,
+        "fcff": 387604.0900976948,
+        "df": 0.5402688845019757,
+        "pv": 209410.42938548487
+      },
+      {
+        "fiscalYear": 2035,
+        "revenue": 1100154.998358335,
+        "segmentRevenue": [
+          357243.6187699527,
+          663384.5526187,
+          79526.8269696825
+        ],
+        "segmentEbit": [
+          217918.60744967114,
+          285255.357626041,
+          21472.243281814277
+        ],
+        "ebit": 524646.2083575265,
+        "margin": 0.4768839019414628,
+        "da": 132018.59980300022,
+        "capex": 132018.59980300022,
+        "deltaNwc": 826.4746768831322,
+        "nopat": 419716.9666860212,
+        "fcff": 418890.49200913805,
+        "df": 0.5002489671314589,
+        "pv": 209549.53596875997
+      },
+      {
+        "fiscalYear": 2036,
+        "revenue": 1172798.1437860222,
+        "segmentRevenue": [
+          378678.2358961499,
+          709821.471302009,
+          84298.43658786346
+        ],
+        "segmentEbit": [
+          230993.7238966514,
+          305223.23265986383,
+          22760.577878723136
+        ],
+        "ebit": 558977.5344352385,
+        "margin": 0.4766187066350135,
+        "da": 140735.77725432266,
+        "capex": 129007.79581646246,
+        "deltaNwc": 726.4314542768709,
+        "nopat": 447182.0275481908,
+        "fcff": 458183.57753177406,
+        "df": 0.4631934880846842,
+        "pv": 212227.64946006177
+      }
+    ],
+    "terminal": {
+      "revenue": 1213846.0788185329,
+      "nopat": 446695.35700522014,
+      "reinvestment": 78171.68747591352,
+      "fcff": 368523.6695293066,
+      "da": 145661.52945822393,
+      "capex": 223422.73758381236,
+      "capexDa": 1.5338486312399358
+    },
+    "tv": 8189414.878429036,
+    "pvTv": 3793283.6429121546,
+    "pvF": 1498983.4712163573,
+    "ev": 5292267.114128511,
+    "equity": 5262222.114128511,
+    "price": 706.054221672952,
+    "tvShare": 0.7167596723879276,
+    "impliedExitMultiple": 11.703957523195442
+  },
+  "sensitivity": [
+    {
+      "wacc": 0.08,
+      "values": [
+        449.04042116985977,
+        467.7093276095042,
+        490.3812669551603
+      ]
+    },
+    {
+      "wacc": 0.09,
+      "values": [
+        370.5827488272813,
+        381.2010190952742,
+        393.64123577682267
+      ]
+    },
+    {
+      "wacc": 0.1,
+      "values": [
+        313.2595987793057,
+        319.5188304086917,
+        326.65711148491124
+      ]
+    }
+  ],
+  "roicSensitivity": [
+    {
+      "terminalRoic": 0.1,
+      "parameters": {
+        "provenance": "HOUSE ASSUMPTIONS — forward estimates, not company actuals or consensus",
+        "horizonYears": 10,
+        "segmentGrowth": [
+          [
+            0.12,
+            0.11,
+            0.1,
+            0.09,
+            0.08,
+            0.07,
+            0.06,
+            0.05,
+            0.04,
+            0.03
+          ],
+          [
+            0.3,
+            0.26,
+            0.22,
+            0.18,
+            0.15,
+            0.12,
+            0.1,
+            0.08,
+            0.06,
+            0.04
+          ],
+          [
+            -0.08,
+            0,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03
+          ]
+        ],
+        "segmentEbitMargins": [
+          [
+            0.59,
+            0.595,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6
+          ],
+          [
+            0.405,
+            0.4,
+            0.4,
+            0.405,
+            0.41,
+            0.415,
+            0.42,
+            0.42,
+            0.42,
+            0.42
+          ],
+          [
+            0.25,
+            0.25,
+            0.255,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26
+          ]
+        ],
+        "allInCapexRevenue": [
+          0.45,
+          0.4,
+          0.34,
+          0.28,
+          0.23,
+          0.2,
+          0.18,
+          0.16,
+          0.15,
+          0.14
+        ],
+        "daRevenue": [
+          0.12,
+          0.14,
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.14,
+          0.13,
+          0.12,
+          0.12
+        ],
+        "incrementalOperatingNwcRevenue": 0.01,
+        "tax": 0.2,
+        "wacc": 0.09,
+        "terminalGrowth": 0.03,
+        "terminalRoic": 0.1,
+        "terminalEbitMargin": 0.44,
+        "terminalDaRevenue": 0.12,
+        "marginOfSafety": 0.2,
+        "rationale": {
+          "segmentGrowth": "FY2027 house growth: PBP 12%, IC 30%, MPC -8%. IC below guided Q1 33–34% to allow capacity timing; MPC weak PC/gaming demand. Subsequent paths are explicit deceleration assumptions. No reported Azure revenue mix is inferred from overall Intelligent Cloud.",
+          "margins": "PBP pricing/scale partly offset by AI inference cost; IC mix and depreciation pressure precede moderate recovery; MPC stays below reported margin initially. Weighted FY2027 margin is checked against company guidance of less than 1pp contraction.",
+          "capex": "Cash asset purchases plus future finance-lease asset additions treated as economic investment. FY2027 all-in capex scales to roughly USD174bn. Calendar-2026 company guidance is not substituted for fiscal-year cash capex. The assumed fall toward 14% revenue is the central and unproven recovery thesis.",
+          "da": "Separate house D&A path. Reported cash-flow line 'depreciation, amortization, and other' is a composite and is not silently relabeled pure D&A. Future useful-life extension is not treated as cash savings.",
+          "lease": "Existing finance-lease obligations deducted once in EV/equity bridge; do not also subtract their principal from unlevered FCFF. Future finance-lease additions charged through all-in capex. Operating-lease rents stay within EBIT; operating-lease liabilities not separately deducted. Must reconcile lease classification before decision-grade use.",
+          "sbc": "Operating margins retain GAAP SBC expense and FCFF does not add SBC back. Constant annual weighted-average diluted shares are a proxy, not a point-in-time treasury-method solve; no future buyback benefit.",
+          "wacc": "9% is an explicit underwriting hurdle, not an estimated or validated company WACC. Use 8–10% sensitivity; obtain matched Treasury rate, ERP, peer beta and contractual debt yields before market use.",
+          "terminal": "FY2037 normalized NOPAT times (1-g/ROIC), rather than perpetuating year-10 cash capex ratios. Terminal 44% EBIT margin conservatively below final explicit aggregate; 15% ROIC remains an assumption.",
+          "capitalBridge": "Cash and short-term investments included at reported carrying value; financial debt and finance leases deducted. Equity/other investments omitted with no credited OpenAI option value. Unknown pension/preferred/minority/tax adjustments not treated as verified zero; not investment-ready until confirmed."
+        },
+        "scenarios": {
+          "downside": {
+            "growthShift": -0.05,
+            "marginShift": -0.04,
+            "capexShift": 0.03,
+            "wacc": 0.1,
+            "terminalGrowth": 0.025,
+            "terminalRoic": 0.1,
+            "terminalEbitMargin": 0.38
+          },
+          "upside": {
+            "growthShift": 0.03,
+            "marginShift": 0.01,
+            "capexShift": -0.03,
+            "wacc": 0.08,
+            "terminalGrowth": 0.035,
+            "terminalRoic": 0.2,
+            "terminalEbitMargin": 0.46
+          }
+        }
+      },
+      "claims": 30045,
+      "rows": [
+        {
+          "fiscalYear": 2027,
+          "revenue": 385651.6600000001,
+          "segmentRevenue": [
+            156795.52000000002,
+            179128.30000000002,
+            49727.840000000004
+          ],
+          "segmentEbit": [
+            92509.35680000001,
+            72546.9615,
+            12431.960000000001
+          ],
+          "ebit": 177488.2783,
+          "margin": 0.4602295198210737,
+          "da": 46278.19920000001,
+          "capex": 173543.24700000003,
+          "deltaNwc": 538.126600000001,
+          "nopat": 141990.62264000002,
+          "fcff": 14187.448239999985,
+          "df": 0.9174311926605504,
+          "pv": 13016.007559633013
+        },
+        {
+          "fiscalYear": 2028,
+          "revenue": 449472.5252000001,
+          "segmentRevenue": [
+            174043.02720000004,
+            225701.65800000002,
+            49727.840000000004
+          ],
+          "segmentEbit": [
+            103555.60118400001,
+            90280.66320000001,
+            12431.960000000001
+          ],
+          "ebit": 206268.22438400003,
+          "margin": 0.4589117528200809,
+          "da": 62926.15352800002,
+          "capex": 179789.01008000004,
+          "deltaNwc": 638.208652,
+          "nopat": 165014.57950720005,
+          "fcff": 47513.514303200034,
+          "df": 0.84167999326656,
+          "pv": 39991.174398788
+        },
+        {
+          "fiscalYear": 2029,
+          "revenue": 518023.02788000007,
+          "segmentRevenue": [
+            191447.32992000005,
+            275356.02276,
+            51219.675200000005
+          ],
+          "segmentEbit": [
+            114868.39795200003,
+            110142.40910400002,
+            13061.017176000001
+          ],
+          "ebit": 238071.82423200004,
+          "margin": 0.4595776855834087,
+          "da": 77703.454182,
+          "capex": 176127.82947920004,
+          "deltaNwc": 685.5050267999998,
+          "nopat": 190457.45938560006,
+          "fcff": 91347.57906160003,
+          "df": 0.7721834800610641,
+          "pv": 70537.09149493951
+        },
+        {
+          "fiscalYear": 2030,
+          "revenue": 586353.9619256001,
+          "segmentRevenue": [
+            208677.58961280007,
+            324920.10685680003,
+            52756.26545600001
+          ],
+          "segmentEbit": [
+            125206.55376768004,
+            131592.643277004,
+            13716.629018560003
+          ],
+          "ebit": 270515.8260632441,
+          "margin": 0.4613524315157073,
+          "da": 87953.09428884,
+          "capex": 164179.10933916803,
+          "deltaNwc": 683.3093404560001,
+          "nopat": 216412.66085059528,
+          "fcff": 139503.33645981125,
+          "df": 0.7084252110651964,
+          "pv": 98827.6805758409
+        },
+        {
+          "fiscalYear": 2031,
+          "revenue": 653368.8730868241,
+          "segmentRevenue": [
+            225371.7967818241,
+            373658.12288532,
+            54338.95341968001
+          ],
+          "segmentEbit": [
+            135223.07806909445,
+            153199.8303829812,
+            14128.127889116802
+          ],
+          "ebit": 302551.0363411925,
+          "margin": 0.46306313141579286,
+          "da": 98005.3309630236,
+          "capex": 150274.84080996955,
+          "deltaNwc": 670.1491116122401,
+          "nopat": 242040.82907295402,
+          "fcff": 189101.17011439582,
+          "df": 0.6499313862983452,
+          "pv": 122902.78564308849
+        },
+        {
+          "fiscalYear": 2032,
+          "revenue": 715614.0422103807,
+          "segmentRevenue": [
+            241147.82255655178,
+            418497.0976315584,
+            55969.12202227041
+          ],
+          "segmentEbit": [
+            144688.69353393107,
+            173676.29551709673,
+            14551.971725790307
+          ],
+          "ebit": 332916.9607768181,
+          "margin": 0.4652185970925164,
+          "da": 107342.1063315571,
+          "capex": 143122.80844207614,
+          "deltaNwc": 622.4516912355658,
+          "nopat": 266333.56862145447,
+          "fcff": 229930.41481969986,
+          "df": 0.5962673268792158,
+          "pv": 137099.99381277166
+        },
+        {
+          "fiscalYear": 2033,
+          "revenue": 773611.6949875978,
+          "segmentRevenue": [
+            255616.6919099449,
+            460346.8073947143,
+            57648.19568293852
+          ],
+          "segmentEbit": [
+            153370.01514596693,
+            193345.65910578,
+            14988.530877564017
+          ],
+          "ebit": 361704.205129311,
+          "margin": 0.46755265913490324,
+          "da": 108305.6372982637,
+          "capex": 139250.1050977676,
+          "deltaNwc": 579.9765277721709,
+          "nopat": 289363.3641034488,
+          "fcff": 257838.91977617276,
+          "df": 0.5470342448433172,
+          "pv": 141046.7187709753
+        },
+        {
+          "fiscalYear": 2034,
+          "revenue": 824949.7200451603,
+          "segmentRevenue": [
+            268397.52650544216,
+            497174.5519862915,
+            59377.64155342668
+          ],
+          "segmentEbit": [
+            161038.5159032653,
+            208813.31183424243,
+            15438.186803890936
+          ],
+          "ebit": 385290.0145413987,
+          "margin": 0.4670466637897722,
+          "da": 107243.46360587084,
+          "capex": 131991.95520722563,
+          "deltaNwc": 513.3802505756252,
+          "nopat": 308232.01163311896,
+          "fcff": 282970.13978118857,
+          "df": 0.501866279672768,
+          "pv": 142013.17131046823
+        },
+        {
+          "fiscalYear": 2035,
+          "revenue": 867297.4234711584,
+          "segmentRevenue": [
+            279133.42756565986,
+            527005.025105469,
+            61158.97080002948
+          ],
+          "segmentEbit": [
+            167480.0565393959,
+            221342.110544297,
+            15901.332408007665
+          ],
+          "ebit": 404723.49949170055,
+          "margin": 0.466649027817802,
+          "da": 104075.690816539,
+          "capex": 130094.61352067375,
+          "deltaNwc": 423.477034259981,
+          "nopat": 323778.79959336045,
+          "fcff": 297336.3998549657,
+          "df": 0.46042777951630093,
+          "pv": 136901.93835459283
+        },
+        {
+          "fiscalYear": 2036,
+          "revenue": 898586.3964263478,
+          "segmentRevenue": [
+            287507.43039262964,
+            548085.2261096878,
+            62993.739924030364
+          ],
+          "segmentEbit": [
+            172504.45823557777,
+            230195.79496606888,
+            16378.372380247894
+          ],
+          "ebit": 419078.62558189454,
+          "margin": 0.46637543952207394,
+          "da": 107830.36757116173,
+          "capex": 125802.0954996887,
+          "deltaNwc": 312.8897295518941,
+          "nopat": 335262.9004655157,
+          "fcff": 316978.2828074368,
+          "df": 0.4224108068956889,
+          "pv": 133895.05220909923
+        }
+      ],
+      "terminal": {
+        "revenue": 925543.9883191383,
+        "nopat": 325791.4838883367,
+        "reinvestment": 97737.445166501,
+        "fcff": 228054.0387218357,
+        "da": 111065.27859829659,
+        "capex": 208533.14784586968,
+        "capexDa": 1.8775728155339806
+      },
+      "tv": 3800900.6453639288,
+      "pvTv": 1605541.5085385216,
+      "pvF": 1036231.6141301973,
+      "ev": 2641773.122668719,
+      "equity": 2611728.122668719,
+      "price": 350.4264219332777,
+      "tvShare": 0.6077514737210301,
+      "impliedExitMultiple": 7.21358089300982
+    },
+    {
+      "terminalRoic": 0.15,
+      "parameters": {
+        "provenance": "HOUSE ASSUMPTIONS — forward estimates, not company actuals or consensus",
+        "horizonYears": 10,
+        "segmentGrowth": [
+          [
+            0.12,
+            0.11,
+            0.1,
+            0.09,
+            0.08,
+            0.07,
+            0.06,
+            0.05,
+            0.04,
+            0.03
+          ],
+          [
+            0.3,
+            0.26,
+            0.22,
+            0.18,
+            0.15,
+            0.12,
+            0.1,
+            0.08,
+            0.06,
+            0.04
+          ],
+          [
+            -0.08,
+            0,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03
+          ]
+        ],
+        "segmentEbitMargins": [
+          [
+            0.59,
+            0.595,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6
+          ],
+          [
+            0.405,
+            0.4,
+            0.4,
+            0.405,
+            0.41,
+            0.415,
+            0.42,
+            0.42,
+            0.42,
+            0.42
+          ],
+          [
+            0.25,
+            0.25,
+            0.255,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26
+          ]
+        ],
+        "allInCapexRevenue": [
+          0.45,
+          0.4,
+          0.34,
+          0.28,
+          0.23,
+          0.2,
+          0.18,
+          0.16,
+          0.15,
+          0.14
+        ],
+        "daRevenue": [
+          0.12,
+          0.14,
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.14,
+          0.13,
+          0.12,
+          0.12
+        ],
+        "incrementalOperatingNwcRevenue": 0.01,
+        "tax": 0.2,
+        "wacc": 0.09,
+        "terminalGrowth": 0.03,
+        "terminalRoic": 0.15,
+        "terminalEbitMargin": 0.44,
+        "terminalDaRevenue": 0.12,
+        "marginOfSafety": 0.2,
+        "rationale": {
+          "segmentGrowth": "FY2027 house growth: PBP 12%, IC 30%, MPC -8%. IC below guided Q1 33–34% to allow capacity timing; MPC weak PC/gaming demand. Subsequent paths are explicit deceleration assumptions. No reported Azure revenue mix is inferred from overall Intelligent Cloud.",
+          "margins": "PBP pricing/scale partly offset by AI inference cost; IC mix and depreciation pressure precede moderate recovery; MPC stays below reported margin initially. Weighted FY2027 margin is checked against company guidance of less than 1pp contraction.",
+          "capex": "Cash asset purchases plus future finance-lease asset additions treated as economic investment. FY2027 all-in capex scales to roughly USD174bn. Calendar-2026 company guidance is not substituted for fiscal-year cash capex. The assumed fall toward 14% revenue is the central and unproven recovery thesis.",
+          "da": "Separate house D&A path. Reported cash-flow line 'depreciation, amortization, and other' is a composite and is not silently relabeled pure D&A. Future useful-life extension is not treated as cash savings.",
+          "lease": "Existing finance-lease obligations deducted once in EV/equity bridge; do not also subtract their principal from unlevered FCFF. Future finance-lease additions charged through all-in capex. Operating-lease rents stay within EBIT; operating-lease liabilities not separately deducted. Must reconcile lease classification before decision-grade use.",
+          "sbc": "Operating margins retain GAAP SBC expense and FCFF does not add SBC back. Constant annual weighted-average diluted shares are a proxy, not a point-in-time treasury-method solve; no future buyback benefit.",
+          "wacc": "9% is an explicit underwriting hurdle, not an estimated or validated company WACC. Use 8–10% sensitivity; obtain matched Treasury rate, ERP, peer beta and contractual debt yields before market use.",
+          "terminal": "FY2037 normalized NOPAT times (1-g/ROIC), rather than perpetuating year-10 cash capex ratios. Terminal 44% EBIT margin conservatively below final explicit aggregate; 15% ROIC remains an assumption.",
+          "capitalBridge": "Cash and short-term investments included at reported carrying value; financial debt and finance leases deducted. Equity/other investments omitted with no credited OpenAI option value. Unknown pension/preferred/minority/tax adjustments not treated as verified zero; not investment-ready until confirmed."
+        },
+        "scenarios": {
+          "downside": {
+            "growthShift": -0.05,
+            "marginShift": -0.04,
+            "capexShift": 0.03,
+            "wacc": 0.1,
+            "terminalGrowth": 0.025,
+            "terminalRoic": 0.1,
+            "terminalEbitMargin": 0.38
+          },
+          "upside": {
+            "growthShift": 0.03,
+            "marginShift": 0.01,
+            "capexShift": -0.03,
+            "wacc": 0.08,
+            "terminalGrowth": 0.035,
+            "terminalRoic": 0.2,
+            "terminalEbitMargin": 0.46
+          }
+        }
+      },
+      "claims": 30045,
+      "rows": [
+        {
+          "fiscalYear": 2027,
+          "revenue": 385651.6600000001,
+          "segmentRevenue": [
+            156795.52000000002,
+            179128.30000000002,
+            49727.840000000004
+          ],
+          "segmentEbit": [
+            92509.35680000001,
+            72546.9615,
+            12431.960000000001
+          ],
+          "ebit": 177488.2783,
+          "margin": 0.4602295198210737,
+          "da": 46278.19920000001,
+          "capex": 173543.24700000003,
+          "deltaNwc": 538.126600000001,
+          "nopat": 141990.62264000002,
+          "fcff": 14187.448239999985,
+          "df": 0.9174311926605504,
+          "pv": 13016.007559633013
+        },
+        {
+          "fiscalYear": 2028,
+          "revenue": 449472.5252000001,
+          "segmentRevenue": [
+            174043.02720000004,
+            225701.65800000002,
+            49727.840000000004
+          ],
+          "segmentEbit": [
+            103555.60118400001,
+            90280.66320000001,
+            12431.960000000001
+          ],
+          "ebit": 206268.22438400003,
+          "margin": 0.4589117528200809,
+          "da": 62926.15352800002,
+          "capex": 179789.01008000004,
+          "deltaNwc": 638.208652,
+          "nopat": 165014.57950720005,
+          "fcff": 47513.514303200034,
+          "df": 0.84167999326656,
+          "pv": 39991.174398788
+        },
+        {
+          "fiscalYear": 2029,
+          "revenue": 518023.02788000007,
+          "segmentRevenue": [
+            191447.32992000005,
+            275356.02276,
+            51219.675200000005
+          ],
+          "segmentEbit": [
+            114868.39795200003,
+            110142.40910400002,
+            13061.017176000001
+          ],
+          "ebit": 238071.82423200004,
+          "margin": 0.4595776855834087,
+          "da": 77703.454182,
+          "capex": 176127.82947920004,
+          "deltaNwc": 685.5050267999998,
+          "nopat": 190457.45938560006,
+          "fcff": 91347.57906160003,
+          "df": 0.7721834800610641,
+          "pv": 70537.09149493951
+        },
+        {
+          "fiscalYear": 2030,
+          "revenue": 586353.9619256001,
+          "segmentRevenue": [
+            208677.58961280007,
+            324920.10685680003,
+            52756.26545600001
+          ],
+          "segmentEbit": [
+            125206.55376768004,
+            131592.643277004,
+            13716.629018560003
+          ],
+          "ebit": 270515.8260632441,
+          "margin": 0.4613524315157073,
+          "da": 87953.09428884,
+          "capex": 164179.10933916803,
+          "deltaNwc": 683.3093404560001,
+          "nopat": 216412.66085059528,
+          "fcff": 139503.33645981125,
+          "df": 0.7084252110651964,
+          "pv": 98827.6805758409
+        },
+        {
+          "fiscalYear": 2031,
+          "revenue": 653368.8730868241,
+          "segmentRevenue": [
+            225371.7967818241,
+            373658.12288532,
+            54338.95341968001
+          ],
+          "segmentEbit": [
+            135223.07806909445,
+            153199.8303829812,
+            14128.127889116802
+          ],
+          "ebit": 302551.0363411925,
+          "margin": 0.46306313141579286,
+          "da": 98005.3309630236,
+          "capex": 150274.84080996955,
+          "deltaNwc": 670.1491116122401,
+          "nopat": 242040.82907295402,
+          "fcff": 189101.17011439582,
+          "df": 0.6499313862983452,
+          "pv": 122902.78564308849
+        },
+        {
+          "fiscalYear": 2032,
+          "revenue": 715614.0422103807,
+          "segmentRevenue": [
+            241147.82255655178,
+            418497.0976315584,
+            55969.12202227041
+          ],
+          "segmentEbit": [
+            144688.69353393107,
+            173676.29551709673,
+            14551.971725790307
+          ],
+          "ebit": 332916.9607768181,
+          "margin": 0.4652185970925164,
+          "da": 107342.1063315571,
+          "capex": 143122.80844207614,
+          "deltaNwc": 622.4516912355658,
+          "nopat": 266333.56862145447,
+          "fcff": 229930.41481969986,
+          "df": 0.5962673268792158,
+          "pv": 137099.99381277166
+        },
+        {
+          "fiscalYear": 2033,
+          "revenue": 773611.6949875978,
+          "segmentRevenue": [
+            255616.6919099449,
+            460346.8073947143,
+            57648.19568293852
+          ],
+          "segmentEbit": [
+            153370.01514596693,
+            193345.65910578,
+            14988.530877564017
+          ],
+          "ebit": 361704.205129311,
+          "margin": 0.46755265913490324,
+          "da": 108305.6372982637,
+          "capex": 139250.1050977676,
+          "deltaNwc": 579.9765277721709,
+          "nopat": 289363.3641034488,
+          "fcff": 257838.91977617276,
+          "df": 0.5470342448433172,
+          "pv": 141046.7187709753
+        },
+        {
+          "fiscalYear": 2034,
+          "revenue": 824949.7200451603,
+          "segmentRevenue": [
+            268397.52650544216,
+            497174.5519862915,
+            59377.64155342668
+          ],
+          "segmentEbit": [
+            161038.5159032653,
+            208813.31183424243,
+            15438.186803890936
+          ],
+          "ebit": 385290.0145413987,
+          "margin": 0.4670466637897722,
+          "da": 107243.46360587084,
+          "capex": 131991.95520722563,
+          "deltaNwc": 513.3802505756252,
+          "nopat": 308232.01163311896,
+          "fcff": 282970.13978118857,
+          "df": 0.501866279672768,
+          "pv": 142013.17131046823
+        },
+        {
+          "fiscalYear": 2035,
+          "revenue": 867297.4234711584,
+          "segmentRevenue": [
+            279133.42756565986,
+            527005.025105469,
+            61158.97080002948
+          ],
+          "segmentEbit": [
+            167480.0565393959,
+            221342.110544297,
+            15901.332408007665
+          ],
+          "ebit": 404723.49949170055,
+          "margin": 0.466649027817802,
+          "da": 104075.690816539,
+          "capex": 130094.61352067375,
+          "deltaNwc": 423.477034259981,
+          "nopat": 323778.79959336045,
+          "fcff": 297336.3998549657,
+          "df": 0.46042777951630093,
+          "pv": 136901.93835459283
+        },
+        {
+          "fiscalYear": 2036,
+          "revenue": 898586.3964263478,
+          "segmentRevenue": [
+            287507.43039262964,
+            548085.2261096878,
+            62993.739924030364
+          ],
+          "segmentEbit": [
+            172504.45823557777,
+            230195.79496606888,
+            16378.372380247894
+          ],
+          "ebit": 419078.62558189454,
+          "margin": 0.46637543952207394,
+          "da": 107830.36757116173,
+          "capex": 125802.0954996887,
+          "deltaNwc": 312.8897295518941,
+          "nopat": 335262.9004655157,
+          "fcff": 316978.2828074368,
+          "df": 0.4224108068956889,
+          "pv": 133895.05220909923
+        }
+      ],
+      "terminal": {
+        "revenue": 925543.9883191383,
+        "nopat": 325791.4838883367,
+        "reinvestment": 65158.29677766734,
+        "fcff": 260633.18711066936,
+        "da": 111065.27859829659,
+        "capex": 175953.99945703603,
+        "capexDa": 1.5842394822006474
+      },
+      "tv": 4343886.451844489,
+      "pvTv": 1834904.5811868815,
+      "pvF": 1036231.6141301973,
+      "ev": 2871136.195317079,
+      "equity": 2841091.195317079,
+      "price": 381.2010190952742,
+      "tvShare": 0.6390865693448028,
+      "impliedExitMultiple": 8.24409244915408
+    },
+    {
+      "terminalRoic": 0.2,
+      "parameters": {
+        "provenance": "HOUSE ASSUMPTIONS — forward estimates, not company actuals or consensus",
+        "horizonYears": 10,
+        "segmentGrowth": [
+          [
+            0.12,
+            0.11,
+            0.1,
+            0.09,
+            0.08,
+            0.07,
+            0.06,
+            0.05,
+            0.04,
+            0.03
+          ],
+          [
+            0.3,
+            0.26,
+            0.22,
+            0.18,
+            0.15,
+            0.12,
+            0.1,
+            0.08,
+            0.06,
+            0.04
+          ],
+          [
+            -0.08,
+            0,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03,
+            0.03
+          ]
+        ],
+        "segmentEbitMargins": [
+          [
+            0.59,
+            0.595,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6,
+            0.6
+          ],
+          [
+            0.405,
+            0.4,
+            0.4,
+            0.405,
+            0.41,
+            0.415,
+            0.42,
+            0.42,
+            0.42,
+            0.42
+          ],
+          [
+            0.25,
+            0.25,
+            0.255,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26,
+            0.26
+          ]
+        ],
+        "allInCapexRevenue": [
+          0.45,
+          0.4,
+          0.34,
+          0.28,
+          0.23,
+          0.2,
+          0.18,
+          0.16,
+          0.15,
+          0.14
+        ],
+        "daRevenue": [
+          0.12,
+          0.14,
+          0.15,
+          0.15,
+          0.15,
+          0.15,
+          0.14,
+          0.13,
+          0.12,
+          0.12
+        ],
+        "incrementalOperatingNwcRevenue": 0.01,
+        "tax": 0.2,
+        "wacc": 0.09,
+        "terminalGrowth": 0.03,
+        "terminalRoic": 0.2,
+        "terminalEbitMargin": 0.44,
+        "terminalDaRevenue": 0.12,
+        "marginOfSafety": 0.2,
+        "rationale": {
+          "segmentGrowth": "FY2027 house growth: PBP 12%, IC 30%, MPC -8%. IC below guided Q1 33–34% to allow capacity timing; MPC weak PC/gaming demand. Subsequent paths are explicit deceleration assumptions. No reported Azure revenue mix is inferred from overall Intelligent Cloud.",
+          "margins": "PBP pricing/scale partly offset by AI inference cost; IC mix and depreciation pressure precede moderate recovery; MPC stays below reported margin initially. Weighted FY2027 margin is checked against company guidance of less than 1pp contraction.",
+          "capex": "Cash asset purchases plus future finance-lease asset additions treated as economic investment. FY2027 all-in capex scales to roughly USD174bn. Calendar-2026 company guidance is not substituted for fiscal-year cash capex. The assumed fall toward 14% revenue is the central and unproven recovery thesis.",
+          "da": "Separate house D&A path. Reported cash-flow line 'depreciation, amortization, and other' is a composite and is not silently relabeled pure D&A. Future useful-life extension is not treated as cash savings.",
+          "lease": "Existing finance-lease obligations deducted once in EV/equity bridge; do not also subtract their principal from unlevered FCFF. Future finance-lease additions charged through all-in capex. Operating-lease rents stay within EBIT; operating-lease liabilities not separately deducted. Must reconcile lease classification before decision-grade use.",
+          "sbc": "Operating margins retain GAAP SBC expense and FCFF does not add SBC back. Constant annual weighted-average diluted shares are a proxy, not a point-in-time treasury-method solve; no future buyback benefit.",
+          "wacc": "9% is an explicit underwriting hurdle, not an estimated or validated company WACC. Use 8–10% sensitivity; obtain matched Treasury rate, ERP, peer beta and contractual debt yields before market use.",
+          "terminal": "FY2037 normalized NOPAT times (1-g/ROIC), rather than perpetuating year-10 cash capex ratios. Terminal 44% EBIT margin conservatively below final explicit aggregate; 15% ROIC remains an assumption.",
+          "capitalBridge": "Cash and short-term investments included at reported carrying value; financial debt and finance leases deducted. Equity/other investments omitted with no credited OpenAI option value. Unknown pension/preferred/minority/tax adjustments not treated as verified zero; not investment-ready until confirmed."
+        },
+        "scenarios": {
+          "downside": {
+            "growthShift": -0.05,
+            "marginShift": -0.04,
+            "capexShift": 0.03,
+            "wacc": 0.1,
+            "terminalGrowth": 0.025,
+            "terminalRoic": 0.1,
+            "terminalEbitMargin": 0.38
+          },
+          "upside": {
+            "growthShift": 0.03,
+            "marginShift": 0.01,
+            "capexShift": -0.03,
+            "wacc": 0.08,
+            "terminalGrowth": 0.035,
+            "terminalRoic": 0.2,
+            "terminalEbitMargin": 0.46
+          }
+        }
+      },
+      "claims": 30045,
+      "rows": [
+        {
+          "fiscalYear": 2027,
+          "revenue": 385651.6600000001,
+          "segmentRevenue": [
+            156795.52000000002,
+            179128.30000000002,
+            49727.840000000004
+          ],
+          "segmentEbit": [
+            92509.35680000001,
+            72546.9615,
+            12431.960000000001
+          ],
+          "ebit": 177488.2783,
+          "margin": 0.4602295198210737,
+          "da": 46278.19920000001,
+          "capex": 173543.24700000003,
+          "deltaNwc": 538.126600000001,
+          "nopat": 141990.62264000002,
+          "fcff": 14187.448239999985,
+          "df": 0.9174311926605504,
+          "pv": 13016.007559633013
+        },
+        {
+          "fiscalYear": 2028,
+          "revenue": 449472.5252000001,
+          "segmentRevenue": [
+            174043.02720000004,
+            225701.65800000002,
+            49727.840000000004
+          ],
+          "segmentEbit": [
+            103555.60118400001,
+            90280.66320000001,
+            12431.960000000001
+          ],
+          "ebit": 206268.22438400003,
+          "margin": 0.4589117528200809,
+          "da": 62926.15352800002,
+          "capex": 179789.01008000004,
+          "deltaNwc": 638.208652,
+          "nopat": 165014.57950720005,
+          "fcff": 47513.514303200034,
+          "df": 0.84167999326656,
+          "pv": 39991.174398788
+        },
+        {
+          "fiscalYear": 2029,
+          "revenue": 518023.02788000007,
+          "segmentRevenue": [
+            191447.32992000005,
+            275356.02276,
+            51219.675200000005
+          ],
+          "segmentEbit": [
+            114868.39795200003,
+            110142.40910400002,
+            13061.017176000001
+          ],
+          "ebit": 238071.82423200004,
+          "margin": 0.4595776855834087,
+          "da": 77703.454182,
+          "capex": 176127.82947920004,
+          "deltaNwc": 685.5050267999998,
+          "nopat": 190457.45938560006,
+          "fcff": 91347.57906160003,
+          "df": 0.7721834800610641,
+          "pv": 70537.09149493951
+        },
+        {
+          "fiscalYear": 2030,
+          "revenue": 586353.9619256001,
+          "segmentRevenue": [
+            208677.58961280007,
+            324920.10685680003,
+            52756.26545600001
+          ],
+          "segmentEbit": [
+            125206.55376768004,
+            131592.643277004,
+            13716.629018560003
+          ],
+          "ebit": 270515.8260632441,
+          "margin": 0.4613524315157073,
+          "da": 87953.09428884,
+          "capex": 164179.10933916803,
+          "deltaNwc": 683.3093404560001,
+          "nopat": 216412.66085059528,
+          "fcff": 139503.33645981125,
+          "df": 0.7084252110651964,
+          "pv": 98827.6805758409
+        },
+        {
+          "fiscalYear": 2031,
+          "revenue": 653368.8730868241,
+          "segmentRevenue": [
+            225371.7967818241,
+            373658.12288532,
+            54338.95341968001
+          ],
+          "segmentEbit": [
+            135223.07806909445,
+            153199.8303829812,
+            14128.127889116802
+          ],
+          "ebit": 302551.0363411925,
+          "margin": 0.46306313141579286,
+          "da": 98005.3309630236,
+          "capex": 150274.84080996955,
+          "deltaNwc": 670.1491116122401,
+          "nopat": 242040.82907295402,
+          "fcff": 189101.17011439582,
+          "df": 0.6499313862983452,
+          "pv": 122902.78564308849
+        },
+        {
+          "fiscalYear": 2032,
+          "revenue": 715614.0422103807,
+          "segmentRevenue": [
+            241147.82255655178,
+            418497.0976315584,
+            55969.12202227041
+          ],
+          "segmentEbit": [
+            144688.69353393107,
+            173676.29551709673,
+            14551.971725790307
+          ],
+          "ebit": 332916.9607768181,
+          "margin": 0.4652185970925164,
+          "da": 107342.1063315571,
+          "capex": 143122.80844207614,
+          "deltaNwc": 622.4516912355658,
+          "nopat": 266333.56862145447,
+          "fcff": 229930.41481969986,
+          "df": 0.5962673268792158,
+          "pv": 137099.99381277166
+        },
+        {
+          "fiscalYear": 2033,
+          "revenue": 773611.6949875978,
+          "segmentRevenue": [
+            255616.6919099449,
+            460346.8073947143,
+            57648.19568293852
+          ],
+          "segmentEbit": [
+            153370.01514596693,
+            193345.65910578,
+            14988.530877564017
+          ],
+          "ebit": 361704.205129311,
+          "margin": 0.46755265913490324,
+          "da": 108305.6372982637,
+          "capex": 139250.1050977676,
+          "deltaNwc": 579.9765277721709,
+          "nopat": 289363.3641034488,
+          "fcff": 257838.91977617276,
+          "df": 0.5470342448433172,
+          "pv": 141046.7187709753
+        },
+        {
+          "fiscalYear": 2034,
+          "revenue": 824949.7200451603,
+          "segmentRevenue": [
+            268397.52650544216,
+            497174.5519862915,
+            59377.64155342668
+          ],
+          "segmentEbit": [
+            161038.5159032653,
+            208813.31183424243,
+            15438.186803890936
+          ],
+          "ebit": 385290.0145413987,
+          "margin": 0.4670466637897722,
+          "da": 107243.46360587084,
+          "capex": 131991.95520722563,
+          "deltaNwc": 513.3802505756252,
+          "nopat": 308232.01163311896,
+          "fcff": 282970.13978118857,
+          "df": 0.501866279672768,
+          "pv": 142013.17131046823
+        },
+        {
+          "fiscalYear": 2035,
+          "revenue": 867297.4234711584,
+          "segmentRevenue": [
+            279133.42756565986,
+            527005.025105469,
+            61158.97080002948
+          ],
+          "segmentEbit": [
+            167480.0565393959,
+            221342.110544297,
+            15901.332408007665
+          ],
+          "ebit": 404723.49949170055,
+          "margin": 0.466649027817802,
+          "da": 104075.690816539,
+          "capex": 130094.61352067375,
+          "deltaNwc": 423.477034259981,
+          "nopat": 323778.79959336045,
+          "fcff": 297336.3998549657,
+          "df": 0.46042777951630093,
+          "pv": 136901.93835459283
+        },
+        {
+          "fiscalYear": 2036,
+          "revenue": 898586.3964263478,
+          "segmentRevenue": [
+            287507.43039262964,
+            548085.2261096878,
+            62993.739924030364
+          ],
+          "segmentEbit": [
+            172504.45823557777,
+            230195.79496606888,
+            16378.372380247894
+          ],
+          "ebit": 419078.62558189454,
+          "margin": 0.46637543952207394,
+          "da": 107830.36757116173,
+          "capex": 125802.0954996887,
+          "deltaNwc": 312.8897295518941,
+          "nopat": 335262.9004655157,
+          "fcff": 316978.2828074368,
+          "df": 0.4224108068956889,
+          "pv": 133895.05220909923
+        }
+      ],
+      "terminal": {
+        "revenue": 925543.9883191383,
+        "nopat": 325791.4838883367,
+        "reinvestment": 48868.7225832505,
+        "fcff": 276922.7613050862,
+        "da": 111065.27859829659,
+        "capex": 159664.4252626192,
+        "capexDa": 1.4375728155339806
+      },
+      "tv": 4615379.35508477,
+      "pvTv": 1949586.1175110617,
+      "pvF": 1036231.6141301973,
+      "ev": 2985817.731641259,
+      "equity": 2955772.731641259,
+      "price": 396.58831767627254,
+      "tvShare": 0.6529488042257032,
+      "impliedExitMultiple": 8.75934822722621
+    }
+  ],
+  "slowerRecovery": {
+    "parameters": {
+      "provenance": "HOUSE ASSUMPTIONS — forward estimates, not company actuals or consensus",
+      "horizonYears": 10,
+      "segmentGrowth": [
+        [
+          0.12,
+          0.11,
+          0.1,
+          0.09,
+          0.08,
+          0.07,
+          0.06,
+          0.05,
+          0.04,
+          0.03
+        ],
+        [
+          0.3,
+          0.26,
+          0.22,
+          0.18,
+          0.15,
+          0.12,
+          0.1,
+          0.08,
+          0.06,
+          0.04
+        ],
+        [
+          -0.08,
+          0,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03,
+          0.03
+        ]
+      ],
+      "segmentEbitMargins": [
+        [
+          0.59,
+          0.595,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6,
+          0.6
+        ],
+        [
+          0.405,
+          0.4,
+          0.4,
+          0.405,
+          0.41,
+          0.415,
+          0.42,
+          0.42,
+          0.42,
+          0.42
+        ],
+        [
+          0.25,
+          0.25,
+          0.255,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26,
+          0.26
+        ]
+      ],
+      "allInCapexRevenue": [
+        0.45,
+        0.4,
+        0.34,
+        0.28,
+        0.23,
+        0.25,
+        0.22999999999999998,
+        0.21000000000000002,
+        0.2,
+        0.19
+      ],
+      "daRevenue": [
+        0.12,
+        0.14,
+        0.15,
+        0.15,
+        0.15,
+        0.15,
+        0.14,
+        0.13,
+        0.12,
+        0.12
+      ],
+      "incrementalOperatingNwcRevenue": 0.01,
+      "tax": 0.2,
+      "wacc": 0.09,
+      "terminalGrowth": 0.03,
+      "terminalRoic": 0.15,
+      "terminalEbitMargin": 0.44,
+      "terminalDaRevenue": 0.12,
+      "marginOfSafety": 0.2,
+      "rationale": {
+        "segmentGrowth": "FY2027 house growth: PBP 12%, IC 30%, MPC -8%. IC below guided Q1 33–34% to allow capacity timing; MPC weak PC/gaming demand. Subsequent paths are explicit deceleration assumptions. No reported Azure revenue mix is inferred from overall Intelligent Cloud.",
+        "margins": "PBP pricing/scale partly offset by AI inference cost; IC mix and depreciation pressure precede moderate recovery; MPC stays below reported margin initially. Weighted FY2027 margin is checked against company guidance of less than 1pp contraction.",
+        "capex": "Cash asset purchases plus future finance-lease asset additions treated as economic investment. FY2027 all-in capex scales to roughly USD174bn. Calendar-2026 company guidance is not substituted for fiscal-year cash capex. The assumed fall toward 14% revenue is the central and unproven recovery thesis.",
+        "da": "Separate house D&A path. Reported cash-flow line 'depreciation, amortization, and other' is a composite and is not silently relabeled pure D&A. Future useful-life extension is not treated as cash savings.",
+        "lease": "Existing finance-lease obligations deducted once in EV/equity bridge; do not also subtract their principal from unlevered FCFF. Future finance-lease additions charged through all-in capex. Operating-lease rents stay within EBIT; operating-lease liabilities not separately deducted. Must reconcile lease classification before decision-grade use.",
+        "sbc": "Operating margins retain GAAP SBC expense and FCFF does not add SBC back. Constant annual weighted-average diluted shares are a proxy, not a point-in-time treasury-method solve; no future buyback benefit.",
+        "wacc": "9% is an explicit underwriting hurdle, not an estimated or validated company WACC. Use 8–10% sensitivity; obtain matched Treasury rate, ERP, peer beta and contractual debt yields before market use.",
+        "terminal": "FY2037 normalized NOPAT times (1-g/ROIC), rather than perpetuating year-10 cash capex ratios. Terminal 44% EBIT margin conservatively below final explicit aggregate; 15% ROIC remains an assumption.",
+        "capitalBridge": "Cash and short-term investments included at reported carrying value; financial debt and finance leases deducted. Equity/other investments omitted with no credited OpenAI option value. Unknown pension/preferred/minority/tax adjustments not treated as verified zero; not investment-ready until confirmed."
+      },
+      "scenarios": {
+        "downside": {
+          "growthShift": -0.05,
+          "marginShift": -0.04,
+          "capexShift": 0.03,
+          "wacc": 0.1,
+          "terminalGrowth": 0.025,
+          "terminalRoic": 0.1,
+          "terminalEbitMargin": 0.38
+        },
+        "upside": {
+          "growthShift": 0.03,
+          "marginShift": 0.01,
+          "capexShift": -0.03,
+          "wacc": 0.08,
+          "terminalGrowth": 0.035,
+          "terminalRoic": 0.2,
+          "terminalEbitMargin": 0.46
+        }
+      }
+    },
+    "claims": 30045,
+    "rows": [
+      {
+        "fiscalYear": 2027,
+        "revenue": 385651.6600000001,
+        "segmentRevenue": [
+          156795.52000000002,
+          179128.30000000002,
+          49727.840000000004
+        ],
+        "segmentEbit": [
+          92509.35680000001,
+          72546.9615,
+          12431.960000000001
+        ],
+        "ebit": 177488.2783,
+        "margin": 0.4602295198210737,
+        "da": 46278.19920000001,
+        "capex": 173543.24700000003,
+        "deltaNwc": 538.126600000001,
+        "nopat": 141990.62264000002,
+        "fcff": 14187.448239999985,
+        "df": 0.9174311926605504,
+        "pv": 13016.007559633013
+      },
+      {
+        "fiscalYear": 2028,
+        "revenue": 449472.5252000001,
+        "segmentRevenue": [
+          174043.02720000004,
+          225701.65800000002,
+          49727.840000000004
+        ],
+        "segmentEbit": [
+          103555.60118400001,
+          90280.66320000001,
+          12431.960000000001
+        ],
+        "ebit": 206268.22438400003,
+        "margin": 0.4589117528200809,
+        "da": 62926.15352800002,
+        "capex": 179789.01008000004,
+        "deltaNwc": 638.208652,
+        "nopat": 165014.57950720005,
+        "fcff": 47513.514303200034,
+        "df": 0.84167999326656,
+        "pv": 39991.174398788
+      },
+      {
+        "fiscalYear": 2029,
+        "revenue": 518023.02788000007,
+        "segmentRevenue": [
+          191447.32992000005,
+          275356.02276,
+          51219.675200000005
+        ],
+        "segmentEbit": [
+          114868.39795200003,
+          110142.40910400002,
+          13061.017176000001
+        ],
+        "ebit": 238071.82423200004,
+        "margin": 0.4595776855834087,
+        "da": 77703.454182,
+        "capex": 176127.82947920004,
+        "deltaNwc": 685.5050267999998,
+        "nopat": 190457.45938560006,
+        "fcff": 91347.57906160003,
+        "df": 0.7721834800610641,
+        "pv": 70537.09149493951
+      },
+      {
+        "fiscalYear": 2030,
+        "revenue": 586353.9619256001,
+        "segmentRevenue": [
+          208677.58961280007,
+          324920.10685680003,
+          52756.26545600001
+        ],
+        "segmentEbit": [
+          125206.55376768004,
+          131592.643277004,
+          13716.629018560003
+        ],
+        "ebit": 270515.8260632441,
+        "margin": 0.4613524315157073,
+        "da": 87953.09428884,
+        "capex": 164179.10933916803,
+        "deltaNwc": 683.3093404560001,
+        "nopat": 216412.66085059528,
+        "fcff": 139503.33645981125,
+        "df": 0.7084252110651964,
+        "pv": 98827.6805758409
+      },
+      {
+        "fiscalYear": 2031,
+        "revenue": 653368.8730868241,
+        "segmentRevenue": [
+          225371.7967818241,
+          373658.12288532,
+          54338.95341968001
+        ],
+        "segmentEbit": [
+          135223.07806909445,
+          153199.8303829812,
+          14128.127889116802
+        ],
+        "ebit": 302551.0363411925,
+        "margin": 0.46306313141579286,
+        "da": 98005.3309630236,
+        "capex": 150274.84080996955,
+        "deltaNwc": 670.1491116122401,
+        "nopat": 242040.82907295402,
+        "fcff": 189101.17011439582,
+        "df": 0.6499313862983452,
+        "pv": 122902.78564308849
+      },
+      {
+        "fiscalYear": 2032,
+        "revenue": 715614.0422103807,
+        "segmentRevenue": [
+          241147.82255655178,
+          418497.0976315584,
+          55969.12202227041
+        ],
+        "segmentEbit": [
+          144688.69353393107,
+          173676.29551709673,
+          14551.971725790307
+        ],
+        "ebit": 332916.9607768181,
+        "margin": 0.4652185970925164,
+        "da": 107342.1063315571,
+        "capex": 178903.51055259517,
+        "deltaNwc": 622.4516912355658,
+        "nopat": 266333.56862145447,
+        "fcff": 194149.71270918084,
+        "df": 0.5962673268792158,
+        "pv": 115765.13021147097
+      },
+      {
+        "fiscalYear": 2033,
+        "revenue": 773611.6949875978,
+        "segmentRevenue": [
+          255616.6919099449,
+          460346.8073947143,
+          57648.19568293852
+        ],
+        "segmentEbit": [
+          153370.01514596693,
+          193345.65910578,
+          14988.530877564017
+        ],
+        "ebit": 361704.205129311,
+        "margin": 0.46755265913490324,
+        "da": 108305.6372982637,
+        "capex": 177930.68984714747,
+        "deltaNwc": 579.9765277721709,
+        "nopat": 289363.3641034488,
+        "fcff": 219158.3350267929,
+        "df": 0.5470342448433172,
+        "pv": 119887.11430250035
+      },
+      {
+        "fiscalYear": 2034,
+        "revenue": 824949.7200451603,
+        "segmentRevenue": [
+          268397.52650544216,
+          497174.5519862915,
+          59377.64155342668
+        ],
+        "segmentEbit": [
+          161038.5159032653,
+          208813.31183424243,
+          15438.186803890936
+        ],
+        "ebit": 385290.0145413987,
+        "margin": 0.4670466637897722,
+        "da": 107243.46360587084,
+        "capex": 173239.44120948366,
+        "deltaNwc": 513.3802505756252,
+        "nopat": 308232.01163311896,
+        "fcff": 241722.65377893051,
+        "df": 0.501866279672768,
+        "pv": 121312.4489646604
+      },
+      {
+        "fiscalYear": 2035,
+        "revenue": 867297.4234711584,
+        "segmentRevenue": [
+          279133.42756565986,
+          527005.025105469,
+          61158.97080002948
+        ],
+        "segmentEbit": [
+          167480.0565393959,
+          221342.110544297,
+          15901.332408007665
+        ],
+        "ebit": 404723.49949170055,
+        "margin": 0.466649027817802,
+        "da": 104075.690816539,
+        "capex": 173459.48469423168,
+        "deltaNwc": 423.477034259981,
+        "nopat": 323778.79959336045,
+        "fcff": 253971.52868140777,
+        "df": 0.46042777951630093,
+        "pv": 116935.54701114111
+      },
+      {
+        "fiscalYear": 2036,
+        "revenue": 898586.3964263478,
+        "segmentRevenue": [
+          287507.43039262964,
+          548085.2261096878,
+          62993.739924030364
+        ],
+        "segmentEbit": [
+          172504.45823557777,
+          230195.79496606888,
+          16378.372380247894
+        ],
+        "ebit": 419078.62558189454,
+        "margin": 0.46637543952207394,
+        "da": 107830.36757116173,
+        "capex": 170731.4153210061,
+        "deltaNwc": 312.8897295518941,
+        "nopat": 335262.9004655157,
+        "fcff": 272048.9629861194,
+        "df": 0.4224108068956889,
+        "pv": 114916.42197010209
+      }
+    ],
+    "terminal": {
+      "revenue": 925543.9883191383,
+      "nopat": 325791.4838883367,
+      "reinvestment": 65158.29677766734,
+      "fcff": 260633.18711066936,
+      "da": 111065.27859829659,
+      "capex": 175953.99945703603,
+      "capexDa": 1.5842394822006474
+    },
+    "tv": 4343886.451844489,
+    "pvTv": 1834904.5811868815,
+    "pvF": 934091.4021321649,
+    "ev": 2768995.9833190464,
+    "equity": 2738950.9833190464,
+    "price": 367.4964421466586,
+    "tvShare": 0.6626606149812757,
+    "impliedExitMultiple": 8.24409244915408
+  },
+  "entryCeiling": 304.96081527621936,
+  "marketPrice": null,
+  "independentReview": "NOT PERFORMED",
+  "releasedRating": null
+}

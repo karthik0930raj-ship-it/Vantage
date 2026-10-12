@@ -24,22 +24,22 @@ export function execSummary(a){
   const drivers=[
     ['Revenue path',`${fP(b.growth?.[0])} → ${fP(b.growth?.[4])} (y1→y5)`,'AS'],
     ['EBITDA margin',fP(b.margin?.[0]),'AS'],
-    ['WACC (bottom-up beta, size premium)',fP(b.wacc),'CALC'],
+    ['WACC (assumption-dependent)',fP(b.wacc),'CALC'],
     ['Terminal growth',fP(b.tgr),'AS']];
   const decisionReq=review.blockers.length
-    ?`Resolve ${review.blockers.length} open requirement(s), then record an independent review. Position sizing stays zero until the record exists.`
-    :'Record the independent review (reviewer must differ from the analyst) to authorize rating and sizing.';
+    ?`Resolve ${review.blockers.length} open requirement(s), then obtain an independent review. Outcome validation remains a separate unmet requirement; ratings and sizing stay withheld.`
+    :'Obtain an independent review of this state. A local review record cannot authorize ratings or sizing without independent outcome validation.';
   const li=(label,value,tag)=>`<tr><td>${label} ${provTag(tag)}</td><td class="mono">${value}</td></tr>`;
   return `<div class="panel exec"><div class="hd">EXECUTIVE SUMMARY — ${esc(co.name)} (${esc(co.ticker)})</div><div style="padding:14px 16px">
     <div style="display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:12px">
-      <div>
+      <div style="max-width:100%;min-width:0">
         <div style="font-size:10px;color:var(--faint);letter-spacing:1px">RECOMMENDATION ${provTag('CALC')}</div>
-        <span class="rec ${recCls}" style="font-size:20px;padding:4px 14px;display:inline-block;margin-top:4px">${rec}</span>
-        <div style="font-size:10px;color:var(--faint);margin-top:6px">Basis: probability-weighted scenario value under the IRM 2026-01 decision rules · rating withheld without independent review</div>
+        <span class="rec ${recCls}" style="font-size:18px;padding:4px 14px;display:inline-block;margin-top:4px;white-space:normal;max-width:100%">${rec}</span>
+        <div class="note r">${esc(decision.rationale)} Independent review: ${esc(review.independentReview)}. ${d.tvTrigger?`TERMINAL CONCENTRATION: ${fP(d.tvShare)} of EV exceeds the 65% Stage-6 trigger.`:''}</div>
       </div>
       <table class="dt" style="min-width:330px">
         ${li('Current market price',fN(co.price,2),'REPORTED')}
-        ${li('Central fair value (V_PW)',fN(central,2),'CALC')}
+        ${li('Illustrative scenario value (V_PW)',fN(central,2),'CALC')}
         ${li('Valuation range (low–high across methods)',Number.isFinite(lo)?`${fN(lo,1)} – ${fN(hi,1)}`:'N/A','CALC')}
         ${li('Implied upside / (downside)',Number.isFinite(upside)?fP(upside):'N/A','CALC')}
         ${li('Review status',esc(review.status),'REPORTED')}

@@ -1,0 +1,13 @@
+{
+  "status": "NOT PERFORMED",
+  "stateSha256": "12749116d6af82df0d2f7e20005bc1deefc5b50a44a5317056f196e16066d98e",
+  "reviewer": null,
+  "affiliation": null,
+  "independentOfPreparer": null,
+  "completedAt": null,
+  "testsPerformed": [],
+  "findings": [],
+  "terminalAssumptionAssessment": null,
+  "discountRateAssessment": null,
+  "decision": null
+}

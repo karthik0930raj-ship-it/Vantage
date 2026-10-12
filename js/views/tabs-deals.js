@@ -20,7 +20,7 @@ export function tLbo(){
   // build real grids
   const g1=exM.map(em=>({v1:em,row:enM.map(evm=>lboRun({...i,exitMult:em,entryEv:i.entryEv*(evm/ (i.entryEv/co.ltm.ebitda))}).irr)}));
   const g2=exM.map(em=>({v1:em,row:gr.map(g=>lboRun({...i,exitMult:em,growth:g}).moic)}));
-  return`<div class="grid3">
+  return`<div class="note"><b>SINGLE-TRANCHE LBO SCREEN.</b> Use SPONSOR IC for multiple debt tranches, debt capacity, maturity and covenant checks. This screen is not a credit agreement.</div><div class="grid3">
    ${panel('LBO ASSUMPTIONS',`
      ${inp('Entry debt % of EV','debtPct',(L.debtPct*100).toFixed(0),5,'%',null)}
      ${inp('Debt interest rate %','rate',(L.rate*100).toFixed(1),0.5,'%',null)}
@@ -79,13 +79,15 @@ export function tMa(){
   if(!acqs.length)return panel('ACQUISITION MODEL UNAVAILABLE','No comparable acquirer with matching currency and data provenance. Load a suitable acquirer first.');
   if(!acqs.find(a=>a.ticker===S.ma.acq))S.ma.acq=acqs[0]?.ticker;
   const acq=byTicker(S.ma.acq);
-  const r=maRun(co,acq,S.ma.prem,S.ma.stock,S.ma.syn*1e6,S.ma.synMult,{rate:S.ma.rate,cashYield:S.ma.cashYield,ppaAmort:S.ma.ppaAmort*1e6,integrationCost:S.ma.integrationCost*1e6});
+  const r=maRun(co,acq,S.ma.prem,S.ma.stock,S.ma.syn*1e6,S.ma.synMult,{rate:S.ma.rate,cashYield:S.ma.cashYield,ppaAmort:S.ma.ppaAmort*1e6,integrationCost:S.ma.integrationCost*1e6,feesPct:S.ma.feesPct,synergyPhases:[S.ma.phase1,S.ma.phase2,S.ma.phase3]});
   if(r.error)return panel('ACQUISITION MODEL INPUT ERROR',r.error);
   const inp=(l,k,v,step,unit)=>`<div class="inrow"><label>${l}</label><span><input type="number" step="${step}" value="${v}" data-ma="${k}"><span class="u">${unit||''}</span></span></div>`;
-  return`<div class="grid3">
+  return`<div class="note">Build and reconcile the purchase-price allocation in <button class="abtn" data-tab="purchaseAccounting">PPA workbench</button>. This EPS screen takes annual step-up amortization as an explicit input; it does not automatically import PPA outputs or currency units.</div><div class="grid3">
    ${panel('TRANSACTION ASSUMPTIONS',`
      <div class="inrow"><label>Acquirer (same sector)</label><select data-ma="acq">${acqs.map(a=>`<option value="${a.ticker}" ${a.ticker===S.ma.acq?'selected':''}>${a.name}</option>`).join('')}</select></div>
      ${inp('Offer premium %','prem',(S.ma.prem*100).toFixed(0),5,'%',null)}
+     ${inp('Transaction fees %','feesPct',S.ma.feesPct*100,.25,'%')}
+     ${[1,2,3].map(y=>inp('Y'+y+' synergy realization %','phase'+y,S.ma['phase'+y]*100,5,'%')).join('')}
      ${inp('Stock financing %','stock',(S.ma.stock*100).toFixed(0),5,'%',null)}
      ${inp('Annual synergies ('+co.cur+'M)','syn',S.ma.syn,5,'M',null)}
      ${inp('Synergy value multiple ×','synMult',S.ma.synMult,0.5,'x',null)}
@@ -97,7 +99,7 @@ export function tMa(){
    ${panel('SOURCES & USES '+provTag('CALC'),`<table class="dt">
      <tr><th>Uses</th><th></th><th>Sources</th><th></th></tr>
      ${[['Purchase of equity',r.eqP,'Acquirer cash',r.cash],['Refinance target debt',co.debt,'New debt',r.nd],
-        ['Transaction fees (2%)',r.fees,'Acquirer stock',r.stock]]
+        ['Transaction fees ('+fP(r.feesPct)+')',r.fees,'Acquirer stock',r.stock]]
       .map(([u1,v1,s1,v2])=>`<tr><td>${u1}</td><td>${fM(v1,co.cur)}</td><td>${s1}</td><td>${fM(v2,co.cur)}</td></tr>`).join('')}
      <tr class="hl"><td>Total uses</td><td>${fM(r.uses,co.cur)}</td><td>Total sources</td><td>${fM(r.cash+r.nd+r.stock,co.cur)}</td></tr>
     </table>
@@ -107,9 +109,9 @@ export function tMa(){
      ${r.years.map(y=>`<tr><td>Y${y.y}</td><td>${fM(y.syn,co.cur)}</td><td>${fN(y.eps,3)}</td>
        <td class="${y.acc>=0?'pos':'neg'}">${fP(y.acc)}</td></tr>`).join('')}
      <tr><td>Standalone EPS</td><td></td><td>${fN(r.eps0,3)}</td><td></td></tr>
-     <tr class="hl"><td>Break-even annual run-rate synergies (50% in Y1)</td><td colspan="3">${fM(r.be,co.cur)} annually</td></tr>
+     <tr class="hl"><td>Break-even annual run-rate synergies (${fP(r.synergyPhases[0],0)} in Y1)</td><td colspan="3">${fM(r.be,co.cur)} annually</td></tr>
     </table>
-    <div class="note">Synergy value creation: ${fM(r.synV,co.cur)} (${fX(S.ma.synMult)} × run-rate) — compare with equity premium ${fM(r.eqP-co.price*co.sharesDil,co.cur)} and integration costs. Synergies phase in 50/100/100% over Y1–3. ${whyBtn('ma',{})}</div>`)}
+    <div class="note">Synergy value creation: ${fM(r.synV,co.cur)} (${fX(S.ma.synMult)} × run-rate) — compare with equity premium ${fM(r.eqP-co.price*co.sharesDil,co.cur)} and integration costs. Assumed synergy realization: ${r.synergyPhases.map(v=>fP(v,0)).join(" / ")} over Y1–3. Zero Y1 realization means no Y1 synergy break-even can be solved. ${whyBtn('ma',{})}</div>`)}
   </div>
   <div class="note b" style="margin-top:14px">Screening model: accretion is not value creation. Review purchase accounting, cash availability, financing commitments, tax structure, integration and antitrust before recommending a price. Target debt is refinanced and existing target interest is added back. ${r.warning||''}</div>`;
 }

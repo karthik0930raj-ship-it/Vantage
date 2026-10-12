@@ -31,6 +31,7 @@ export const provTag=p=>({REPORTED:'<span class="prov p-rep">REPORTED</span>',CA
 
 export function getProvTag(co, field, defaultTag) {
   if (!co) return provTag(defaultTag);
+  if(co.prov==='UNAVAILABLE')return provTag('UNAVAILABLE');
   if (co.prov === 'LIVE') {
     if (co.provMap && co.provMap[field]) {
       return provTag(co.provMap[field]);

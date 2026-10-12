@@ -9,18 +9,6 @@
       "accessedAt": "2026-09-27"
     },
     {
-      "id": "sec-xbrl-companyfacts",
-      "url": "https://data.sec.gov/api/xbrl/companyfacts/CIK${CIK}.json",
-      "period": "FY2026 as-filed facts",
-      "accessedAt": "2026-09-27"
-    },
-    {
-      "id": "fmp-msft-statements",
-      "url": "https://financialmodelingprep.com/stable/income-statement?symbol=TICKER",
-      "period": "FY2026",
-      "accessedAt": "2026-09-27"
-    },
-    {
       "id": "fmp-peer-multiples",
       "url": "https://financialmodelingprep.com/stable/profile",
       "period": "live quotes 2026-09-27",
@@ -28,29 +16,29 @@
     }
   ],
   "notes": {
-    "thesis": "Microsoft FY2026: revenue $215.9B and net income $120.1B per the as-filed 10-K (source sec-10k-fy2026), with every reconciled line tied to XBRL at zero variance (reports/reconciliation-TICKER.md). Azure and commercial cloud remain the growth engines; the forecast carries a documented 12%→8% revenue fade.",
-    "variantView": "Peers GOOGL 23.19x, META 18.77x, AMD 141.2x at 2026-09-27 prices (source fmp-peer-multiples). The bull variant requires margin above FY2026's 66.9%; the bear case prices a cloud-growth step-down below the documented fade.",
-    "valuationRationale": "Linked five-year model opens from the as-filed balance sheet (opening revenue reconciles to the filing by construction). DSO 65 days, DIO 125, DPO 57.3, tax 15.1% and interest 2.27% on debt are FY2026 actuals, not assumptions.",
-    "downside": "Leverage is modest (total debt $11B); principal risks are cloud growth deceleration and multiple compression vs the 3-peer set.",
-    "catalysts": "Quarterly cloud growth disclosures; capital-return announcements; peer multiple re-rating.",
-    "alternatives": "Hold-to-fair-value vs trim into strength; the IRM position engine zeroes sizing until independent review records.",
-    "recommendation": "Analyst conclusion pre-review: constructive — base value from the linked DCF; rating withheld until a named independent reviewer records (IRM §14–16).",
-    "nextSteps": "Independent reviewer records approval; monthly reconciliation refresh; refresh peer multiples before any committee use."
+    "thesis": "OPEN — NVDA: independently develop thesis. Prior generated assertions are withdrawn.",
+    "variantView": "OPEN — NVDA: independently develop variantView. Prior generated assertions are withdrawn.",
+    "valuationRationale": "Mechanical screening forecast. Growth, margins, working capital, tax, capital intensity and financing are all assumptions. Source reconciliation and commercial diligence remain open.",
+    "downside": "OPEN — NVDA: independently develop downside. Prior generated assertions are withdrawn.",
+    "catalysts": "OPEN — NVDA: independently develop catalysts. Prior generated assertions are withdrawn.",
+    "alternatives": "OPEN — NVDA: independently develop alternatives. Prior generated assertions are withdrawn.",
+    "recommendation": "OPEN — NVDA: independently develop recommendation. Prior generated assertions are withdrawn.",
+    "nextSteps": "OPEN — NVDA: independently develop nextSteps. Prior generated assertions are withdrawn."
   },
   "adjustments": [],
   "diligence": [
     {
-      "question": "Validate Azure growth persistence against quarterly disclosures",
+      "question": "Validate NVDA operating growth and cash conversion against disclosed evidence",
       "owner": "VANTAGE Research",
       "priority": "HIGH",
-      "status": "RESOLVED",
-      "resolution": "Documented 12%→8% fade applied; quarterly refresh scheduled",
-      "sourceId": "sec-10k-fy2026"
+      "status": "OPEN",
+      "resolution": "",
+      "sourceId": ""
     }
   ],
   "companyEvidence": {
-    "debtMaturities18m": 0,
-    "goingConcern": false,
+    "debtMaturities18m": null,
+    "goingConcern": null,
     "sourceId": "sec-10k-fy2026"
   },
   "threeStatement": {
@@ -161,7 +149,11 @@
       "pe": 31.49,
       "period": "2025-12-31",
       "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
-      "accessedAt": "2026-09-27"
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "CANDIDATE — NOT APPROVED"
     },
     {
       "ticker": "META",
@@ -174,7 +166,11 @@
       "pe": 31.67,
       "period": "2025-12-31",
       "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
-      "accessedAt": "2026-09-27"
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "CANDIDATE — NOT APPROVED"
     },
     {
       "ticker": "AMD",
@@ -187,27 +183,19 @@
       "pe": 237.21,
       "period": "2025-12-27",
       "source": "FMP stable API (profile, income-statement, balance-sheet-statement)",
-      "accessedAt": "2026-09-27"
+      "accessedAt": "2026-09-27",
+      "rationale": "",
+      "differences": "",
+      "sourceId": "fmp-peer-multiples",
+      "status": "CANDIDATE — NOT APPROVED"
     }
   ],
-  "process": [
-    {
-      "date": "2026-09-27",
-      "stage": "TEASER",
-      "counterparty": "—",
-      "note": "Sector screen; TICKER selected for the filing-reconciliation pilot"
-    },
-    {
-      "date": "2026-09-27",
-      "stage": "DUE DILIGENCE",
-      "counterparty": "—",
-      "note": "XBRL reconciliation 5/5 lines at zero variance (reports/reconciliation-TICKER.md)"
-    }
-  ],
+  "process": [],
   "meta": {
     "built": "2026-09-27",
     "by": "scripts/build-case-msft.cjs",
-    "growthNote": "Growth path is analyst judgment, disclosed in notes.valuationRationale; every other model input is fetched or derived from fetched data."
+    "growthNote": "All forward drivers are assumptions. Prior completed-case claims withdrawn.",
+    "status": "UNREVIEWED SCREENING DRAFT"
   },
   "versions": [
     {
@@ -218,6 +206,16 @@
       "prev": "GENESIS",
       "stateDigest": "examples/case-NVDA.json",
       "hash": "7663c496ec680d96a147d0e71c774d0cb258fc2398eb0ec86b4a16955d6450d9"
+    },
+    {
+      "seq": 2,
+      "ts": "2026-09-28T18:53:31.390Z",
+      "actor": "VANTAGE",
+      "action": "CORRECTION: unsupported assertions withdrawn",
+      "prev": "7663c496ec680d96a147d0e71c774d0cb258fc2398eb0ec86b4a16955d6450d9",
+      "stateDigest": "examples/case-NVDA.json",
+      "hash": "715ae95d0dfae5c232c4e2803130105f3c60d053b6ec92b55b6357ba995d27a0"
     }
-  ]
+  ],
+  "approval": null
 }

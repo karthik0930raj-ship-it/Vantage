@@ -1,0 +1,20 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+(async()=>{const browser=await chromium.launch({channel:'msedge',headless:true});try{
+ const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/**',r=>r.fulfill({contentType:'application/json',body:JSON.stringify(r.request().url().includes('providers/status')?[]:{configured:false,error:'UNAVAILABLE'})}));
+ await page.goto(process.env.VANTAGE_TEST_URL||'http://localhost:3126');await require('./ui-fixtures.cjs')(page);
+ await page.evaluate(async()=>{const {UNIVERSE}=await import('/js/data.js');Object.assign(UNIVERSE.MSFT,{price:10,shares:100,sharesDil:100,debt:300,cash:100,unrestrictedCash:100,tax:.25,beta:1,daPct:.03,capexPct:.045,ltm:{revenue:1000,ebitda:200,basis:'FY',asOf:'2025-12-31'}});});
+ await page.locator('#examples [data-open="MSFT"]').click();await page.locator('[data-tab="review"]').click();
+ const dossier=JSON.parse(fs.readFileSync('examples/research-dossier.json'));
+ await page.locator('#dossier-json').fill(JSON.stringify(dossier));await page.locator('[data-act="applydossier"]').click();
+ await page.locator('[data-tab="valuation"]').click();await page.waitForFunction(async()=>Boolean((await import('/js/state.js')).S.mc.res));
+ const sim=await page.evaluate(async()=>{const {S}=await import('/js/state.js');return S.mc.res;});assert.ok(sim.p95>sim.p5);
+ await page.locator('[data-tab="review"]').click();dossier.threeStatement.years[0].dividends=10000;
+ await page.locator('#dossier-json').fill(JSON.stringify(dossier));await page.locator('[data-act="applydossier"]').click();
+ const failed=await page.evaluate(async()=>{const {analysisFor}=await import('/js/analysis.js'),{S}=await import('/js/state.js');const a=analysisFor('MSFT');return{error:a.dcfRes.error,ev:a.dcfRes.evv,simulation:S.mc.res};});assert.match(failed.error,/unfunded/);assert.equal(failed.ev,undefined);assert.equal(failed.simulation,null);
+ await page.locator('[data-tab="valuation"]').click();assert.match(await page.locator('#content').innerText(),/VALUATION UNAVAILABLE/);
+ await page.evaluate(async()=>{const {UNIVERSE}=await import('/js/data.js');Object.assign(UNIVERSE.MSFT,{prov:'LIVE',stale:true,staleAge:1209600,retrievedAt:'2026-09-28T00:00:00Z'});(await import('/js/views/shell.js')).render();});
+ const header=await page.locator('#cohdr').innerText();assert.match(header,/STALE CACHE/);assert.match(header,/2026-09-28/);assert.ok(!header.includes('just now'));
+ await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert.deepEqual(errors,[]);
+ console.log('PASS UI dossier → linked Monte Carlo, failed funding clears values/simulation, stale LIVE timestamp/badge and mobile layout.');
+}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

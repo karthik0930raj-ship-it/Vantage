@@ -1,0 +1,45 @@
+{
+  "issuer": "Microsoft Corporation",
+  "ticker": "MSFT",
+  "currency": "USD",
+  "unit": "USD millions; shares millions; per-share values USD",
+  "researchDate": "2026-10-12",
+  "valuationAnchor": "2026-06-30",
+  "earningsReleaseDate": "2026-07-29",
+  "posture": "Retrospective conditional underwriting of a real issuer; not a backtest or current-price recommendation. No independent human approval.",
+  "sources": [
+    {"id":"MSFT-Q4-RELEASE","url":"https://www.microsoft.com/en-us/investor/earnings/fy-2026-q4/press-release-webcast","published":"2026-07-29","accessed":"2026-10-12","locator":"Income statements, balance sheets, cash-flow statements and segment results; FY2026 column","status":"Official issuer page opened and read. Financial statements labeled unaudited in earnings release."},
+    {"id":"MSFT-Q4-CALL","url":"https://www.microsoft.com/en-us/investor/events/fy-2026/earnings-fy-2026-q4","published":"2026-07-29","accessed":"2026-10-12","locator":"Amy Hood: FY2027 outlook, segment guidance, useful-life and lease-classification discussion","status":"Official issuer transcript opened and read; management guidance, not actual results."},
+    {"id":"MSFT-FY26-10K-LEASES","url":"https://www.sec.gov/Archives/edgar/data/789019/000119312526323660/msft-20260630.htm","accessed":"2026-10-12","locator":"Note 13 — Leases: supplemental balance sheet information, June 30 2026","status":"Primary SEC filing indexed extract independently observed; full filing open failed. Lease liability requires full-document second-person verification before reliance."},
+    {"id":"MSFT-Q4-METRICS","url":"https://www.microsoft.com/en-us/investor/earnings/FY-2026-Q4/metrics","published":"2026-07-29","accessed":"2026-10-12","locator":"Investor metrics, Q426 / FY26 columns","status":"Official issuer metric table read; economic definitions differ by KPI."}
+  ],
+  "actuals": {
+    "sourceId":"MSFT-Q4-RELEASE",
+    "revenue":331839,"operatingIncome":155237,"netIncome":133749,"nonGaapNetIncomeExOpenAI":128786,
+    "cashFromOperations":182935,"cashCapex":115948,"stockCompensation":12405,
+    "daAndOtherComposite":38534,
+    "cash":20935,"shortTermInvestments":55908,"currentFinancialDebt":9227,"longTermFinancialDebt":31067,
+    "financeLeaseDebt":66594,"financeLeaseSourceId":"MSFT-FY26-10K-LEASES",
+    "equityAndOtherInvestmentsExcluded":36348,
+    "totalAssets":758376,"totalLiabilities":315989,"bookEquity":442387,
+    "basicSharesAtPeriodEnd":7427,"annualWeightedDilutedShares":7453,
+    "segments":[
+      {"name":"Productivity and Business Processes","revenue":139996,"operatingIncome":83879,"priorRevenue":120810},
+      {"name":"Intelligent Cloud","revenue":137791,"operatingIncome":56972,"priorRevenue":106265},
+      {"name":"More Personal Computing","revenue":54052,"operatingIncome":14386,"priorRevenue":54649}
+    ]
+  },
+  "guidance": {
+    "sourceId":"MSFT-Q4-CALL",
+    "period":"FY2027 (except explicitly calendar-year item)",
+    "revenue":"Double-digit full-year revenue growth; not a numeric full-year revenue range",
+    "operatingIncome":"Double-digit growth; full-year operating margin down less than one percentage point",
+    "taxRate":0.20,"freeCashFlow":"Expected positive",
+    "capex":"FY2027 grows year-on-year. Calendar 2026 approximately USD175bn after finance-to-operating lease reclassification; spending intentions unchanged. Do not equate calendar 2026 capex to fiscal 2027 cash capex.",
+    "q1SegmentRevenueRanges":[[36700,37000],[40950,41250],[12200,12700]],
+    "q1TotalRevenueRange":[89850,90950]
+  },
+  "marketPrice":null,"marketPriceReason":"No verified contemporaneous quote was obtained; current premium, upside and market-implied thesis are unavailable.",
+  "consensus":null,"consensusReason":"No authenticated dated full-year consensus snapshot was obtained. House forecast is compared with management guidance; no Street beat or variant-versus-consensus is claimed.",
+  "sourceArchiveStatus":"Curated factual extraction with cited locators, not a full raw-page archive; direct shell download failed. Local SHA-256 identifies the evidence extraction only."
+}

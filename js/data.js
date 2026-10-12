@@ -36,9 +36,11 @@ export const RAW=[
  ['ICICIBANK','ICICI Bank Limited','NSE','India','Banking','INR']];
 
 export function genCo(tk){
-  const found = RAW.find(r=>r[0]===tk);
-  const[r0,name,exch,ctry,sec,cur]=found || [tk, tk, 'NASDAQ', 'United States', 'Software', 'USD'];
-  const r=mulberry(hsh(tk));const P=SECTORS[sec] || SECTORS['Software'];
+  if(!tk.startsWith('TRAIN-'))return unavailableCo(tk);
+  const found = RAW.find(r=>r[0]===tk.slice(6));
+  const[r0,issuer,exch,ctry,sec,cur]=found || [tk, tk, 'SIMULATED', 'United States', 'Software', 'USD'];
+  const name=`Fictional ${sec} training company`;
+  const r=mulberry(hsh(tk.slice(6)));const P=SECTORS[sec] || SECTORS['Software'];
   const g0=P.g*(0.4+r()*1.5), m0=P.m*(0.75+r()*0.5);
   const years=[];let rev=P.scale*(0.55+r()*0.9);
   for(let i=0;i<6;i++){years.push(rev);rev*=1+(g0+(r()-0.5)*0.04)}
@@ -74,7 +76,12 @@ export function genCo(tk){
     ltm:{basis:'DEMO',asOf:'2025-12-31',revenue:hist[4].revenue+ytd-priorYtd,ebitda:hist[4].ebitda+ebitdaYtd-ebitdaPriorYtd,netIncome:hist[4].netIncome},
     debt,cash,price}
 }
-export const UNIVERSE={};RAW.forEach(x=>UNIVERSE[x[0]]=genCo(x[0]));
+export function unavailableCo(tk){
+  const [,name,exch,country,sector,cur]=RAW.find(r=>r[0]===tk)||[tk,tk,'Unknown','Unknown','Unknown',null];
+  const fields=['price','chg','vol','hi52','lo52','beta','tax','daPct','capexPct','shares','sharesDil','divYield','debt','cash','ytd','priorYtd','ebitdaYtd','ebitdaPriorYtd'];
+  return {ticker:tk,name,exch,country,sector,cur,prov:'UNAVAILABLE',description:'Financial data unavailable. Configure a provider or load a documented case; no issuer figures are simulated.',ceo:null,employees:null,founded:null,...Object.fromEntries(fields.map(k=>[k,null])),hist:Array.from({length:5},()=>({date:null,prov:'UNAVAILABLE',...Object.fromEntries(['revenue','ebitda','da','ebit','interest','capex','netIncome','cash','debt','assets','liab','equity','cfo'].map(k=>[k,null]))})),ltm:{basis:'UNAVAILABLE',asOf:null,revenue:null,ebitda:null,netIncome:null}};
+}
+export const UNIVERSE={};RAW.forEach(x=>UNIVERSE[x[0]]=unavailableCo(x[0]));
 export const byTicker=t=>{
   if (!t) return null;
   const tk = t.toUpperCase();

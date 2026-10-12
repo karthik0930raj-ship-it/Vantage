@@ -1,10 +1,11 @@
 import { UNIVERSE, genCo, byTicker } from './data.js';
-import { S } from './state.js';
+import { S, invalidateModel } from './state.js';
 import { toastMsg, settingsHTML } from './settings.js';
 import { render } from './views/shell.js';
 
 const companyCache = new Map();
 const peerCache = new Map();
+const COMPANY_CLIENT_TTL=60*1000;
 
 /* Determine API base path */
 const API_BASE = (typeof location !== 'undefined' && location.protocol === 'file:') ? 'http://localhost:3000' : '';
@@ -55,10 +56,12 @@ export async function refreshLiveRates() {
             b.rfAsOf = live.asOf;
             b.rfIsLive = true;
             b.wacc = null;
+            delete S.scen[tk];
           }
         }
       }
     }
+    S.mc.res=null;S.mc.running=false;S.mc.generation=(S.mc.generation||0)+1;
     render();
     const m = document.querySelector('#modal'), t = document.querySelector('#mtitle'), b = document.querySelector('#mbody');
     if (m && m.style.display === 'block' && t && t.textContent === 'DATA PROVIDERS' && b) {
@@ -82,8 +85,12 @@ export async function fetchCompanyData(ticker) {
 
   if (companyCache.has(tk)) {
     const cached = companyCache.get(tk);
-    UNIVERSE[tk] = cached;
-    return cached;
+    const quoteTime=Date.parse(cached.quoteRetrievedAt||cached.retrievedAt);
+    if(!cached.stale&&Number.isFinite(quoteTime)&&quoteTime<=Date.now()&&Date.now()-quoteTime<COMPANY_CLIENT_TTL){
+      UNIVERSE[tk] = cached;
+      return cached;
+    }
+    companyCache.delete(tk);
   }
 
   try {
@@ -102,10 +109,8 @@ export async function fetchCompanyData(ticker) {
     companyCache.set(tk, data);
 
     // Reset DCF and scenario models to recalculate from live numbers
-    if (S.dcf) delete S.dcf[tk];
-    if (S.scen) delete S.scen[tk];
+    invalidateModel(tk);
     if(S.irm)delete S.irm[tk];
-    S.mc.res=null;
 
     // Notification if fallback provider or stale cache served data
     if (data.stale) {
@@ -118,10 +123,9 @@ export async function fetchCompanyData(ticker) {
     return data;
   } catch (err) {
     console.warn(`[Market Data Loader] Fetch failed for ${tk}:`, err.message);
-    toastMsg(`Live fetch failed for ${tk} — showing sample data`, 'warn');
+    toastMsg(`Live fetch failed for ${tk} — financial data unavailable unless a prior live response is retained`, 'warn');
     if (UNIVERSE[tk]?.prov==='LIVE'){UNIVERSE[tk].stale=true;UNIVERSE[tk].isLoadingLive=false;return UNIVERSE[tk];}
     UNIVERSE[tk] = genCo(tk);
-    UNIVERSE[tk].prov = 'DEMO';
     UNIVERSE[tk].isLoadingLive = false;
     return UNIVERSE[tk];
   }
@@ -321,4 +325,3 @@ export async function fetchMarketIndices() {
 
   return await __indicesFlgt;
 }
-

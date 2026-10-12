@@ -2,12 +2,12 @@ import { S, baseFor, scenFor, irmFor } from './state.js';
 import { byTicker } from './data.js';
 import { dcf, capm, compsAnalysis, runScen, netClaims, bankEquity } from './engines.js';
 import { tieOuts, sectorRoute, industryPrior, viabilitySolve, solvencyGate, computeDispersion, lboFeasibilityGate, evalLedger, confidenceWeightedVal, riskIndex, ratingDecision, positionSizing, governancePack } from './irm.js';
-import { blankDossier, reviewStatus, threeStatement } from './research.js';
+import { blankDossier, reviewStatus, linkedForecast } from './research.js';import { debtPresentValue, calibrationStatus } from './underwriting.js';
 
 // All displays and exports consume this same calculation path.
 export function analysisFor(ticker){
   const dossier=S.review[ticker]??blankDossier(),e=dossier.companyEvidence;
-  const evidence=e&&dossier.sources.some(s=>s.id===e.sourceId)?{debtMaturities18m:e.debtMaturities18m,goingConcern:e.goingConcern}:{};
+  const debt=debtPresentValue(dossier.debtSchedule,byTicker(ticker).cur,dossier.valuationDate);  const debtSupported=!debt.error&&Math.abs(debt.face-byTicker(ticker).debt)<=Math.max(1,byTicker(ticker).debt*1e-6)&&dossier.debtSchedule.instruments.every(i=>dossier.sources.some(s=>s.id===i.sourceId));  const evidence={debtMaturities18m:debtSupported?debt.maturities18m:byTicker(ticker).debt===0?0:null,goingConcern:e&&dossier.sources.some(s=>s.id===e.sourceId)?e.goingConcern:null};
   const co={...byTicker(ticker),...evidence},base=baseFor(ticker),irm=irmFor(ticker);
   const dcfRes=dcf(base),compsRes=compsAnalysis(co,S.excl);
   const discount=capm({rf:base.rf,beta:base.beta??co.beta,erp:base.erp,preTaxDebt:base.preTaxDebt,tax:base.tax,mktCap:co.price*co.shares,debt:co.debt,debtMarket:base.debtMarket,sizePremium:base.sizePremium,betaProv:base.betaProv});
@@ -17,7 +17,7 @@ export function analysisFor(ticker){
   const bank=/bank|financial|insurance/i.test(co.sector||'');
   const bankVal=bank&&Number.isFinite(discount.re)?bankEquity(co,discount.re,{wDDM:irm.bankWDDM??0}):null;
   const raw=base.forecastRows?scenFor(ticker).map(s=>{
-    const model=threeStatement({...dossier.threeStatement,years:dossier.threeStatement.years.map(y=>({...y,growth:y.growth+s.ov.gD,ebitdaMargin:y.ebitdaMargin+s.ov.mD}))});
+    const model=linkedForecast(dossier,s.ov);
     const r=model.error||!model.passed?{error:model.error||'Scenario liquidity fails. Model funding before valuing this scenario.'}:dcf({...base,forecastRows:model.rows,wacc:base.wacc+s.ov.wacc,tgr:s.ov.tgr});
     return{...s,price:r.price,r};
   }):runScen(co,base,scenFor(ticker));
@@ -55,15 +55,22 @@ export function analysisFor(ticker){
   const sigmaEps=gSig.length>=2?clamp(Math.sqrt(gSig.reduce((s,g)=>s+g*g,0)/gSig.length-Math.pow(gSig.reduce((a,b)=>a+b,0)/gSig.length,2)),0.02,0.5):null;
   const decision=ratingDecision({P:co.price,V_base:basePx,V_bear:bearPx,V_PW:ledgerRes.v_pw,V_CW:cwRes.v_cw,R_idx:rIndex.r_idx,D,coverage,ndEbitda,tvPct,B:irm.B,L:irm.L,Re:discount.re,horizonYears:irm.horizonYears,dividendYield:co.divYield??0,sigmaEps});
   const review=reviewStatus(co,base,valid?scen:raw,dossier,{version:'VANTAGE 2.0',irm,comps:compsRes,exclusions:[...S.excl]});
+  const calibration=calibrationStatus(dossier,co,base);
   if(!review.approved){decision.modelRating=decision.dualRating||decision.rating;decision.rating=co.prov==='DEMO'?'DEMO — NO INVESTMENT RATING':'REVIEW REQUIRED';decision.dualRating=null;decision.rationale='Investment action is withheld until evidence, financial checks and independent review are complete.';}
   const outcomes=scen.map(s=>({p:s.prob,r:Number.isFinite(s.price)&&co.price>0?Math.max(-1,s.price/co.price-1):NaN}));
   // Kelly consumes the Monte Carlo sample when one has been run (a real return
   // distribution), falling back to the three-point scenario ledger otherwise.
   const mcPx=S.mc?.res?.px;
   const sizing=positionSizing({outcomes,sample:Array.isArray(mcPx)&&mcPx.length>=100&&co.price>0?mcPx.map(p=>Math.max(-1,p/co.price-1)):null,bMax:irm.bMax,lMax:1,lambda:irm.lambda,sigmaTarget:irm.sigmaTarget,beta:co.beta,adv:co.adv??0,nav:irm.nav,buffer:irm.buffer});
-  if(!review.approved)sizing.s=0;
+  sizing.modelSize=sizing.s;sizing.s=0;
+  sizing.releaseBlocked='IRM outcome validation and independently authenticated authorization are not implemented. Model sizing is diagnostic only.';
+  decision.modelRating=decision.modelRating||decision.dualRating||decision.rating;
+  decision.rating=!calibration.documented?'NO RATING — generic defaults; company-calibrated underwriting required':'NO RATING — independent review and outcome validation required';decision.dualRating=null;
+  decision.rationale=calibration.reason+' No investment rating or position allocation is released.';
+  decision.modelRating=null; // Uncalibrated taxonomy is not a company recommendation, including in JSON exports.
+  review.warnings.push(sizing.releaseBlocked);
   const gov=governancePack(co,decision,sizing,tieOutsRes);
-  return{co,base,irm,dcfRes,compsRes,scen,scenarioPrices,ledgerRes,precPx,basePx,bearPx,bullPx,tieOutsRes,route,indPrior,viability,gateRes,D,tvPct,lboGate,methods,cwRes,riskRows,rIndex,interest,ebitda,netDebt,coverage,ndEbitda,decision,sizing,gov,review,dossier,bankVal,discount,sigmaEps};
+  return{co,base,irm,dcfRes,compsRes,scen,scenarioPrices,ledgerRes,precPx,basePx,bearPx,bullPx,tieOutsRes,route,indPrior,viability,gateRes,D,tvPct,lboGate,methods,cwRes,riskRows,rIndex,interest,ebitda,netDebt,coverage,ndEbitda,decision,sizing,gov,review,dossier,bankVal,discount,sigmaEps,calibration};
 }
 export function verifiedTransactions(co){return(co.transactions||[]).filter(t=>t.verified===true&&/^https?:\/\//.test(t.source||'')&&t.currency===co.cur&&Number.isFinite(t.ev)&&t.ebitda>0&&t.date&&t.target&&t.acquirer).map(t=>({...t,t:t.target,a:t.acquirer,d:t.date,m:t.ev/t.ebitda,pr:t.premium??null,k:t.type||'UNSPECIFIED'}));}
 export function precedentValue(co){const tx=verifiedTransactions(co);if(!tx.length||!(co.ltm?.ebitda>0)||!(co.sharesDil>0))return null;const claims=netClaims(co);if(claims==null)return null;const ms=tx.map(t=>t.m).sort((a,b)=>a-b),mid=(ms.length-1)/2,m=(ms[Math.floor(mid)]+ms[Math.ceil(mid)])/2;return Math.max(0,m*co.ltm.ebitda-claims)/co.sharesDil;}
