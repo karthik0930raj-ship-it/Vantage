@@ -29,6 +29,7 @@ assert.equal(compare(x,providerFact([{...provider,period:'Q4'}],'revenue',x,'dur
 assert.equal(compare(x,providerFact([{...provider,revenue:null}],'revenue',x,'duration')).status,'UNAVAILABLE');
 assert.equal(exitCode([normal],['fetch failed']),1);assert.equal(exitCode([normal],[],2),1);assert.equal(exitCode([]),1);
 (async()=>{
+ fs.mkdirSync(path.resolve('tmp'),{recursive:true});
  const dir=fs.mkdtempSync(path.resolve('tmp/reconciliation-test-'));
  const fetchJson=async url=>url.includes('companyfacts')?facts:[provider];
  assert.equal(await main({tickers:['MSFT'],fetchJson,apiKey:'offline-fixture',outputDir:dir}),0);
