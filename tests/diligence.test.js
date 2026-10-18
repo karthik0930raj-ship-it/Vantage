@@ -66,7 +66,7 @@ const wb=xlsxBuild([{name:'Assumptions',rows:[['K',1]]},{name:'DCF',rows:[['Reve
 assert.equal(dec(wb.slice(0,4)),'PK\x03\x04');assert.equal(dec(wb.slice(-22,-18)),'PK\x05\x06');
 assert.ok(dec(wb).includes('fullCalcOnLoad="true"'));assert.ok(dec(wb).includes('<f>B2*1.1</f><v>1100</v>'));count('xlsx is a valid zip with cached-formula cells and recalc flag');
 const aw=analysisWorkbook(a,{qoe:[{label:'One-timer',amount:5,type:'one-time',sourceId:'s'}],process:[{date:'2026-09-27',stage:'NDA',note:'x'}]});
-assert.ok(dec(aw).includes('Assumptions!B2'));assert.ok(dec(aw).includes('Normalized EBITDA'));assert.ok(dec(aw).includes('QoE'));count('analysis workbook references its own assumption ledger');
+assert.ok(dec(aw).includes('FROZEN SNAPSHOT'));assert.ok(!dec(aw).includes('<f>'));assert.ok(dec(aw).includes('Normalized EBITDA'));assert.ok(dec(aw).includes('QoE'));count('analysis workbook freezes every sheet without partial recalculation');
 
 /* ---- PPTX: package with presentation, master, layout, slides ---- */
 const deck=pptxBuild('Title','Sub',[{title:'S1',bullets:['b1']},{title:'S2',bullets:[]}]);

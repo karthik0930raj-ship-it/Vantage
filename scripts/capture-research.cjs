@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path');
 const {saveSnapshot,hash}=require('../lib/research-snapshot.cjs');
 const root=path.resolve(__dirname,'..');
 (async()=>{
- const files=['examples/case-MSFT.json','examples/case-NVDA.json','js/engines.js','js/irm.js','js/state.js','js/analysis.js','js/underwriting.js','js/research.js','reports/MSFT-REVIEW-PACKET.json','docs/OUTCOME-STUDY-PROTOCOL.md','js/forward-comps.js','js/transaction-analysis.js','lib/observation-recorder.cjs','examples/quarterly-dossier.json','examples/transaction-workbenches.json','docs/MAJOR-REVIEW-FIXES.md'];
+ const files=['examples/case-MSFT.json','examples/case-NVDA.json','js/engines.js','js/irm.js','js/state.js','js/analysis.js','js/underwriting.js','js/research.js','js/capital-structure.js','js/operating-build.js','examples/MSFT-operating-drivers.json','reports/MSFT-REVIEW-PACKET.json','docs/OUTCOME-STUDY-PROTOCOL.md','js/forward-comps.js','js/transaction-analysis.js','js/sponsor-capital.js','lib/observation-recorder.cjs','lib/validation-readiness.cjs','scripts/validate-irm.cjs','examples/quarterly-dossier.json','examples/transaction-workbenches.json','docs/MAJOR-REVIEW-FIXES.md'];
  const artifacts=files.map(file=>{const bytes=fs.readFileSync(path.join(root,file));return{path:file,sha256:hash(bytes),content:bytes.toString('utf8')};});
  const live=process.argv.includes('--live'),tickers=['MSFT','AAPL','NVDA','GOOGL','META','AMD','INTC'];
  const base=process.env.VANTAGE_SNAPSHOT_URL||'http://localhost:3126';

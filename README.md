@@ -9,7 +9,12 @@ independent human review remain unavailable. It is not a current-price buy recom
 Reproduce with `node scripts/worked-msft-issuer.cjs`. [Evidence extraction](examples/MSFT-issuer-evidence.json)
 and [explicit forward assumptions](examples/MSFT-house-forecast.json) remain separate.
 
-**Latest critical remediation:** [C1–C7 results, verification and remaining evidence](docs/CRITICAL-REMEDIATION-C1-C7.md).
+**Latest audit response:** [October 18 model, evidence and export remediation](docs/AUDIT-REMEDIATION-2026-10-18.md).
+The issuer forecast now uses causal operating/capital drivers; dated quarterly cash flows control discounting;
+real-company comps require approved NTM peers and sourced capital registers. Terminal concentration remains
+visible, and no independent underwriting or outcome-validation claim is made.
+
+**Earlier critical remediation:** [C1–C7 results, verification and remaining evidence](docs/CRITICAL-REMEDIATION-C1-C7.md).
 Linked funding failures block valuation; operating simulations rebuild statements; retained target cash is paid;
 stale source vintages survive fallback; incomplete filing reconciliation fails. `node tests/run.cjs` checks these controls and the saved issuer output.
 
@@ -57,7 +62,7 @@ dependencies. The root `index.html`, `js/`, `css/`, and `server.js` are canonica
 
 - **Interactive universe:** the home page explores the 20-company local dataset with combined search, sector, country, and data-basis filters; a selectable growth/net-margin map; sortable results; issuer details and annual revenue history; a browser-local watchlist; and filtered CSV export. Financial inputs retain their currency, annual period, and demo/provider labels. The explorer reads the current in-memory company records; opening a company's research workspace uses the existing provider-loading flow. It does not bulk-refresh the universe or issue investment recommendations. `DESIGN.md` documents the Stitch design specification.
 
-- **Valuation:** five-year FCFF DCF (Gordon or exit-multiple terminal value, claims bridge,
+- **Valuation:** one-to-ten-year FCFF DCF (Gordon or exit-multiple terminal value, claims bridge,
   linked three-statement option), trading comps, verified-only precedent transactions,
   bear/base/bull scenarios anchored to each company's own history, Monte Carlo with
   correlated rate draws, reverse DCF, sensitivity grids.
@@ -104,7 +109,7 @@ reconcile to the filings at zero variance; the cover-page share count is filing-
 
 The Report tab exports, with zero dependencies (`js/office.js` — a minimal ZIP plus OOXML writer):
 
-- **Excel model** (`.xlsx`, seven tabs: Assumptions, DCF, Comps, Scenarios & Decision, QoE, Sources, Process). The DCF tab carries formulas with application-calculated caches and requests recalculation. Linked operating forecasts are exported as snapshots, not a rebuilt three-statement Excel model. Recorded Microsoft Excel recalculation evidence covers 305 DCF cells in five synthetic fixtures (`reports/excel-reconciliation.json`, 2026-09-28); it does not establish equivalence for every sheet or newly edited input.
+- **Excel frozen snapshot** (`.xlsx`): Assumptions, DCF, Comps, Scenarios & Decision, QoE, Sources and Process, plus available linked statements, debt schedule and dated cash flows. All analysis cells preserve the same captured values; editing assumptions does not recalculate the snapshot. Valuation date and export time are separate. Microsoft Excel roundtrip evidence covers 765 numeric cells across five synthetic snapshots and assumption-edit isolation (`reports/excel-reconciliation.json`). This is Office preservation evidence, not independent model recalculation or a fully linked editable workbook.
 - **IC deck** (`.pptx`, 16:9) — thesis, valuation triangulation, range vs market, risk & decision, recommendation and next steps, all from the same calculation path as the app and workbook.
 
 ## Company screening drafts
@@ -122,7 +127,7 @@ is not independent reconciliation. See [remediation status](docs/REMEDIATION.md)
 - **Quantified revenue build**: volume × price with churn, expansion, gross adds and price escalation — commercial diligence as numbers, not narrative.
 - **Sector forecast templates**: Software, Banking, Industrial, Insurance and Infrastructure each carry their own required driver architecture (customers × ACV with churn for software; loans × NIM with CET1 for banks; capacity × tariff × availability for infrastructure); `validateForecastDrivers` gates the model on them.
 - **Illustrative annual allocation**: annual flows are allocated with four weights summing to 1 and stocks interpolated. This is not a quarterly three-statement model and does not support stub periods.
-- **Linked quarterly model** (`js/research.js`): a separate explicit-driver path models 20 fiscal quarters, reconciles their flows and closing balances, and feeds the annual DCF. Download the fictional quarterly dossier from REVIEW; no annual allocation enters this model.
+- **Linked quarterly model** (`js/research.js`): a separate explicit-driver path models 20 future fiscal quarters, reconciles their flows and closing balances, and discounts quarter-end FCFF on actual/365 from the dossier valuation date. Opening accounts must be explicitly bridged to that date; elapsed quarters belong in sourced actuals, not future forecasts. The first forecast can be a stub; no automatic daily revenue proration or annual allocation enters this model. Annual display rows reconcile to the quarter calculations. Download the fictional quarterly dossier from REVIEW.
 - **Calendarization**: peer fiscal ends are aligned to the subject's reference date before comps comparability is claimed.
 - **Transaction process mechanics**: a dated stage log (TEASER → NDA → IOI → MGMT PRESENTATION → LOI → DUE DILIGENCE → SPA → SIGNING → CLOSING) with current-stage and next-stage resolution; invalid entries are flagged.
 
@@ -242,17 +247,17 @@ work occurred, and the application does not establish analyst, associate or VP c
 
 ## Validation & verification status
 
-See [remediation and remaining gaps](docs/REMEDIATION.md). Local review cannot release an
-investment rating or portfolio allocation. Independent Microsoft Excel recalculation passes
-305 DCF cells across five synthetic cases; the dated evidence is in
-`reports/excel-reconciliation.json`. This does not validate company inputs or investment outcomes.
+See [current remediation and remaining gaps](docs/AUDIT-REMEDIATION-2026-10-18.md). Local review cannot release an
+investment rating or portfolio allocation. Microsoft Excel preserves all 765 numeric cells across five
+synthetic snapshots and confirms assumption-edit isolation; `reports/excel-reconciliation.json`
+records this export test. No independent recalculation, company-input validation or investment-outcome evidence follows.
 
-- **IRM exploratory diagnostics (not validation)**: `node scripts/validate-irm.cjs` runs the full
-  decision pipeline on live real-company data and reports rank correlations against
-  risk proxies, some of which also enter the heuristic score. The old numerical report in
-  `reports/IRM-VALIDATION.md` is withdrawn after fiscal-matching and dividend-unit defects;
-  the corrected provider script has not been rerun. Outcome backtesting requires
-  point-in-time financials and remains open (IRM §16.3).
+- **IRM readiness inventory (not validation)**: `node scripts/validate-irm.cjs` makes no provider requests
+  and checks saved snapshot digests, timestamps, capture failures and freshness evidence. It never
+  reports score correlations as validation or promotes captures to independent admission. Trading-day
+  maturity requires an explicitly supplied sourced session calendar. `--strict` returns nonzero while
+  investment validation remains absent. See `reports/IRM-VALIDATION.md` and the registered protocol;
+  independent outcome testing remains open (IRM §16.3).
 - **Unreviewed screening drafts**: `node scripts/build-case.cjs [TICKER]` builds an incomplete screening dossier for
   registered tickers with a known CIK; `case-MSFT.json` and `case-NVDA.json` ship built.
 - **Worked transaction**: `node scripts/worked-lbo.cjs` anchors the LBO engine to a real

@@ -147,13 +147,13 @@ export function tIrm() {
             <div class="inrow"><label>Flow-through Margin (m)</label><input type="number" step="1" value="${(irm.m * 100).toFixed(1)}" data-irm="m"><span class="u">%</span></div>
             <div class="inrow"><label>Fixed Cash Obligations (C)</label><input type="number" step="any" value="${fN(irm.C, 1).replace(/,/g, '')}" data-irm="C"><span class="u">${co.cur}</span></div>
             <div class="inrow"><label>Maintenance Reinvestment (K)</label><input type="number" step="any" value="${fN(irm.K, 1).replace(/,/g, '')}" data-irm="K"><span class="u">${co.cur}</span></div>
-            <div class="note">Q and X₀ are analyst-supplied from company disclosures — no defaults are fabricated. ${irm.qHint || ''} Until both are entered, the viability solve stays UNAVAILABLE and the FCF gate uses reported cash flow only.</div>
+            <div class="note">Q and X₀ are analyst-supplied from company disclosures — no defaults are fabricated. ${irm.qHint || ''} Until both are entered, the viability solve stays UNAVAILABLE and the solvency review stays incomplete for negative FCF until a funded 24-month cash-flow forecast is supplied. This algebraic proxy excludes taxes and working-capital investment; it is not a forecast of cash breakeven.</div>
           </div>
           <div>
             <div style="font-size:11px;font-weight:600;color:var(--faint);margin-bottom:8px">THEOREM 2 SOLVE & ROUTING DIAGNOSTICS</div>
             <table class="dt">
               <tr><td>Coverage Breakeven Price (X*_cov)</td><td class="mono amber"><b>${fN(viability.X_cov, 2)}</b></td><td class="faint">${fP(viability.gamma_cov)} distance</td></tr>
-              <tr><td>Free Cash Flow Breakeven (X*_FCF)</td><td class="mono amber"><b>${fN(viability.X_fcf, 2)}</b></td><td class="faint">${fP(viability.gamma_fcf)} distance</td></tr>
+              <tr><td>Interest + capex coverage proxy (X*_FCF)</td><td class="mono amber"><b>${fN(viability.X_fcf, 2)}</b></td><td class="faint">${fP(viability.gamma_fcf)} distance</td></tr>
               <tr><td>Required CAGR over ${irm.T}y (g*_FCF)</td><td class="mono">${viability.g_fcf != null ? fP(viability.g_fcf) : 'N/A'}</td><td class="faint">compounded</td></tr>
               <tr><td>Viability Status Classification</td><td colspan="2"><span class="badge ${viability.status === 'VIABLE' ? 'b-live' : 'b-demo'}">${viability.status}</span></td></tr>
             </table>
@@ -176,7 +176,7 @@ export function tIrm() {
             <td><span class="st st-${f.fired ? 'err' : 'pass'}">${f.prov==='UNAVAILABLE'?'UNAVAILABLE':f.fired?'FIRED':'CLEAR'}</span></td>
           </tr>`).join('')}
         </table>
-        <div class="note ${gateRes.fired ? 'r' : 'g'}">${gateRes.why}</div>
+        <div class="note ${gateRes.fired ? 'r' : gateRes.incomplete?'b':'g'}">${gateRes.why}<br>${gateRes.recoveryStatus||''}</div>
       `)}
     </div>
 

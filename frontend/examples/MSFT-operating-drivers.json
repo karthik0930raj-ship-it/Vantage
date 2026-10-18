@@ -1,0 +1,23 @@
+{
+  "provenance":"HOUSE ASSUMPTIONS. All indices start at 100 and are dimensionless; they are not reported seats, tokens, servers or megawatts. No unit price or unreported product mix has been inferred from consolidated revenue.",
+  "sourceContext":[
+    {"sourceId":"MSFT-Q4-METRICS","observation":"Microsoft 365 Commercial seats grew 6%; Microsoft Cloud Q4 gross margin was 65%. These KPIs do not disclose total PBP units or Intelligent Cloud unit economics.","use":"Bounds PBP activity and AI resource-cost debates; the model uses a segment-level analyst activity proxy, not the reported seat count."},
+    {"sourceId":"MSFT-Q4-CALL","observation":"Management described capacity constraints and efficiency gains, with roughly two-thirds of quarterly capex on short-lived CPU/GPU assets; FY2027 capex expected to grow.","use":"Cloud served activity is capacity-capped; investment splits into expansion and replacement. Forward ratios, physical conversion and monetary capacity cost remain assumptions."},
+    {"sourceId":"MSFT-Q4-CALL","observation":"Management described premium SKU and usage-based monetization and weaker Windows device demand.","use":"Separately vary price, mix and activity; no reported PBP/IC price or undisclosed segment revenue allocation is invented."}
+  ],
+  "openingActivityIndex":100,"openingCapacityIndex":125,
+  "targetUtilization":[0.80,0.82,0.84,0.85,0.85,0.86,0.86,0.86,0.86,0.86],
+  "replacementValueMultiple":1.25,"shortAssetShare":0.6666666666666666,"shortLife":6,"longLife":20,
+  "openingShortBookShare":0.5,"openingShortRemainingLife":6,"openingLongRemainingLife":20,
+  "daAllocation":[0.15,0.80,0.05],
+  "capacityCostInflation":[0.03,0.025,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],
+  "capacityEfficiencyGain":[0.05,0.06,0.07,0.07,0.07,0.06,0.05,0.04,0.03,0.02],
+  "nonCloudCapex":[15000,15500,16000,16500,17000,17500,18000,18500,19000,19500],
+  "incrementalNwc":0.01,
+  "segments":[
+    {"name":"Productivity and Business Processes","activityGrowth":[0.06,0.055,0.05,0.045,0.04,0.035,0.03,0.025,0.02,0.02],"priceGrowth":[0.03,0.03,0.025,0.025,0.02,0.02,0.02,0.015,0.01,0.01],"mixGrowth":[0.02,0.02,0.02,0.015,0.015,0.01,0.01,0.01,0.005,0],"resourceIntensityGrowth":[0.10,0.05,0.04,0.03,0.02,0.01,0,0,0,0],"unitCostInflation":[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],"resourceGrowth":[0.04,0.04,0.035,0.03,0.03,0.025,0.02,0.02,0.015,0.01],"resourceCostGrowth":[0.04,0.04,0.04,0.035,0.035,0.03,0.03,0.03,0.025,0.025]},
+    {"name":"Intelligent Cloud","activityGrowth":[0.25,0.22,0.19,0.16,0.13,0.10,0.08,0.06,0.04,0.03],"priceGrowth":[0.02,0.02,0.015,0.01,0.01,0.01,0.01,0.005,0,0],"mixGrowth":[0.01,0.01,0.01,0.01,0.01,0.005,0.005,0.005,0,0],"resourceIntensityGrowth":[0.15,0.04,0.03,0.02,0.01,0.01,0,0,0,0],"unitCostInflation":[0.03,0.025,0.02,0.02,0.015,0.015,0.015,0.015,0.015,0.015],"resourceGrowth":[0.06,0.055,0.05,0.045,0.04,0.035,0.03,0.025,0.02,0.02],"resourceCostGrowth":[0.04,0.04,0.04,0.035,0.035,0.03,0.03,0.03,0.025,0.025]},
+    {"name":"More Personal Computing","activityGrowth":[-0.10,-0.02,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01],"priceGrowth":[0.02,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01],"mixGrowth":[0,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01,0.01],"resourceIntensityGrowth":[0,0,0,0,0,0,0,0,0,0],"unitCostInflation":[0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02,0.02],"resourceGrowth":[0.02,0.015,0.015,0.015,0.015,0.01,0.01,0.01,0.01,0.01],"resourceCostGrowth":[0.03,0.03,0.03,0.03,0.03,0.025,0.025,0.025,0.025,0.025]}
+  ],
+  "rationale":"Activity is an analyst exposure index; it does not invent reported segment volumes. Price represents like-for-like realization; mix represents premium/usage monetization. Non-D&A cost of revenue intensity explicitly prices AI inference/resource consumption. Opening net PP&E is split into two hypothetical remaining-life cohorts; opening D&A and allocation are assumptions. Replacement cost is assumed 1.25x book PP&E and translated into a capacity-index cost, never a claimed USD/MW price. Performance efficiency reduces cost per capacity index separately from input inflation. These inputs were selected before the resulting valuation and are not solved to a target price, TV threshold or guidance margin."
+}

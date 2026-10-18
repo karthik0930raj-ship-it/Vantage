@@ -10,7 +10,7 @@ const crypto=require('node:crypto');
   fs.mkdirSync('reports',{recursive:true});
   fs.writeFileSync('reports/SPONSOR-IC.md',buyoutMemo(input));
   const bid=maximumBid(input),sized=capacityBid(input,input.financingPolicy),scenarios=sponsorCases(input);
-  const sourceHashes=Object.fromEntries(['examples/sponsor-platform.json','js/buyout.js','scripts/worked-sponsor.cjs','lib/sponsor-tearsheet.cjs'].map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
+  const sourceHashes=Object.fromEntries(['examples/sponsor-platform.json','js/buyout.js','js/sponsor-capital.js','scripts/worked-sponsor.cjs','lib/sponsor-tearsheet.cjs'].map(file=>[file,crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')]));
   fs.writeFileSync('reports/sponsor-results.json',JSON.stringify({sourceHashes,input,base,bid,capacityBid:sized,scenarios},null,2));
   fs.writeFileSync('reports/SPONSOR-IC.html',require('../lib/sponsor-tearsheet.cjs')(input,base,bid,sized,scenarios,buyoutReadiness(input)));
   console.log('Wrote reproducible sponsor memo and schedules. Synthetic case; diligence remains open.');

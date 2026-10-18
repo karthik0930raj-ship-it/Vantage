@@ -1,0 +1,48 @@
+{
+  "purpose": "FICTIONAL SCHEMA ONLY — merge into a complete REVIEW dossier after replacing all evidence",
+  "valuationDate": "2026-10-18",
+  "sources": [
+    {"id":"fictional-register","url":"https://example.invalid/fictional-security-register","period":"Fictional teaching register","accessedAt":"2026-10-18"},
+    {"id":"fictional-claims","url":"https://example.invalid/fictional-claims-register","period":"Fictional teaching claims","accessedAt":"2026-10-18"},
+    {"id":"fictional-peer-study","url":"https://example.invalid/fictional-peer-study","period":"Fictional teaching peer assessment","accessedAt":"2026-10-18"}
+  ],
+  "capitalStructure": {
+    "asOf":"2026-10-18",
+    "currency":"USD",
+    "commonShares":{"value":100,"sourceId":"fictional-register","rationale":"Fictional point-in-time common share register."},
+    "instrumentUniverse":{"sourceId":"fictional-register","rationale":"Fictional complete list of outstanding options, warrants, RSUs and convertibles."},
+    "instruments":[
+      {"id":"fictional-options","type":"OPTION","units":10,"exercisePrice":50,"sourceId":"fictional-register","rationale":"Fictional exercise terms; treasury-stock reference price comes from the issuer quote."},
+      {"id":"fictional-rsus","type":"RSU","units":5,"sourceId":"fictional-register","rationale":"Fictional selected valuation dilution; no contingent awards omitted."},
+      {"id":"fictional-convert","type":"CONVERTIBLE","face":100,"conversionPrice":50,"treatment":"IF_CONVERTED","sourceId":"fictional-register","rationale":"Fictional share-settled conversion included in reported debt; principal removed from claims once."}
+    ],
+    "claims": {
+      "debt":{"value":300,"sourceId":"fictional-claims","rationale":"Fictional total debt, including the convertible above."},
+      "cash":{"value":100,"sourceId":"fictional-claims","rationale":"Fictional total cash, including restricted cash below."},
+      "restrictedCash":{"value":10,"sourceId":"fictional-claims","rationale":"Fictional restricted cash deduction from available cash."},
+      "preferred":{"value":0,"sourceId":"fictional-claims","rationale":"Fictional register explicitly confirms absence; not inferred from a missing field."},
+      "minorityInterest":{"value":0,"sourceId":"fictional-claims","rationale":"Fictional group structure explicitly confirms absence."},
+      "pensionDeficit":{"value":0,"sourceId":"fictional-claims","rationale":"Fictional funded-status register explicitly confirms absence."},
+      "leaseAdjustment":{"status":"IMMATERIAL","upperBound":0.1,"sourceId":"fictional-claims","rationale":"Fictional incremental claim, excluding lease debt already reported; bounded amount assumed zero."},
+      "nonOperatingAssets":{"value":0,"sourceId":"fictional-claims","rationale":"Fictional register confirms no additional assets; cash is not counted twice."}
+    },
+    "materialityPolicy":{"maxAmount":0.1,"sourceId":"fictional-claims","rationale":"Fictional aggregate omitted-claim bound; replace with a reviewed issuer-specific policy."}
+  },
+  "peers": [
+    {
+      "ticker":"TRAIN-FICTIONAL-PEER",
+      "status":"APPROVED",
+      "asOf":"2026-10-18",
+      "sourceId":"fictional-peer-study",
+      "rationale":"Fictional example of an economic comparison; this approves no real issuer.",
+      "differences":"Fictional customer concentration and geographic exposure differ.",
+      "economics":{
+        "revenueMix":"Fictional recurring-product versus services mix compared.",
+        "growth":"Fictional organic growth and acquisition contributions separated.",
+        "margins":"Fictional stock compensation and EBITDA definitions reconciled.",
+        "returns":"Fictional capital intensity and reinvestment returns compared.",
+        "accounting":"Fictional lease, SBC, capitalization and GAAP differences documented."
+      }
+    }
+  ]
+}

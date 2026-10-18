@@ -1,8 +1,9 @@
 {
   "sourceHashes": {
     "examples/sponsor-platform.json": "7ac82291496eb5443b9c9153377d23f8b11d1ca61162914f9b6fcbb958c41888",
-    "js/buyout.js": "a4e7184e533fbb7d5f3b92a8515a5484c0f1d5ffea8b4b9aabd5dc0382a538b0",
-    "scripts/worked-sponsor.cjs": "0c5e04ac3c53d28f46259f9022d92db560d62d4902289256dfce8889184238f8",
+    "js/buyout.js": "14cdfa8bdea6b01f05b6bc7bc2bd28c849ae9cf5405f3e88c10c74ad859b1ed0",
+    "js/sponsor-capital.js": "bd25f58d1858d0dfc7da8d3af08a9b1b6b1266d738056919fcca4f4cdb6d3afa",
+    "scripts/worked-sponsor.cjs": "ccbd36f81fbf766984b55eb1d92acf4c83394ec78a8d9a1d0aed395c9a9469c9",
     "lib/sponsor-tearsheet.cjs": "a43274c55c0b25a8384aab7d3d42abd02c00c7d417b2b04baa68c5014f65062d"
   },
   "input": {

@@ -1,5 +1,7 @@
 # Validation and underwriting remediation
 
+Historical remediation record. [October 18 changes](AUDIT-REMEDIATION-2026-10-18.md) supersede the quarterly, Excel, comp-approval and validation-command descriptions below; the old Excel-formula evidence is not the current frozen-export architecture.
+
 ## Corrected behavior
 
 | Issue | Correction | Evidence / boundary |

@@ -1,5 +1,7 @@
 # Major-review remediation
 
+Historical September 30 patch. [October 18 remediation](AUDIT-REMEDIATION-2026-10-18.md) supersedes its annual DCF timing, candidate comp application, standalone PPA and validation-command limits.
+
 Implemented 30 September 2026. These changes add usable analysis and remove misleading defaults; they do not certify the underlying investments or fill gaps in real evidence.
 
 | Finding | Implementation | Remaining limit |

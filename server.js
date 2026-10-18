@@ -13,6 +13,21 @@ try {
 
 const http = require('http');
 const {number: dataNumber, padHistory, matchPeriod, trailingFour, stampCompany} = require('./lib/data-quality.cjs');
+const dataProduct=(a,b)=>Number.isFinite(a)&&Number.isFinite(b)?a*b:null;
+const dataEnterpriseValue=(marketCap,debt,cash)=>[marketCap,debt,cash].every(Number.isFinite)?marketCap+debt-cash:null;
+const dataCurrency=value=>typeof value==='string'&&/^[A-Z]{3}$/.test(value.trim().toUpperCase())?value.trim().toUpperCase():null;
+function providerNumericResult(data){
+  // Missing numeric inputs and their provenance must agree before any valuation consumes them.
+  for(const key of ['price','chg','vol','hi52','lo52','beta','shares','sharesDil','divYield','tax','daPct','capexPct','avgVolume','adv','statedMarketCap','statedEV','statedEvEbitda','debt','cash','shortDebt','longDebt','restrictedCash','unrestrictedCash'])if(!Number.isFinite(data[key])){data[key]=null;data.provMap[key]='UNAVAILABLE';}
+  const latest=data.hist?.at(-1);
+  for(const key of ['revenue','ebitda','da','ebit','interest','netIncome','capex','cfo','assets','liab','equity'])if(!Number.isFinite(latest?.[key]))data.provMap[key]='UNAVAILABLE';
+  if(!Number.isFinite(data.ltm?.revenue)&&!Number.isFinite(data.ltm?.ebitda))data.provMap.ltm='UNAVAILABLE';
+  if(data.statedMarketCap==null)data.provMap.marketCap='UNAVAILABLE';
+  if(data.statedEV==null)data.provMap.enterpriseValue='UNAVAILABLE';
+  data.provMap.cur=data.cur?'REPORTED':'UNAVAILABLE';
+  data.provMap.sector=data.sector&&data.sector!=='UNAVAILABLE'?'REPORTED':'UNAVAILABLE';
+  return data;
+}
 const recordObservation=require('./lib/observation-recorder.cjs').createObservationRecorder(__dirname);
 
 const NVIDIA_BASE = process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1';
@@ -189,7 +204,7 @@ async function fmpAutoFetch(endpoint, ticker, ttlMs, period = null) {
 }
 
 function normalizeSector(sec) {
-  if (!sec) return 'Software';
+  if (!sec) return 'UNAVAILABLE';
   if (/telecom|communication/i.test(sec)) return 'Telecommunications';
   if (/semiconductor/i.test(sec)) return 'Semiconductors';
   if (/hardware/i.test(sec)) return 'Hardware';
@@ -293,7 +308,6 @@ async function getNormalizedCompany(ticker) {
   }
 
   const latestHist = hist[4];
-  const rev0 = latestHist.revenue || 1;
   const daPct = latestHist.da != null && latestHist.revenue>0 ? latestHist.da / latestHist.revenue : null;
   const capexPct = latestHist.capex != null && latestHist.revenue>0 ? latestHist.capex / latestHist.revenue : null;
 
@@ -305,17 +319,17 @@ async function getNormalizedCompany(ticker) {
     if (tRate >= 0 && tRate < 1) tax = tRate;
   }
 
-  const price = quote.price != null ? quote.price : (prof.price != null ? prof.price : 0);
-  const chg = quote.change != null ? quote.change : (prof.changes != null ? prof.changes : 0);
-  const vol = quote.volume != null ? quote.volume : (prof.volAvg != null ? prof.volAvg : 0);
+  const price = dataNumber(quote.price) ?? dataNumber(prof.price);
+  const chg = dataNumber(quote.change) ?? dataNumber(prof.changes);
+  const vol = dataNumber(quote.volume);
 
-  let hi52 = quote.yearHigh;
-  let lo52 = quote.yearLow;
+  let hi52 = dataNumber(quote.yearHigh);
+  let lo52 = dataNumber(quote.yearLow);
   if ((hi52 == null || lo52 == null) && prof.range) {
     const parts = prof.range.split('-');
     if (parts.length === 2) {
-      lo52 = parseFloat(parts[0]) || lo52;
-      hi52 = parseFloat(parts[1]) || hi52;
+      lo52 = dataNumber(parts[0]) ?? lo52;
+      hi52 = dataNumber(parts[1]) ?? hi52;
     }
   }
   hi52 = hi52 != null ? hi52 : null;
@@ -332,17 +346,17 @@ async function getNormalizedCompany(ticker) {
   const debt = latestHist.debt;
   const cash = latestHist.cash;
   const lastDiv = prof.lastDividend != null ? prof.lastDividend : prof.lastDiv;
-  const divYield = (lastDiv != null && price > 0) ? (lastDiv / price) : 0;
+  const divYield = (dataNumber(lastDiv) != null && price > 0) ? (dataNumber(lastDiv) / price) : null;
 
   const trailing = trailingFour(quarterRes, prof.currency);
   const ltmRev = latestHist.revenue;
   const ltmEbitda = latestHist.ebitda;
 
-  const statedMcap = prof.mktCap || prof.marketCap || (price * shares);
-  const statedEV = prof.enterpriseValue || (statedMcap + debt - cash);
-  const statedEvEbitda = (ltmEbitda > 0) ? (statedEV / ltmEbitda) : null;
-  const avgVol = prof.volAvg || quote.volume || 0;
-  const adv = avgVol * price;
+  const statedMcap = dataNumber(prof.mktCap) ?? dataNumber(prof.marketCap) ?? dataProduct(price,shares);
+  const statedEV = dataNumber(prof.enterpriseValue) ?? dataEnterpriseValue(statedMcap,debt,cash);
+  const statedEvEbitda = Number.isFinite(statedEV) && ltmEbitda > 0 ? statedEV / ltmEbitda : null;
+  const avgVol = dataNumber(prof.volAvg);
+  const adv = dataProduct(avgVol,price);
 
   const provMap = {
     price: quote.price != null || prof.price != null ? 'REPORTED' : 'UNAVAILABLE',
@@ -350,12 +364,12 @@ async function getNormalizedCompany(ticker) {
     vol: quote.volume != null || prof.volAvg != null ? 'REPORTED' : 'UNAVAILABLE',
     hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
     lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
-    beta: prof.beta != null ? 'REPORTED' : 'UNAVAILABLE',
+    beta: beta != null ? 'REPORTED' : 'UNAVAILABLE',
     tax:tax!=null?'CALC':'UNAVAILABLE',
     daPct:daPct!=null?'CALC':'UNAVAILABLE',
     capexPct:capexPct!=null?'CALC':'UNAVAILABLE',
     shares: shares == null ? 'UNAVAILABLE' : quote.sharesOutstanding != null || inc0.weightedAverageShsOut != null ? 'REPORTED' : 'CALC',
-    sharesDil: inc0.weightedAverageShsOutDil != null ? 'REPORTED' : 'CALC',
+    sharesDil: sharesDil != null ? 'REPORTED' : 'UNAVAILABLE',
     divYield: lastDiv != null ? 'CALC' : 'UNAVAILABLE',
     ceo: prof.ceo ? 'REPORTED' : 'UNAVAILABLE',
     employees: prof.fullTimeEmployees ? 'REPORTED' : 'UNAVAILABLE',
@@ -379,17 +393,17 @@ async function getNormalizedCompany(ticker) {
     ltm: 'CALC',
     marketCap: 'CALC',
     enterpriseValue: 'CALC',
-    statedMarketCap: (prof.mktCap || prof.marketCap) ? 'REPORTED' : 'CALC',
-    statedEV: prof.enterpriseValue ? 'REPORTED' : 'CALC',
-    statedEvEbitda: (prof.enterpriseValue && ltmEbitda > 0) ? 'REPORTED' : 'CALC',
-    avgVolume: prof.volAvg ? 'REPORTED' : (quote.volume ? 'REPORTED' : 'UNAVAILABLE'),
-    adv: (prof.volAvg || quote.volume) && (quote.price || prof.price) ? 'CALC' : 'UNAVAILABLE'
+    statedMarketCap: dataNumber(prof.mktCap)!=null || dataNumber(prof.marketCap)!=null ? 'REPORTED' : 'CALC',
+    statedEV: dataNumber(prof.enterpriseValue)!=null ? 'REPORTED' : 'CALC',
+    statedEvEbitda: 'CALC',
+    avgVolume: avgVol!=null ? 'REPORTED' : 'UNAVAILABLE',
+    adv: adv!=null ? 'CALC' : 'UNAVAILABLE'
   };
 
   const sector = normalizeSector(prof.sector);
-  const cur = prof.currency || 'USD';
+  const cur = dataCurrency(prof.currency);
 
-  return {
+  return providerNumericResult({
     ticker: ticker,
     name: prof.companyName || ticker,
     exch: prof.exchangeShortName || prof.exchange || 'US',
@@ -425,17 +439,17 @@ async function getNormalizedCompany(ticker) {
     sharesDil: sharesDil,
     divYield: divYield,
     hist: hist,
-    ytd: 0,
-    priorYtd: 0,
-    ebitdaYtd: 0,
-    ebitdaPriorYtd: 0,
+    ytd: null,
+    priorYtd: null,
+    ebitdaYtd: null,
+    ebitdaPriorYtd: null,
     ltm: trailing || { revenue: ltmRev, ebitda: ltmEbitda, netIncome: latestHist.netIncome, basis: 'FY', asOf: latestHist.date },
     debt: debt,
-    shortDebt: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
-    longDebt: latestHist.longDebt != null ? latestHist.longDebt : 0,
+    shortDebt: latestHist.shortDebt ?? null,
+    longDebt: latestHist.longDebt ?? null,
     debtComponents: {
-      shortTerm: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
-      longTerm: latestHist.longDebt != null ? latestHist.longDebt : 0
+      shortTerm: latestHist.shortDebt ?? null,
+      longTerm: latestHist.longDebt ?? null
     },
     cash: cash,
     restrictedCash: latestHist.restrictedCash,
@@ -443,7 +457,7 @@ async function getNormalizedCompany(ticker) {
     statedMarketCap: statedMcap,
     statedEV: statedEV,
     statedEvEbitda: statedEvEbitda
-  };
+  });
 }
 
 /* =====================================================================
@@ -508,25 +522,25 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
     throw err;
   }
 
-  const price = quote.c || quote.pc || 0;
-  const chg = quote.d != null ? quote.d : 0;
-  const hi52 = metrics['52WeekHigh'] || null;
-  const lo52 = metrics['52WeekLow'] || null;
+  const price = dataNumber(quote.c) ?? dataNumber(quote.pc);
+  const chg = dataNumber(quote.d);
+  const hi52 = dataNumber(metrics['52WeekHigh']);
+  const lo52 = dataNumber(metrics['52WeekLow']);
   const beta = dataNumber(metrics.beta);
-  const shares = (profile.shareOutstanding ? profile.shareOutstanding * 1e6 : 0) || null;
+  const shares = dataProduct(dataNumber(profile.shareOutstanding),1e6);
   const sharesDil = null;
-  const divYield = (metrics.dividendYieldIndicatedAnnual != null && metrics.dividendYieldIndicatedAnnual > 0)
-    ? metrics.dividendYieldIndicatedAnnual / 100
-    : 0;
+  const divYield = dataNumber(metrics.dividendYieldIndicatedAnnual)==null?null:dataNumber(metrics.dividendYieldIndicatedAnnual)/100;
 
+  const statedMcap=dataProduct(dataNumber(profile.marketCapitalization),1e6) ?? dataProduct(price,shares);
+  const avgVol=dataProduct(dataNumber(metrics['10DayAverageTradingVolume']),1e6);
   const sector = normalizeSector(profile.finnhubIndustry);
-  const cur = profile.currency || 'USD';
+  const cur = dataCurrency(profile.currency);
 
-  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && cachedFinancials.hist[4]?.revenue > 0;
+  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && Number.isFinite(cachedFinancials.hist[4]?.revenue);
   const hist = hasCachedFinancials ? cachedFinancials.hist : [];
-  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
-  const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
-  const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
+  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: null, ebitda: null, netIncome: null };
+  const debt = hasCachedFinancials ? cachedFinancials.debt : null;
+  const cash = hasCachedFinancials ? cachedFinancials.cash : null;
   const tax = hasCachedFinancials ? cachedFinancials.tax : null;
   const daPct = hasCachedFinancials ? cachedFinancials.daPct : null;
   const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : null;
@@ -539,8 +553,8 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
     lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
     beta: beta!=null?'REPORTED':'UNAVAILABLE',
     shares: shares != null ? 'REPORTED' : 'UNAVAILABLE',
-    sharesDil: 'CALC',
-    divYield: divYield ? 'REPORTED' : 'UNAVAILABLE',
+    sharesDil: 'UNAVAILABLE',
+    divYield: divYield != null ? 'REPORTED' : 'UNAVAILABLE',
     ceo: 'UNAVAILABLE',
     employees: 'UNAVAILABLE',
     debt: hasCachedFinancials ? (cachedFinancials.provMap?.debt || 'REPORTED') : 'UNAVAILABLE',
@@ -561,7 +575,7 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
     enterpriseValue: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE'
   };
 
-  return {
+  return providerNumericResult({
     ticker: tk,
     name: profile.name || tk,
     exch: profile.exchange || 'US',
@@ -583,7 +597,7 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
     founded: 'N/A',
     price: price,
     chg: chg,
-    vol: 0,
+    vol: null,
     hi52: hi52,
     lo52: lo52,
     beta: beta,
@@ -594,24 +608,24 @@ async function fetchFinnhubCompany(ticker, cachedFinancials) {
     sharesDil: sharesDil,
     divYield: divYield,
     hist: hist,
-    ytd: 0,
-    priorYtd: 0,
-    ebitdaYtd: 0,
-    ebitdaPriorYtd: 0,
+    ytd: null,
+    priorYtd: null,
+    ebitdaYtd: null,
+    ebitdaPriorYtd: null,
     ltm: ltm,
     debt: debt,
-    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : 0,
-    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : 0,
-    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: 0, longTerm: 0 },
+    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : null,
+    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : null,
+    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: null, longTerm: null },
     cash: cash,
-    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : 0,
-    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : cash,
-    statedMarketCap: (profile.marketCapitalization ? profile.marketCapitalization * 1e6 : (price * shares)),
-    statedEV: (profile.marketCapitalization ? profile.marketCapitalization * 1e6 + debt - cash : (price * shares + debt - cash)),
-    statedEvEbitda: (ltm.ebitda > 0) ? ((profile.marketCapitalization ? profile.marketCapitalization * 1e6 + debt - cash : (price * shares + debt - cash)) / ltm.ebitda) : null,
-    avgVolume: metrics['10DayAverageTradingVolume'] ? metrics['10DayAverageTradingVolume'] * 1e6 : 0,
-    adv: (metrics['10DayAverageTradingVolume'] ? metrics['10DayAverageTradingVolume'] * 1e6 : 0) * price
-  };
+    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : null,
+    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : null,
+    statedMarketCap: statedMcap,
+    statedEV: dataEnterpriseValue(statedMcap,debt,cash),
+    statedEvEbitda: ltm.ebitda>0&&dataEnterpriseValue(statedMcap,debt,cash)!=null?dataEnterpriseValue(statedMcap,debt,cash)/ltm.ebitda:null,
+    avgVolume: avgVol,
+    adv: dataProduct(avgVol,price)
+  });
 }
 
 /* =====================================================================
@@ -682,14 +696,14 @@ async function fetchAlphaVantageCompany(ticker) {
 
   const gQuote = quoteData['Global Quote'] || {};
   const price = dataNumber(gQuote['05. price']);
-  const chg = parseFloat(gQuote['09. change']) || 0;
-  const vol = parseInt(gQuote['06. volume'], 10) || 0;
-  const hi52 = parseFloat(overview['52WeekHigh']) || null;
-  const lo52 = parseFloat(overview['52WeekLow']) || null;
+  const chg = dataNumber(gQuote['09. change']);
+  const vol = dataNumber(gQuote['06. volume']);
+  const hi52 = dataNumber(overview['52WeekHigh']);
+  const lo52 = dataNumber(overview['52WeekLow']);
   const beta = dataNumber(overview.Beta);
-  const shares = parseFloat(overview['SharesOutstanding']) || null;
+  const shares = dataNumber(overview['SharesOutstanding']);
   const sharesDil = null;
-  const divYield = parseFloat(overview['DividendYield']) || 0;
+  const divYield = dataNumber(overview['DividendYield']);
 
   const incArr = Array.isArray(incData.annualReports) ? incData.annualReports : [];
   const bsArr = Array.isArray(bsData.annualReports) ? bsData.annualReports : [];
@@ -704,15 +718,15 @@ async function fetchAlphaVantageCompany(ticker) {
     const bs = matchPeriod(bsArr, inc);
     const cf = matchPeriod(cfArr, inc);
 
-    const rev = parseFloat(inc.totalRevenue) || null;
-    const ebit = parseFloat(inc.operatingIncome) || null;
-    const da = parseFloat(cf.depreciationAndAmortization) || parseFloat(inc.depreciationAndAmortization) || 0;
-    let ebitda = parseFloat(inc.ebitda) || null;
-    if (ebitda == null && ebit != null) ebitda = ebit + da;
+    const rev = dataNumber(inc.totalRevenue);
+    const ebit = dataNumber(inc.operatingIncome);
+    const da = dataNumber(cf.depreciationAndAmortization) ?? dataNumber(inc.depreciationAndAmortization);
+    let ebitda = dataNumber(inc.ebitda);
+    if (ebitda == null && ebit != null && da != null) ebitda = ebit + da;
 
     const shortDebt = dataNumber(bs.shortTermDebt);
     const longDebt = dataNumber(bs.longTermDebt);
-    const totalDebt = parseFloat(bs.shortLongTermDebtTotal) || (Number.isFinite(shortDebt)&&Number.isFinite(longDebt)?shortDebt+longDebt:null);
+    const totalDebt = dataNumber(bs.shortLongTermDebtTotal) ?? (Number.isFinite(shortDebt)&&Number.isFinite(longDebt)?shortDebt+longDebt:null);
     const cash = dataNumber(bs.cashAndCashEquivalentsAtCarryingValue);
     const restrictedCash = dataNumber(bs.restrictedCash);
     const unrestrictedCash = Number.isFinite(cash)&&Number.isFinite(restrictedCash)?Math.max(0,cash-restrictedCash):null;
@@ -741,7 +755,7 @@ async function fetchAlphaVantageCompany(ticker) {
       liab: dataNumber(bs.totalLiabilities),
       equity: dataNumber(bs.totalShareholderEquity),
       cfo: dataNumber(cf.operatingCashflow),
-      sharesBasic: parseFloat(inc.commonStockSharesOutstanding) || null,
+      sharesBasic: dataNumber(inc.commonStockSharesOutstanding),
       sharesDiluted: null
     });
   }
@@ -750,22 +764,22 @@ async function fetchAlphaVantageCompany(ticker) {
   hist = padHistory(hist);
 
   const latestHist = hist[4];
-  const rev0 = latestHist.revenue || 1;
   const daPct = latestHist.da != null && latestHist.revenue>0 ? latestHist.da / latestHist.revenue : null;
   const capexPct = latestHist.capex != null && latestHist.revenue>0 ? latestHist.capex / latestHist.revenue : null;
   const debt = latestHist.debt;
   const cash = latestHist.cash;
-  const ltmRev = latestHist.revenue || 0;
-  const ltmEbitda = latestHist.ebitda || 0;
+  const ltmRev = latestHist.revenue;
+  const ltmEbitda = latestHist.ebitda;
 
-  const statedMcap = parseFloat(overview.MarketCapitalization) || (price * shares);
-  const statedEV = parseFloat(overview.EV) || (statedMcap + debt - cash);
-  const statedEvEbitda = (ltmEbitda > 0) ? (statedEV / ltmEbitda) : null;
-  const avgVol = parseFloat(overview.AverageDailyVolume) || vol || 0;
-  const adv = avgVol * price;
+  const statedMcap = dataNumber(overview.MarketCapitalization) ?? dataProduct(price,shares);
+  const statedEV = dataNumber(overview.EV) ?? dataEnterpriseValue(statedMcap,debt,cash);
+  const statedEvEbitda = Number.isFinite(statedEV) && ltmEbitda > 0 ? statedEV / ltmEbitda : null;
+  const avgVol = dataNumber(overview.AverageDailyVolume);
+  const adv = dataProduct(avgVol,price);
 
   const sector = normalizeSector(overview.Sector);
-  const cur = overview.Currency || 'USD';
+  const cur = dataCurrency(overview.Currency);
+  const latestIncome=incArr[0]||{},latestBalance=matchPeriod(bsArr,latestIncome),latestCashflow=matchPeriod(cfArr,latestIncome);
 
   const provMap = {
     price: 'REPORTED',
@@ -775,20 +789,20 @@ async function fetchAlphaVantageCompany(ticker) {
     lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
     beta: beta!=null?'REPORTED':'UNAVAILABLE',
     shares: shares != null ? 'REPORTED' : 'UNAVAILABLE',
-    sharesDil: 'CALC',
-    divYield: divYield ? 'REPORTED' : 'UNAVAILABLE',
+    sharesDil: 'UNAVAILABLE',
+    divYield: divYield != null ? 'REPORTED' : 'UNAVAILABLE',
     ceo: 'UNAVAILABLE',
     employees: 'UNAVAILABLE',
-    debt: (bsArr[0]?.shortLongTermDebtTotal != null || bsArr[0]?.longTermDebt != null) ? 'REPORTED' : 'CALC',
-    shortDebt: (bsArr[0]?.shortTermDebt != null) ? 'REPORTED' : 'CALC',
-    longDebt: (bsArr[0]?.longTermDebt != null) ? 'REPORTED' : 'CALC',
-    cash: (bsArr[0]?.cashAndCashEquivalentsAtCarryingValue != null) ? 'REPORTED' : 'CALC',
-    restrictedCash: (bsArr[0]?.restrictedCash != null) ? 'REPORTED' : 'CALC',
-    unrestrictedCash: (bsArr[0]?.cashAndCashEquivalentsAtCarryingValue != null) ? 'REPORTED' : 'CALC',
-    revenue: (incArr[0]?.totalRevenue != null) ? 'REPORTED' : 'CALC',
-    ebitda: 'CALC',
-    da: 'CALC',
-    ebit: 'CALC',
+    debt: dataNumber(latestBalance.shortLongTermDebtTotal)!=null ? 'REPORTED' : 'CALC',
+    shortDebt: dataNumber(latestBalance.shortTermDebt)!=null ? 'REPORTED' : 'UNAVAILABLE',
+    longDebt: dataNumber(latestBalance.longTermDebt)!=null ? 'REPORTED' : 'UNAVAILABLE',
+    cash: dataNumber(latestBalance.cashAndCashEquivalentsAtCarryingValue)!=null ? 'REPORTED' : 'UNAVAILABLE',
+    restrictedCash: dataNumber(latestBalance.restrictedCash)!=null ? 'REPORTED' : 'UNAVAILABLE',
+    unrestrictedCash: Number.isFinite(latestHist.unrestrictedCash) ? 'CALC' : 'UNAVAILABLE',
+    revenue: dataNumber(latestIncome.totalRevenue)!=null ? 'REPORTED' : 'UNAVAILABLE',
+    ebitda: dataNumber(latestIncome.ebitda)!=null ? 'REPORTED' : 'CALC',
+    da: dataNumber(latestCashflow.depreciationAndAmortization)!=null || dataNumber(latestIncome.depreciationAndAmortization)!=null ? 'REPORTED' : 'UNAVAILABLE',
+    ebit: dataNumber(latestIncome.operatingIncome)!=null ? 'REPORTED' : 'UNAVAILABLE',
     interest: 'REPORTED',
     netIncome: 'REPORTED',
     capex: 'REPORTED',
@@ -799,14 +813,14 @@ async function fetchAlphaVantageCompany(ticker) {
     ltm: 'CALC',
     marketCap: 'CALC',
     enterpriseValue: 'CALC',
-    statedMarketCap: overview.MarketCapitalization ? 'REPORTED' : 'CALC',
-    statedEV: overview.EV ? 'REPORTED' : 'CALC',
-    statedEvEbitda: (overview.EV && ltmEbitda > 0) ? 'REPORTED' : 'CALC',
-    avgVolume: overview.AverageDailyVolume ? 'REPORTED' : (vol ? 'REPORTED' : 'UNAVAILABLE'),
-    adv: (avgVol && price) ? 'CALC' : 'UNAVAILABLE'
+    statedMarketCap: dataNumber(overview.MarketCapitalization)!=null ? 'REPORTED' : 'CALC',
+    statedEV: dataNumber(overview.EV)!=null ? 'REPORTED' : 'CALC',
+    statedEvEbitda: 'CALC',
+    avgVolume: avgVol!=null ? 'REPORTED' : 'UNAVAILABLE',
+    adv: adv!=null ? 'CALC' : 'UNAVAILABLE'
   };
 
-  return {
+  return providerNumericResult({
     ticker: tk,
     name: overview.Name || tk,
     exch: overview.Exchange || 'US',
@@ -837,17 +851,17 @@ async function fetchAlphaVantageCompany(ticker) {
     sharesDil: sharesDil,
     divYield: divYield,
     hist: hist,
-    ytd: 0,
-    priorYtd: 0,
-    ebitdaYtd: 0,
-    ebitdaPriorYtd: 0,
+    ytd: null,
+    priorYtd: null,
+    ebitdaYtd: null,
+    ebitdaPriorYtd: null,
     ltm: { revenue: ltmRev, ebitda: ltmEbitda, netIncome: latestHist.netIncome, basis: 'FY', asOf: latestHist.date },
     debt: debt,
-    shortDebt: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
-    longDebt: latestHist.longDebt != null ? latestHist.longDebt : 0,
+    shortDebt: latestHist.shortDebt ?? null,
+    longDebt: latestHist.longDebt ?? null,
     debtComponents: {
-      shortTerm: latestHist.shortDebt != null ? latestHist.shortDebt : 0,
-      longTerm: latestHist.longDebt != null ? latestHist.longDebt : 0
+      shortTerm: latestHist.shortDebt ?? null,
+      longTerm: latestHist.longDebt ?? null
     },
     cash: cash,
     restrictedCash: latestHist.restrictedCash,
@@ -855,7 +869,7 @@ async function fetchAlphaVantageCompany(ticker) {
     statedMarketCap: statedMcap,
     statedEV: statedEV,
     statedEvEbitda: statedEvEbitda
-  };
+  });
 }
 
 /* =====================================================================
@@ -925,34 +939,34 @@ async function fetchPolygonCompany(ticker, cachedFinancials) {
     throw err;
   }
 
-  const price = bar.c || 0;
-  const chg = (bar.c && bar.o) ? (bar.c - bar.o) : 0;
-  const vol = bar.v || 0;
+  const price = dataNumber(bar.c);
+  const chg = price!=null&&dataNumber(bar.o)!=null?price-dataNumber(bar.o):null;
+  const vol = dataNumber(bar.v);
   const hi52 = null; // Previous-session high is not a 52-week high.
   const lo52 = null;
-  const shares = details.weighted_shares_outstanding || details.share_class_shares_outstanding || null;
+  const shares = dataNumber(details.weighted_shares_outstanding) ?? dataNumber(details.share_class_shares_outstanding);
   const sharesDil = null;
-  const cur = details.currency_name ? details.currency_name.toUpperCase() : 'USD';
+  const cur = dataCurrency(details.currency_name);
   const sector = (cachedFinancials && cachedFinancials.sector) || 'UNAVAILABLE'; // quote-only fallback: never invent a sector
 
-  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && cachedFinancials.hist[4]?.revenue > 0;
+  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && Number.isFinite(cachedFinancials.hist[4]?.revenue);
   const hist = hasCachedFinancials ? cachedFinancials.hist : [];
-  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
-  const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
-  const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
+  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: null, ebitda: null, netIncome: null };
+  const debt = hasCachedFinancials ? cachedFinancials.debt : null;
+  const cash = hasCachedFinancials ? cachedFinancials.cash : null;
   const tax = hasCachedFinancials ? cachedFinancials.tax : null;
   const daPct = hasCachedFinancials ? cachedFinancials.daPct : null;
   const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : null;
 
   const provMap = {
     price: 'REPORTED',
-    chg: 'REPORTED',
+    chg: 'CALC',
     vol: 'REPORTED',
     hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
     lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
     beta: 'UNAVAILABLE',
     shares: shares != null ? 'REPORTED' : 'UNAVAILABLE',
-    sharesDil: 'CALC',
+    sharesDil: 'UNAVAILABLE',
     divYield: 'UNAVAILABLE',
     ceo: 'UNAVAILABLE',
     employees: 'UNAVAILABLE',
@@ -974,7 +988,7 @@ async function fetchPolygonCompany(ticker, cachedFinancials) {
     enterpriseValue: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE'
   };
 
-  return {
+  return providerNumericResult({
     ticker: tk,
     name: details.name || tk,
     exch: details.primary_exchange || 'US',
@@ -1005,26 +1019,26 @@ async function fetchPolygonCompany(ticker, cachedFinancials) {
     capexPct: capexPct,
     shares: shares,
     sharesDil: sharesDil,
-    divYield: 0,
+    divYield: null,
     hist: hist,
-    ytd: 0,
-    priorYtd: 0,
-    ebitdaYtd: 0,
-    ebitdaPriorYtd: 0,
+    ytd: null,
+    priorYtd: null,
+    ebitdaYtd: null,
+    ebitdaPriorYtd: null,
     ltm: ltm,
     debt: debt,
-    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : 0,
-    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : 0,
-    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: 0, longTerm: 0 },
+    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : null,
+    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : null,
+    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: null, longTerm: null },
     cash: cash,
-    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : 0,
-    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : cash,
-    statedMarketCap: details.market_cap || (price * shares),
-    statedEV: details.market_cap ? (details.market_cap + debt - cash) : (price * shares + debt - cash),
-    statedEvEbitda: (ltm.ebitda > 0) ? ((details.market_cap ? details.market_cap + debt - cash : price * shares + debt - cash) / ltm.ebitda) : null,
-    avgVolume: vol || 0,
-    adv: (vol || 0) * price
-  };
+    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : null,
+    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : null,
+    statedMarketCap: dataNumber(details.market_cap) ?? dataProduct(price,shares),
+    statedEV: dataEnterpriseValue(dataNumber(details.market_cap) ?? dataProduct(price,shares),debt,cash),
+    statedEvEbitda: ltm.ebitda>0&&dataEnterpriseValue(dataNumber(details.market_cap) ?? dataProduct(price,shares),debt,cash)!=null?dataEnterpriseValue(dataNumber(details.market_cap) ?? dataProduct(price,shares),debt,cash)/ltm.ebitda:null,
+    avgVolume: null, // One daily observation is not average volume.
+    adv: null
+  });
 }
 
 /* =====================================================================
@@ -1094,36 +1108,36 @@ async function fetchTiingoCompany(ticker, cachedFinancials) {
   }
 
   const latest = prices[prices.length - 1] || {};
-  const price = latest.close || 0;
-  const chg = latest.open ? (latest.close - latest.open) : 0;
-  const vol = latest.volume || 0;
+  const price = dataNumber(latest.close);
+  const chg = price!=null&&dataNumber(latest.open)!=null?price-dataNumber(latest.open):null;
+  const vol = dataNumber(latest.volume);
 
   const hi52 = null; // No verified complete 52-week window.
   const lo52 = null;
 
-  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && cachedFinancials.hist[4]?.revenue > 0;
+  const hasCachedFinancials = cachedFinancials && Array.isArray(cachedFinancials.hist) && cachedFinancials.hist.length > 0 && Number.isFinite(cachedFinancials.hist[4]?.revenue);
   const hist = hasCachedFinancials ? cachedFinancials.hist : [];
-  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: 0, ebitda: 0 };
-  const debt = hasCachedFinancials ? cachedFinancials.debt : 0;
-  const cash = hasCachedFinancials ? cachedFinancials.cash : 0;
-  const shares = (hasCachedFinancials && cachedFinancials.shares) ? cachedFinancials.shares : null;
+  const ltm = hasCachedFinancials ? cachedFinancials.ltm : { revenue: null, ebitda: null, netIncome: null };
+  const debt = hasCachedFinancials ? cachedFinancials.debt : null;
+  const cash = hasCachedFinancials ? cachedFinancials.cash : null;
+  const shares = hasCachedFinancials ? dataNumber(cachedFinancials.shares) : null;
   const sharesDil = null;
   const beta = hasCachedFinancials ? cachedFinancials.beta : null;
   const tax = hasCachedFinancials ? cachedFinancials.tax : null;
   const daPct = hasCachedFinancials ? cachedFinancials.daPct : null;
   const capexPct = hasCachedFinancials ? cachedFinancials.capexPct : null;
-  const cur = 'USD';
+  const cur = dataCurrency(meta.currency);
   const sector = (cachedFinancials && cachedFinancials.sector) || 'UNAVAILABLE'; // quote-only fallback: never invent a sector
 
   const provMap = {
     price: 'REPORTED',
-    chg: 'REPORTED',
+    chg: 'CALC',
     vol: 'REPORTED',
     hi52: hi52 != null ? 'REPORTED' : 'UNAVAILABLE',
     lo52: lo52 != null ? 'REPORTED' : 'UNAVAILABLE',
     beta: hasCachedFinancials ? (cachedFinancials.provMap?.beta||'UNAVAILABLE') : 'UNAVAILABLE',
     shares: shares != null ? (cachedFinancials.provMap?.shares||'UNAVAILABLE') : 'UNAVAILABLE',
-    sharesDil: hasCachedFinancials ? 'REPORTED' : 'UNAVAILABLE',
+    sharesDil: 'UNAVAILABLE',
     divYield: 'UNAVAILABLE',
     ceo: 'UNAVAILABLE',
     employees: 'UNAVAILABLE',
@@ -1145,7 +1159,7 @@ async function fetchTiingoCompany(ticker, cachedFinancials) {
     enterpriseValue: hasCachedFinancials ? 'CALC' : 'UNAVAILABLE'
   };
 
-  return {
+  return providerNumericResult({
     ticker: tk,
     name: meta.name || tk,
     exch: meta.exchangeCode || 'US',
@@ -1176,26 +1190,26 @@ async function fetchTiingoCompany(ticker, cachedFinancials) {
     capexPct: capexPct,
     shares: shares,
     sharesDil: sharesDil,
-    divYield: 0,
+    divYield: null,
     hist: hist,
-    ytd: 0,
-    priorYtd: 0,
-    ebitdaYtd: 0,
-    ebitdaPriorYtd: 0,
+    ytd: null,
+    priorYtd: null,
+    ebitdaYtd: null,
+    ebitdaPriorYtd: null,
     ltm: ltm,
     debt: debt,
-    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : 0,
-    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : 0,
-    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: 0, longTerm: 0 },
+    shortDebt: hasCachedFinancials && cachedFinancials.shortDebt != null ? cachedFinancials.shortDebt : null,
+    longDebt: hasCachedFinancials && cachedFinancials.longDebt != null ? cachedFinancials.longDebt : null,
+    debtComponents: hasCachedFinancials && cachedFinancials.debtComponents ? cachedFinancials.debtComponents : { shortTerm: null, longTerm: null },
     cash: cash,
-    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : 0,
-    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : cash,
-    statedMarketCap: (price * shares),
-    statedEV: (price * shares + debt - cash),
-    statedEvEbitda: (ltm.ebitda > 0) ? ((price * shares + debt - cash) / ltm.ebitda) : null,
-    avgVolume: vol || 0,
-    adv: (vol || 0) * price
-  };
+    restrictedCash: hasCachedFinancials && cachedFinancials.restrictedCash != null ? cachedFinancials.restrictedCash : null,
+    unrestrictedCash: hasCachedFinancials && cachedFinancials.unrestrictedCash != null ? cachedFinancials.unrestrictedCash : null,
+    statedMarketCap: dataProduct(price,shares),
+    statedEV: dataEnterpriseValue(dataProduct(price,shares),debt,cash),
+    statedEvEbitda: ltm.ebitda>0&&dataEnterpriseValue(dataProduct(price,shares),debt,cash)!=null?dataEnterpriseValue(dataProduct(price,shares),debt,cash)/ltm.ebitda:null,
+    avgVolume: null, // One daily observation is not average volume.
+    adv: null
+  });
 }
 
 /* =====================================================================
@@ -1318,7 +1332,7 @@ function composeProviderEvidence(payload,provider,cached,receivedAt){
   data.quoteRetrievedAt=data.quoteRetrievedAt||new Date(receivedAt).toISOString();
   data.rawRetrievals={...data.rawRetrievals};
   if(!provider.financials){
-    const inherited=data.hist?.[4]?.revenue>0&&cached;
+    const inherited=Number.isFinite(data.hist?.[4]?.revenue)&&cached;
     data.financialsRetrievedAt=inherited?(cached.financialsRetrievedAt||cached.retrievedAt||null):null;
     const financialTime=Date.parse(data.financialsRetrievedAt);
     data.financialsStale=Boolean(inherited&&(cached.financialsStale||!Number.isFinite(financialTime)||receivedAt-financialTime>86400000));

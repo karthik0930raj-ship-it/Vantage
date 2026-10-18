@@ -10,6 +10,7 @@ import { S, baseFor, scenFor } from '../js/state.js';
 import { analysisFor, precedentValue } from '../js/analysis.js';
 import { threeStatement, blankDossier, validateDossier, reviewStatus } from '../js/research.js';
 import { valuationCSV } from '../js/views/report.js';
+import { CLAIM_FIELDS } from '../js/capital-structure.js';
 const require=createRequire(import.meta.url),{padHistory,matchPeriod,trailingFour,stampCompany}=require('../lib/data-quality.cjs');
 let count=0;
 function test(name,fn){fn();count++;console.log('PASS '+name);}
@@ -63,10 +64,12 @@ test('Review record is invalidated by a change to assumptions',()=>{
   const d={...example,analyst:'Analyst',sources:[{id:'filing',url:'https://example.com/filing',period:'2025',accessedAt:'2026-09-26'}],diligence:[{question:'Test',owner:'Analyst',priority:'HIGH',status:'RESOLVED',resolution:'Documented',sourceId:'filing'}]};
   // Completeness fixture only; these records do not authenticate external review.
   d.underwriting=Object.fromEntries(['segments','estimates','claims','commercial','assumptions','probabilities','excel'].map(k=>[k,{sourceId:'filing',asOf:d.valuationDate,conclusion:'Test evidence'}]));
-  d.peers=[{rationale:'Comparable product economics',differences:'Scale',sourceId:'filing'},{rationale:'Comparable customers',differences:'Geography',sourceId:'filing'}];
+  d.peers=['TEST-PEER-1','TEST-PEER-2'].map(ticker=>({ticker,status:'APPROVED',asOf:d.valuationDate,rationale:'Comparable product economics',differences:'Scale and geography assessed',sourceId:'filing',economics:{revenueMix:'Recurring product mix assessed',growth:'Organic growth assessed',margins:'Normalized margins assessed',returns:'Reinvestment returns assessed',accounting:'Lease and SBC policies assessed'}}));
+  const claim=value=>({value,sourceId:'filing',rationale:'Explicit fictional source-register amount for the completeness fixture.'});
+  d.capitalStructure={asOf:d.valuationDate,currency:co.cur,commonShares:claim(co.shares),instrumentUniverse:{sourceId:'filing',rationale:'Explicit fictional complete register confirms no dilutive instruments.'},instruments:[],claims:Object.fromEntries(CLAIM_FIELDS.map(k=>[k,claim(k==='debt'?co.debt:k==='cash'?co.cash:0)]))};
   d.debtSchedule={currency:co.cur,asOf:d.valuationDate,instruments:[{id:'loan',sourceId:'filing',face:co.debt,yield:.05,cashflows:[{years:2,interest:20,principal:co.debt}]}]};
   Object.assign(d.diligence[0],{testPerformed:'Independent comparison',evidenceExcerpt:'Observed result',reviewedBy:'Reviewer'});
-  const reviewedBase={...base,terminal:{roic:.1,ebitMargin:.17,tax:.25,daPct:.03,nwcPct:.1}};
+  const reviewedBase={...base,netDebt:co.debt-co.cash,terminal:{roic:.1,ebitMargin:.17,tax:.25,daPct:.03,nwcPct:.1}};
   const scenarios=[{prob:.3,price:8},{prob:.5,price:10},{prob:.2,price:12}],first=reviewStatus(co,reviewedBase,scenarios,d);assert.equal(first.blockers.length,0,first.blockers.join(';'));
   d.approval={signature:first.signature,reviewer:'Reviewer',date:'2026-09-26'};assert.equal(reviewStatus(co,reviewedBase,scenarios,d).approved,true);assert.equal(reviewStatus(co,{...reviewedBase,wacc:.11},scenarios,d).approved,false);
 });

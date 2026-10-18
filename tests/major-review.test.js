@@ -7,6 +7,7 @@ import { S, baseFor } from '../js/state.js';
 import { analysisFor } from '../js/analysis.js';
 import { threeStatement, linkedForecast, validateDossier } from '../js/research.js';
 import { forwardMultiples, businessComparability, consensusEvidence } from '../js/forward-comps.js';
+import { applyCapitalStructure, CLAIM_FIELDS } from '../js/capital-structure.js';
 import { purchaseAccounting, creditAnalysis, sotpValuation } from '../js/transaction-analysis.js';
 import { buyout } from '../js/buyout.js';
 import { tNews, tFilings } from '../js/views/tabs-info.js';
@@ -30,7 +31,9 @@ bad.quarterlyStatement.quarters.pop();assert.ok(linkedForecast(bad).error);
 assert.ok(threeStatement({opening:dossier.quarterlyStatement.opening,years:[]}).error);
 console.log('PASS quarterly operating drivers, actual-day interest, flow sums, closing stocks, scenarios and linked DCF');
 
-const asOf='2026-09-30T00:00:00Z',live={...co,ticker:'TEST',prov:'LIVE',retrievedAt:asOf,cur:'USD',price:100,shares:10,debt:100,cash:50};
+const asOf='2026-09-30T00:00:00Z',rawLive={...co,ticker:'TEST',prov:'LIVE',retrievedAt:asOf,quoteAsOf:asOf,cur:'USD',price:100,shares:10,debt:100,cash:50};
+const capAmount=value=>({value,sourceId:'capital-test',rationale:'Explicit fictional offline regression amount.'});
+const live=applyCapitalStructure(rawLive,{valuationDate:'2026-09-30',sources:[{id:'capital-test',url:'https://example.invalid/capital',period:'Fictional regression',accessedAt:'2026-09-30'}],capitalStructure:{asOf:'2026-09-30',currency:'USD',commonShares:capAmount(10),instrumentUniverse:{sourceId:'capital-test',rationale:'Explicit fictional absence of dilutive instruments.'},instruments:[],claims:Object.fromEntries(CLAIM_FIELDS.map(k=>[k,capAmount(k==='debt'?100:k==='cash'?50:0)]))}});
 const est={ticker:'TEST',lastUpdated:asOf,currency:'USD',years:[{date:'2027-12-31',revenue:{avg:1200},ebitda:{avg:240},eps:{avg:12}},{date:'2026-12-31',revenue:{avg:1000},ebitda:{avg:200},eps:{avg:10}}]};
 const f=forwardMultiples(live,est,asOf);near(f.ntm.weight,92/365);near(f.ntm.evEbitda,1050/(200*92/365+240*(1-92/365)));near(f.years[0].pe,10);
 assert.equal(forwardMultiples(live,{...est,currency:null},asOf).ntm,null);assert.equal(forwardMultiples({...live,stale:true},est,asOf).ntm,null);assert.equal(forwardMultiples(live,{...est,years:[est.years[0]]},asOf).ntm,null);assert.equal(forwardMultiples(live,{...est,lastUpdated:'2026-08-01'},asOf).ntm,null);

@@ -1,1890 +1,5454 @@
 {
   "sourceHashes": {
-    "js/engines.js": "70f48fe33f9a2164e794d35b1bb719676fe9c1c205f3029990ebc2748458c166",
-    "scripts/excel-fixtures.cjs": "33d43f57111c74bd808be6487c0b6eed2d7552ae34baaa8806e4463582856781",
-    "js/office.js": "582c5e1748b6d77fdf27296c6f9ec942a748dd515852ae9793f7c6142b110673",
-    "js/research.js": "f75af0022919294817dffcd44cdfce39bd89fd18c94b0544b2e9d7925d4c97a2",
-    "scripts/reconcile-excel.ps1": "54a6488c06a847179d892c6087dffd16a14eb2e9ddaf53d96f8c338a8519acbb"
+    "js/analysis.js": "a1c0c89f160c43cb352c43007f8be3e830720a352c78d022fb7d91f21feb9a3e",
+    "js/research.js": "bfa4043b557ab846d17320dd2e9531a8cd9a3f8b2fd2b2a7232b60d05851cb2f",
+    "js/office.js": "833e7a4afa72510c45e38221c96b1057fd64004c10cb4fbfe0d9e5e51a16a38e",
+    "scripts/reconcile-excel.ps1": "aad1b1c36e9f65f8eee6200ec3bf71dccdf97395f2c1d0019e4d440da0722c82",
+    "scripts/excel-fixtures.cjs": "339f77a38386f58f00fd6a731e401005268a1a649ca0239339e65777d0202b4a",
+    "js/forward-comps.js": "ebad21cf68e8dc02b9298fa4b18128043849b27218bca3a2c5d39e2705e5e613",
+    "js/engines.js": "5fd407ea458112bd11ce46d091284cd7d5fb7a0e6e8347dad6e9e1dc99fc1c1f",
+    "js/capital-structure.js": "c25aeee6fcfba307f23b9be0c31221db1ed1a26945713bde62c1445d78d14b1c",
+    "js/state.js": "95a7be59342d46a831f6c171b51e1fcf7b5eaf6a43473dcca0a9e8db6d3ecea6"
   },
-  "at": "2026-10-12T15:00:58.4457360Z",
+  "at": "2026-10-18T08:11:14.1660853Z",
+  "excelVersion": "16.0",
   "results": [
     {
-      "workbookSha256": "55f37a51c7a6ab5803c53c3b676735d25b48b85af0ad5cec11140cf116dea3bc",
-      "currency": "USD",
+      "workbookSha256": "f826127f67767065d775782da0e4ccf8876940bf1e5052b281d84be838fb45ba",
       "case": "base",
       "checks": [
         {
-          "application": 1853.1668696711322,
-          "excel": 1853.1668696711322,
+          "application": 20.0,
           "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 20.0,
+          "cell": "B10"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1000.0,
+          "cell": "B21"
+        },
+        {
+          "application": 0.09146739130434783,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.09146739130434783,
+          "cell": "B22"
+        },
+        {
+          "application": 0.028999999999999998,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.028999999999999998,
+          "cell": "B23"
+        },
+        {
+          "application": 0.03,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.03,
+          "cell": "B24"
+        },
+        {
+          "application": 0.045,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.045,
+          "cell": "B25"
+        },
+        {
+          "application": 0.03,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.03,
+          "cell": "B26"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.25,
+          "cell": "B27"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 200.0,
+          "cell": "B28"
+        },
+        {
+          "application": 100.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 100.0,
+          "cell": "B29"
+        },
+        {
+          "application": 1.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1.0,
+          "cell": "B31"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.0,
+          "cell": "B33"
+        },
+        {
+          "application": 0.044,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.044,
+          "cell": "B34"
+        },
+        {
+          "application": 0.055,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.055,
+          "cell": "B35"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "B3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "C3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "D3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "E3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "F3"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "B4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "C4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "E4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "F4"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "B5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "C5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "D5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "E5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "F5"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "B6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "C6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "D6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "E6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "F6"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "B7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "C7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "D7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "E7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "F7"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "B8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "C8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "D8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "E8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "F8"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "B9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "C9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "D9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "E9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "F9"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "B10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "C10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "D10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "E10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "F10"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "B11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "C11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "D11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "E11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "F11"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "B12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "C12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "D12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "E12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "F12"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "B13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "C13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "D13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "E13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "F13"
+        },
+        {
+          "application": 0.9161977792162526,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.9161977792162526,
+          "cell": "B14"
+        },
+        {
+          "application": 0.8394183706407932,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.8394183706407932,
+          "cell": "C14"
+        },
+        {
+          "application": 0.7690732470144198,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7690732470144198,
+          "cell": "D14"
+        },
+        {
+          "application": 0.7046232009692439,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7046232009692439,
+          "cell": "E14"
+        },
+        {
+          "application": 0.6455742119122685,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.6455742119122685,
+          "cell": "F14"
+        },
+        {
+          "application": 103.0722501618284,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 103.0722501618284,
+          "cell": "B15"
+        },
+        {
+          "application": 94.43456669708924,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 94.43456669708924,
+          "cell": "C15"
+        },
+        {
+          "application": 86.52074028912223,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 86.52074028912223,
+          "cell": "D15"
+        },
+        {
+          "application": 79.27011010903993,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 79.27011010903993,
+          "cell": "E15"
+        },
+        {
+          "application": 72.6270988401302,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 72.6270988401302,
+          "cell": "F15"
+        },
+        {
+          "application": 1853.1668696711322,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1853.1668696711322,
           "cell": "B16"
         },
         {
           "application": 1196.3567414298668,
-          "excel": 1196.356741429867,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1196.3567414298668,
           "cell": "B17"
         },
         {
           "application": 1632.2815075270769,
-          "excel": 1632.281507527077,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1632.2815075270769,
           "cell": "B18"
         },
         {
           "application": -200.0,
-          "excel": -200.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": -200.0,
           "cell": "B19"
         },
         {
           "application": 1432.2815075270769,
-          "excel": 1432.281507527077,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1432.2815075270769,
           "cell": "B20"
         },
         {
           "application": 14.32281507527077,
-          "excel": 14.322815075270771,
-          "difference": 1.7763568394002505E-15,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 14.32281507527077,
           "cell": "B21"
         },
         {
-          "application": 1000.0,
-          "excel": 1000.0,
+          "application": 0.7329353030791603,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7329353030791603,
+          "cell": "B22"
+        },
+        {
+          "application": 9.26583434835566,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 9.26583434835566,
+          "cell": "B23"
+        },
+        {
+          "application": 0.65,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.65,
+          "cell": "B24"
+        },
+        {
+          "application": 115.76249999999999,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 115.76249999999999,
+          "cell": "B27"
+        },
+        {
+          "application": 0.3,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.3,
+          "cell": "B3"
+        },
+        {
+          "application": 9.011344751847457,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 9.011344751847457,
+          "cell": "C3"
+        },
+        {
+          "application": -0.5494327624076272,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.5494327624076272,
+          "cell": "D3"
+        },
+        {
+          "application": 0.5,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.5,
+          "cell": "B4"
+        },
+        {
+          "application": 14.32281507527077,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 14.32281507527077,
+          "cell": "C4"
+        },
+        {
+          "application": -0.2838592462364615,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.2838592462364615,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.2,
           "cell": "B5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 21.968004321879317,
           "difference": 0.0,
-          "cell": "B6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "B7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "B8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "B9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "B10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "B11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "B12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "B13"
-        },
-        {
-          "application": 0.9161977792162526,
-          "excel": 0.9161977792162526,
-          "difference": 0.0,
-          "cell": "B14"
-        },
-        {
-          "application": 103.0722501618284,
-          "excel": 103.0722501618284,
-          "difference": 0.0,
-          "cell": "B15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 21.968004321879317,
           "cell": "C5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 0.09840021609396588,
           "difference": 0.0,
-          "cell": "C6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "C7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "C8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "C9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "C10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "C11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "C12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "C13"
-        },
-        {
-          "application": 0.8394183706407932,
-          "excel": 0.8394183706407932,
-          "difference": 0.0,
-          "cell": "C14"
-        },
-        {
-          "application": 94.43456669708924,
-          "excel": 94.43456669708924,
-          "difference": 0.0,
-          "cell": "C15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.09840021609396588,
           "cell": "D5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 14.258411827565485,
           "difference": 0.0,
-          "cell": "D6"
+          "sheet": "Scenarios & Decision",
+          "excel": 14.258411827565485,
+          "cell": "B6"
         },
         {
-          "application": 30.0,
-          "excel": 30.0,
+          "application": 14.32281507527077,
           "difference": 0.0,
-          "cell": "D7"
+          "sheet": "Scenarios & Decision",
+          "excel": 14.32281507527077,
+          "cell": "B7"
         },
         {
-          "application": 170.0,
-          "excel": 170.0,
+          "application": 0.47619047619047616,
           "difference": 0.0,
-          "cell": "D8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "D9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "D10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "D11"
+          "sheet": "Scenarios & Decision",
+          "excel": 0.47619047619047616,
+          "cell": "B9"
         },
         {
           "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
           "excel": 0.0,
+          "cell": "B10"
+        },
+        {
+          "application": 200.0,
           "difference": 0.0,
-          "cell": "D12"
+          "sheet": "QoE",
+          "excel": 200.0,
+          "cell": "B2"
         },
         {
-          "application": 112.5,
-          "excel": 112.5,
+          "application": 25.0,
           "difference": 0.0,
-          "cell": "D13"
+          "sheet": "QoE",
+          "excel": 25.0,
+          "cell": "B3"
         },
         {
-          "application": 0.7690732470144198,
-          "excel": 0.7690732470144199,
-          "difference": 1.1102230246251565E-16,
-          "cell": "D14"
-        },
+          "application": 225.0,
+          "difference": 0.0,
+          "sheet": "QoE",
+          "excel": 225.0,
+          "cell": "B4"
+        }
+      ],
+      "inputSha256": "3f3d67cd069a3f99a4999964cd952380fee9257e71030eb8245b313f64a4e5f8",
+      "units": "USD actual units; 100 shares",
+      "editIsolation": {
+        "priceBefore": 14.32281507527077,
+        "priceAfter": 14.32281507527077,
+        "passed": true,
+        "cell": "B22"
+      },
+      "currency": "USD",
+      "mode": "FROZEN SNAPSHOT"
+    },
+    {
+      "workbookSha256": "413f78789eb11b87ab708a15ffa2f7531ad3cd94ff5ace77af61b1f92e3491e4",
+      "case": "midyear",
+      "checks": [
         {
-          "application": 86.52074028912223,
-          "excel": 86.52074028912224,
-          "difference": 1.4210854715202004E-14,
-          "cell": "D15"
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 20.0,
+          "cell": "B10"
         },
         {
           "application": 1000.0,
-          "excel": 1000.0,
           "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1000.0,
+          "cell": "B21"
+        },
+        {
+          "application": 0.09146739130434783,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.09146739130434783,
+          "cell": "B22"
+        },
+        {
+          "application": 0.028999999999999998,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.028999999999999998,
+          "cell": "B23"
+        },
+        {
+          "application": 0.03,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.03,
+          "cell": "B24"
+        },
+        {
+          "application": 0.045,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.045,
+          "cell": "B25"
+        },
+        {
+          "application": 0.03,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.03,
+          "cell": "B26"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.25,
+          "cell": "B27"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 200.0,
+          "cell": "B28"
+        },
+        {
+          "application": 100.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 100.0,
+          "cell": "B29"
+        },
+        {
+          "application": 1.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1.0,
+          "cell": "B31"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.0,
+          "cell": "B33"
+        },
+        {
+          "application": 0.044,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.044,
+          "cell": "B34"
+        },
+        {
+          "application": 0.055,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.055,
+          "cell": "B35"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "B3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "C3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "D3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "E3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "F3"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "B4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "C4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "E4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "F4"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "B5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "C5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "D5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
           "cell": "E5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
-          "difference": 0.0,
-          "cell": "E6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "E7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "E8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "E9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "E10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "E11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "E12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "E13"
-        },
-        {
-          "application": 0.7046232009692439,
-          "excel": 0.704623200969244,
-          "difference": 1.1102230246251565E-16,
-          "cell": "E14"
-        },
-        {
-          "application": 79.27011010903993,
-          "excel": 79.27011010903995,
-          "difference": 1.4210854715202004E-14,
-          "cell": "E15"
-        },
-        {
           "application": 1000.0,
-          "excel": 1000.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
           "cell": "F5"
         },
         {
           "application": 200.0,
-          "excel": 200.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "B6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "C6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "D6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "E6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
           "cell": "F6"
         },
         {
           "application": 30.0,
-          "excel": 30.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "B7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "C7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "D7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "E7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
           "cell": "F7"
         },
         {
           "application": 170.0,
-          "excel": 170.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "B8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "C8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "D8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "E8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
           "cell": "F8"
         },
         {
           "application": 42.5,
-          "excel": 42.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "B9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "C9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "D9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "E9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
           "cell": "F9"
         },
         {
           "application": 127.5,
-          "excel": 127.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "B10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "C10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "D10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "E10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
           "cell": "F10"
         },
         {
           "application": 45.0,
-          "excel": 45.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "B11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "C11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "D11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "E11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
           "cell": "F11"
         },
         {
           "application": 0.0,
-          "excel": 0.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "B12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "C12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "D12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "E12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
           "cell": "F12"
         },
         {
           "application": 112.5,
-          "excel": 112.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "B13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "C13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "D13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "E13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
           "cell": "F13"
         },
         {
-          "application": 0.6455742119122685,
-          "excel": 0.6455742119122686,
-          "difference": 1.1102230246251565E-16,
+          "application": 0.9571822079501127,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.9571822079501127,
+          "cell": "B14"
+        },
+        {
+          "application": 0.8769682132292024,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.8769682132292024,
+          "cell": "C14"
+        },
+        {
+          "application": 0.8034763294038404,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.8034763294038404,
+          "cell": "D14"
+        },
+        {
+          "application": 0.7361432286526247,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7361432286526247,
+          "cell": "E14"
+        },
+        {
+          "application": 0.6744527912766168,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.6744527912766168,
           "cell": "F14"
         },
         {
-          "application": 72.6270988401302,
-          "excel": 72.62709884013022,
-          "difference": 1.4210854715202004E-14,
+          "application": 107.68299839438768,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 107.68299839438768,
+          "cell": "B15"
+        },
+        {
+          "application": 98.65892398828527,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 98.65892398828527,
+          "cell": "C15"
+        },
+        {
+          "application": 90.39108705793204,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 90.39108705793204,
+          "cell": "D15"
+        },
+        {
+          "application": 82.81611322342027,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 82.81611322342027,
+          "cell": "E15"
+        },
+        {
+          "application": 75.87593901861939,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 75.87593901861939,
           "cell": "F15"
-        }
-      ],
-      "units": "USD actual units; 100 shares",
-      "inputSha256": "946573aac003e857f08efa68eb37addc550af89f546a732466e83cbacacf379a"
-    },
-    {
-      "workbookSha256": "f3841fdf0974d9e0aa0e8dc65624a9ecccf175fb79ae6632ae16af1558b8a117",
-      "currency": "USD",
-      "case": "midyear",
-      "checks": [
+        },
         {
           "application": 1853.1668696711322,
-          "excel": 1853.1668696711322,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1853.1668696711322,
           "cell": "B16"
         },
         {
           "application": 1249.8735679510455,
-          "excel": 1249.8735679510457,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1249.8735679510455,
           "cell": "B17"
         },
         {
           "application": 1705.2986296336903,
-          "excel": 1705.2986296336903,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1705.2986296336903,
           "cell": "B18"
         },
         {
           "application": -200.0,
-          "excel": -200.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": -200.0,
           "cell": "B19"
         },
         {
           "application": 1505.2986296336903,
-          "excel": 1505.2986296336903,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1505.2986296336903,
           "cell": "B20"
         },
         {
           "application": 15.052986296336904,
-          "excel": 15.052986296336904,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 15.052986296336904,
           "cell": "B21"
         },
         {
-          "application": 1000.0,
-          "excel": 1000.0,
+          "application": 0.7329353030791603,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7329353030791603,
+          "cell": "B22"
+        },
+        {
+          "application": 9.26583434835566,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 9.26583434835566,
+          "cell": "B23"
+        },
+        {
+          "application": 0.65,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.65,
+          "cell": "B24"
+        },
+        {
+          "application": 115.76249999999999,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 115.76249999999999,
+          "cell": "B27"
+        },
+        {
+          "application": 0.3,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.3,
+          "cell": "B3"
+        },
+        {
+          "application": 9.530236631443918,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 9.530236631443918,
+          "cell": "C3"
+        },
+        {
+          "application": -0.5234881684278041,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.5234881684278041,
+          "cell": "D3"
+        },
+        {
+          "application": 0.5,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.5,
+          "cell": "B4"
+        },
+        {
+          "application": 15.052986296336904,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 15.052986296336904,
+          "cell": "C4"
+        },
+        {
+          "application": -0.24735068518315484,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.24735068518315484,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.2,
           "cell": "B5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 22.994243464034497,
           "difference": 0.0,
-          "cell": "B6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "B7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "B8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "B9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "B10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "B11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "B12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "B13"
-        },
-        {
-          "application": 0.9571822079501127,
-          "excel": 0.9571822079501127,
-          "difference": 0.0,
-          "cell": "B14"
-        },
-        {
-          "application": 107.68299839438768,
-          "excel": 107.68299839438768,
-          "difference": 0.0,
-          "cell": "B15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 22.994243464034497,
           "cell": "C5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 0.1497121732017248,
           "difference": 0.0,
-          "cell": "C6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "C7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "C8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "C9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "C10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "C11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "C12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "C13"
-        },
-        {
-          "application": 0.8769682132292024,
-          "excel": 0.8769682132292024,
-          "difference": 0.0,
-          "cell": "C14"
-        },
-        {
-          "application": 98.65892398828527,
-          "excel": 98.65892398828527,
-          "difference": 0.0,
-          "cell": "C15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.1497121732017248,
           "cell": "D5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 14.984412830408527,
           "difference": 0.0,
-          "cell": "D6"
+          "sheet": "Scenarios & Decision",
+          "excel": 14.984412830408527,
+          "cell": "B6"
         },
         {
-          "application": 30.0,
-          "excel": 30.0,
+          "application": 15.052986296336904,
           "difference": 0.0,
-          "cell": "D7"
+          "sheet": "Scenarios & Decision",
+          "excel": 15.052986296336904,
+          "cell": "B7"
         },
         {
-          "application": 170.0,
-          "excel": 170.0,
+          "application": 0.47619047619047616,
           "difference": 0.0,
-          "cell": "D8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "D9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "D10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "D11"
+          "sheet": "Scenarios & Decision",
+          "excel": 0.47619047619047616,
+          "cell": "B9"
         },
         {
           "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
           "excel": 0.0,
-          "difference": 0.0,
-          "cell": "D12"
+          "cell": "B10"
         },
         {
-          "application": 112.5,
-          "excel": 112.5,
+          "application": 200.0,
           "difference": 0.0,
-          "cell": "D13"
+          "sheet": "QoE",
+          "excel": 200.0,
+          "cell": "B2"
         },
         {
-          "application": 0.8034763294038404,
-          "excel": 0.8034763294038404,
+          "application": 25.0,
           "difference": 0.0,
-          "cell": "D14"
+          "sheet": "QoE",
+          "excel": 25.0,
+          "cell": "B3"
         },
         {
-          "application": 90.39108705793204,
-          "excel": 90.39108705793204,
+          "application": 225.0,
           "difference": 0.0,
-          "cell": "D15"
+          "sheet": "QoE",
+          "excel": 225.0,
+          "cell": "B4"
+        }
+      ],
+      "inputSha256": "bd432b74242fef665cff41dae6817321a8890ad960cb799d6f1da8d141f8af09",
+      "units": "USD actual units; 100 shares",
+      "editIsolation": {
+        "priceBefore": 15.052986296336904,
+        "priceAfter": 15.052986296336904,
+        "passed": true,
+        "cell": "B22"
+      },
+      "currency": "USD",
+      "mode": "FROZEN SNAPSHOT"
+    },
+    {
+      "workbookSha256": "3ac5f7a64edc5c45f24189945cd57fcc997eac72d8cf95daf417219c02f36980",
+      "case": "exit",
+      "checks": [
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 20.0,
+          "cell": "B10"
         },
         {
           "application": 1000.0,
-          "excel": 1000.0,
           "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1000.0,
+          "cell": "B21"
+        },
+        {
+          "application": 0.09146739130434783,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.09146739130434783,
+          "cell": "B22"
+        },
+        {
+          "application": 0.028999999999999998,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.028999999999999998,
+          "cell": "B23"
+        },
+        {
+          "application": 0.03,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.03,
+          "cell": "B24"
+        },
+        {
+          "application": 0.045,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.045,
+          "cell": "B25"
+        },
+        {
+          "application": 0.03,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.03,
+          "cell": "B26"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.25,
+          "cell": "B27"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 200.0,
+          "cell": "B28"
+        },
+        {
+          "application": 100.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 100.0,
+          "cell": "B29"
+        },
+        {
+          "application": 10.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 10.0,
+          "cell": "B30"
+        },
+        {
+          "application": 1.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1.0,
+          "cell": "B31"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.0,
+          "cell": "B33"
+        },
+        {
+          "application": 0.044,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.044,
+          "cell": "B34"
+        },
+        {
+          "application": 0.055,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.055,
+          "cell": "B35"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "B3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "C3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "D3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "E3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "F3"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "B4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "C4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "E4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "F4"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "B5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "C5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "D5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
           "cell": "E5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
-          "difference": 0.0,
-          "cell": "E6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "E7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "E8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "E9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "E10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "E11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "E12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "E13"
-        },
-        {
-          "application": 0.7361432286526247,
-          "excel": 0.7361432286526247,
-          "difference": 0.0,
-          "cell": "E14"
-        },
-        {
-          "application": 82.81611322342027,
-          "excel": 82.81611322342027,
-          "difference": 0.0,
-          "cell": "E15"
-        },
-        {
           "application": 1000.0,
-          "excel": 1000.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
           "cell": "F5"
         },
         {
           "application": 200.0,
-          "excel": 200.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "B6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "C6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "D6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "E6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
           "cell": "F6"
         },
         {
           "application": 30.0,
-          "excel": 30.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "B7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "C7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "D7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "E7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
           "cell": "F7"
         },
         {
           "application": 170.0,
-          "excel": 170.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "B8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "C8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "D8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "E8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
           "cell": "F8"
         },
         {
           "application": 42.5,
-          "excel": 42.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "B9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "C9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "D9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "E9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
           "cell": "F9"
         },
         {
           "application": 127.5,
-          "excel": 127.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "B10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "C10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "D10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "E10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
           "cell": "F10"
         },
         {
           "application": 45.0,
-          "excel": 45.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "B11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "C11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "D11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "E11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
           "cell": "F11"
         },
         {
           "application": 0.0,
-          "excel": 0.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "B12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "C12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "D12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "E12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
           "cell": "F12"
         },
         {
           "application": 112.5,
-          "excel": 112.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "B13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "C13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "D13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "E13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
           "cell": "F13"
         },
         {
+          "application": 0.9571822079501127,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.9571822079501127,
+          "cell": "B14"
+        },
+        {
+          "application": 0.8769682132292024,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.8769682132292024,
+          "cell": "C14"
+        },
+        {
+          "application": 0.8034763294038404,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.8034763294038404,
+          "cell": "D14"
+        },
+        {
+          "application": 0.7361432286526247,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7361432286526247,
+          "cell": "E14"
+        },
+        {
           "application": 0.6744527912766168,
-          "excel": 0.674452791276617,
-          "difference": 1.1102230246251565E-16,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.6744527912766168,
           "cell": "F14"
         },
         {
+          "application": 107.68299839438768,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 107.68299839438768,
+          "cell": "B15"
+        },
+        {
+          "application": 98.65892398828527,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 98.65892398828527,
+          "cell": "C15"
+        },
+        {
+          "application": 90.39108705793204,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 90.39108705793204,
+          "cell": "D15"
+        },
+        {
+          "application": 82.81611322342027,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 82.81611322342027,
+          "cell": "E15"
+        },
+        {
           "application": 75.87593901861939,
-          "excel": 75.8759390186194,
-          "difference": 1.4210854715202004E-14,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 75.87593901861939,
           "cell": "F15"
-        }
-      ],
-      "units": "USD actual units; 100 shares",
-      "inputSha256": "bd0c8e7863120110260482014f2ec1f0cbee19100b94df8917af9e0a698bc774"
-    },
-    {
-      "workbookSha256": "1a352de00b345988516fdcfc26537d43dfa145a4946790b45072ceab439a6cf6",
-      "currency": "USD",
-      "case": "exit",
-      "checks": [
+        },
         {
           "application": 2000.0,
-          "excel": 2000.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 2000.0,
           "cell": "B16"
         },
         {
           "application": 1291.148423824537,
-          "excel": 1291.1484238245373,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1291.148423824537,
           "cell": "B17"
         },
         {
           "application": 1746.5734855071819,
-          "excel": 1746.5734855071819,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1746.5734855071819,
           "cell": "B18"
         },
         {
           "application": -200.0,
-          "excel": -200.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": -200.0,
           "cell": "B19"
         },
         {
           "application": 1546.5734855071819,
-          "excel": 1546.5734855071819,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1546.5734855071819,
           "cell": "B20"
         },
         {
           "application": 15.465734855071819,
-          "excel": 15.465734855071819,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 15.465734855071819,
           "cell": "B21"
         },
         {
-          "application": 1000.0,
-          "excel": 1000.0,
+          "application": 0.739246550195742,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.739246550195742,
+          "cell": "B22"
+        },
+        {
+          "application": 10.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 10.0,
+          "cell": "B23"
+        },
+        {
+          "application": 0.65,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.65,
+          "cell": "B24"
+        },
+        {
+          "application": 0.3,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.3,
+          "cell": "B3"
+        },
+        {
+          "application": 11.980561342163025,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 11.980561342163025,
+          "cell": "C3"
+        },
+        {
+          "application": -0.40097193289184874,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.40097193289184874,
+          "cell": "D3"
+        },
+        {
+          "application": 0.5,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.5,
+          "cell": "B4"
+        },
+        {
+          "application": 15.465734855071819,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 15.465734855071819,
+          "cell": "C4"
+        },
+        {
+          "application": -0.226713257246409,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.226713257246409,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.2,
           "cell": "B5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 18.54635454956524,
           "difference": 0.0,
-          "cell": "B6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "B7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "B8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "B9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "B10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "B11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "B12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "B13"
-        },
-        {
-          "application": 0.9571822079501127,
-          "excel": 0.9571822079501127,
-          "difference": 0.0,
-          "cell": "B14"
-        },
-        {
-          "application": 107.68299839438768,
-          "excel": 107.68299839438768,
-          "difference": 0.0,
-          "cell": "B15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 18.54635454956524,
           "cell": "C5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": -0.07268227252173798,
           "difference": 0.0,
-          "cell": "C6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "C7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "C8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "C9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "C10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "C11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "C12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "C13"
-        },
-        {
-          "application": 0.8769682132292024,
-          "excel": 0.8769682132292024,
-          "difference": 0.0,
-          "cell": "C14"
-        },
-        {
-          "application": 98.65892398828527,
-          "excel": 98.65892398828527,
-          "difference": 0.0,
-          "cell": "C15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.07268227252173798,
           "cell": "D5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 15.036306740097865,
           "difference": 0.0,
-          "cell": "D6"
+          "sheet": "Scenarios & Decision",
+          "excel": 15.036306740097865,
+          "cell": "B6"
         },
         {
-          "application": 30.0,
-          "excel": 30.0,
+          "application": 15.465734855071819,
           "difference": 0.0,
-          "cell": "D7"
+          "sheet": "Scenarios & Decision",
+          "excel": 15.465734855071819,
+          "cell": "B7"
         },
         {
-          "application": 170.0,
-          "excel": 170.0,
+          "application": 0.47619047619047616,
           "difference": 0.0,
-          "cell": "D8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "D9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "D10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "D11"
+          "sheet": "Scenarios & Decision",
+          "excel": 0.47619047619047616,
+          "cell": "B9"
         },
         {
           "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
           "excel": 0.0,
-          "difference": 0.0,
-          "cell": "D12"
+          "cell": "B10"
         },
         {
-          "application": 112.5,
-          "excel": 112.5,
+          "application": 200.0,
           "difference": 0.0,
-          "cell": "D13"
+          "sheet": "QoE",
+          "excel": 200.0,
+          "cell": "B2"
         },
         {
-          "application": 0.8034763294038404,
-          "excel": 0.8034763294038404,
+          "application": 25.0,
           "difference": 0.0,
-          "cell": "D14"
+          "sheet": "QoE",
+          "excel": 25.0,
+          "cell": "B3"
         },
         {
-          "application": 90.39108705793204,
-          "excel": 90.39108705793204,
+          "application": 225.0,
           "difference": 0.0,
-          "cell": "D15"
+          "sheet": "QoE",
+          "excel": 225.0,
+          "cell": "B4"
+        }
+      ],
+      "inputSha256": "89e04992273ad592b5f232fe8a0ee073f61b8a02ce3a41b5df9e5e3ea54f4e3d",
+      "units": "USD actual units; 100 shares",
+      "editIsolation": {
+        "priceBefore": 15.465734855071819,
+        "priceAfter": 15.465734855071819,
+        "passed": true,
+        "cell": "B22"
+      },
+      "currency": "USD",
+      "mode": "FROZEN SNAPSHOT"
+    },
+    {
+      "workbookSha256": "c8098e01a203085ccc98b0cd2325cc6a12941deaca12105b774fe50a1a188927",
+      "case": "ratepath",
+      "checks": [
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 20.0,
+          "cell": "B10"
         },
         {
           "application": 1000.0,
-          "excel": 1000.0,
           "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1000.0,
+          "cell": "B21"
+        },
+        {
+          "application": 0.09146739130434783,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.09146739130434783,
+          "cell": "B22"
+        },
+        {
+          "application": 0.028999999999999998,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.028999999999999998,
+          "cell": "B23"
+        },
+        {
+          "application": 0.03,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.03,
+          "cell": "B24"
+        },
+        {
+          "application": 0.045,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.045,
+          "cell": "B25"
+        },
+        {
+          "application": 0.03,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.03,
+          "cell": "B26"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.25,
+          "cell": "B27"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 200.0,
+          "cell": "B28"
+        },
+        {
+          "application": 100.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 100.0,
+          "cell": "B29"
+        },
+        {
+          "application": 1.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1.0,
+          "cell": "B31"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.0,
+          "cell": "B33"
+        },
+        {
+          "application": 0.044,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.044,
+          "cell": "B34"
+        },
+        {
+          "application": 0.055,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.055,
+          "cell": "B35"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "B3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "C3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "D3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "E3"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "F3"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "B4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "C4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "E4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "F4"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "B5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "C5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
+          "cell": "D5"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
           "cell": "E5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
-          "difference": 0.0,
-          "cell": "E6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "E7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "E8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "E9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "E10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "E11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "E12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "E13"
-        },
-        {
-          "application": 0.7361432286526247,
-          "excel": 0.7361432286526247,
-          "difference": 0.0,
-          "cell": "E14"
-        },
-        {
-          "application": 82.81611322342027,
-          "excel": 82.81611322342027,
-          "difference": 0.0,
-          "cell": "E15"
-        },
-        {
           "application": 1000.0,
-          "excel": 1000.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1000.0,
           "cell": "F5"
         },
         {
           "application": 200.0,
-          "excel": 200.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "B6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "C6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "D6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
+          "cell": "E6"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 200.0,
           "cell": "F6"
         },
         {
           "application": 30.0,
-          "excel": 30.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "B7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "C7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "D7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "E7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
           "cell": "F7"
         },
         {
           "application": 170.0,
-          "excel": 170.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "B8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "C8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "D8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
+          "cell": "E8"
+        },
+        {
+          "application": 170.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 170.0,
           "cell": "F8"
         },
         {
           "application": 42.5,
-          "excel": 42.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "B9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "C9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "D9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
+          "cell": "E9"
+        },
+        {
+          "application": 42.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 42.5,
           "cell": "F9"
         },
         {
           "application": 127.5,
-          "excel": 127.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "B10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "C10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "D10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
+          "cell": "E10"
+        },
+        {
+          "application": 127.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 127.5,
           "cell": "F10"
         },
         {
           "application": 45.0,
-          "excel": 45.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "B11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "C11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "D11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "E11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
           "cell": "F11"
         },
         {
           "application": 0.0,
-          "excel": 0.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "B12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "C12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "D12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
+          "cell": "E12"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.0,
           "cell": "F12"
         },
         {
           "application": 112.5,
-          "excel": 112.5,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "B13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "C13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "D13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
+          "cell": "E13"
+        },
+        {
+          "application": 112.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 112.5,
           "cell": "F13"
         },
         {
-          "application": 0.6744527912766168,
-          "excel": 0.674452791276617,
-          "difference": 1.1102230246251565E-16,
+          "application": 0.9174311926605504,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.9174311926605504,
+          "cell": "B14"
+        },
+        {
+          "application": 0.8340109672442193,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.8340109672442193,
+          "cell": "C14"
+        },
+        {
+          "application": 0.7513148009015775,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7513148009015775,
+          "cell": "D14"
+        },
+        {
+          "application": 0.6707348746222401,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.6707348746222401,
+          "cell": "E14"
+        },
+        {
+          "application": 0.5934513280585586,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.5934513280585586,
           "cell": "F14"
         },
         {
-          "application": 75.87593901861939,
-          "excel": 75.8759390186194,
-          "difference": 1.4210854715202004E-14,
+          "application": 103.21100917431193,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 103.21100917431193,
+          "cell": "B15"
+        },
+        {
+          "application": 93.82623381497467,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 93.82623381497467,
+          "cell": "C15"
+        },
+        {
+          "application": 84.52291510142747,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 84.52291510142747,
+          "cell": "D15"
+        },
+        {
+          "application": 75.45767339500202,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 75.45767339500202,
+          "cell": "E15"
+        },
+        {
+          "application": 66.76327440658784,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 66.76327440658784,
           "cell": "F15"
-        }
-      ],
-      "units": "USD actual units; 100 shares",
-      "inputSha256": "4c32c00470318e5fb45c5b34560262a7dc4b75e66175546aed0def1863b7d1fd"
-    },
-    {
-      "workbookSha256": "5c08032f65fb25d48097ce42c12bfde7ab60b42de38868d4c01475093f7746b2",
-      "currency": "USD",
-      "case": "ratepath",
-      "checks": [
+        },
         {
           "application": 1853.1668696711322,
-          "excel": 1853.1668696711322,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1853.1668696711322,
           "cell": "B16"
         },
         {
           "application": 1196.3567414298668,
-          "excel": 1196.356741429867,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1196.3567414298668,
           "cell": "B17"
         },
         {
           "application": 1620.1378473221707,
-          "excel": 1620.137847322171,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1620.1378473221707,
           "cell": "B18"
         },
         {
           "application": -200.0,
-          "excel": -200.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": -200.0,
           "cell": "B19"
         },
         {
           "application": 1420.1378473221707,
-          "excel": 1420.137847322171,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1420.1378473221707,
           "cell": "B20"
         },
         {
           "application": 14.201378473221707,
-          "excel": 14.201378473221709,
-          "difference": 1.7763568394002505E-15,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 14.201378473221707,
           "cell": "B21"
         },
         {
-          "application": 1000.0,
-          "excel": 1000.0,
+          "application": 0.738428982081527,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.738428982081527,
+          "cell": "B22"
+        },
+        {
+          "application": 9.26583434835566,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 9.26583434835566,
+          "cell": "B23"
+        },
+        {
+          "application": 0.65,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.65,
+          "cell": "B24"
+        },
+        {
+          "application": 115.76249999999999,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 115.76249999999999,
+          "cell": "B27"
+        },
+        {
+          "application": 0.3,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.3,
+          "cell": "B3"
+        },
+        {
+          "application": 8.959516703180492,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 8.959516703180492,
+          "cell": "C3"
+        },
+        {
+          "application": -0.5520241648409754,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.5520241648409754,
+          "cell": "D3"
+        },
+        {
+          "application": 0.5,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.5,
+          "cell": "B4"
+        },
+        {
+          "application": 14.201378473221707,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 14.201378473221707,
+          "cell": "C4"
+        },
+        {
+          "application": -0.2899310763389147,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.2899310763389147,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.2,
           "cell": "B5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 21.771447701048206,
           "difference": 0.0,
-          "cell": "B6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "B7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "B8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "B9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "B10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "B11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "B12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "B13"
-        },
-        {
-          "application": 0.9174311926605504,
-          "excel": 0.9174311926605504,
-          "difference": 0.0,
-          "cell": "B14"
-        },
-        {
-          "application": 103.21100917431193,
-          "excel": 103.21100917431193,
-          "difference": 0.0,
-          "cell": "B15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 21.771447701048206,
           "cell": "C5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 0.08857238505241027,
           "difference": 0.0,
-          "cell": "C6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "C7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "C8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "C9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "C10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "C11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "C12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "C13"
-        },
-        {
-          "application": 0.8340109672442193,
-          "excel": 0.8340109672442193,
-          "difference": 0.0,
-          "cell": "C14"
-        },
-        {
-          "application": 93.82623381497467,
-          "excel": 93.82623381497467,
-          "difference": 0.0,
-          "cell": "C15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.08857238505241027,
           "cell": "D5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 14.142833787774642,
           "difference": 0.0,
-          "cell": "D6"
+          "sheet": "Scenarios & Decision",
+          "excel": 14.142833787774642,
+          "cell": "B6"
         },
         {
-          "application": 30.0,
-          "excel": 30.0,
+          "application": 14.201378473221707,
           "difference": 0.0,
-          "cell": "D7"
+          "sheet": "Scenarios & Decision",
+          "excel": 14.201378473221707,
+          "cell": "B7"
         },
         {
-          "application": 170.0,
-          "excel": 170.0,
+          "application": 0.47619047619047616,
           "difference": 0.0,
-          "cell": "D8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "D9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "D10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "D11"
+          "sheet": "Scenarios & Decision",
+          "excel": 0.47619047619047616,
+          "cell": "B9"
         },
         {
           "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
           "excel": 0.0,
-          "difference": 0.0,
-          "cell": "D12"
+          "cell": "B10"
         },
         {
-          "application": 112.5,
-          "excel": 112.5,
+          "application": 200.0,
           "difference": 0.0,
-          "cell": "D13"
+          "sheet": "QoE",
+          "excel": 200.0,
+          "cell": "B2"
         },
         {
-          "application": 0.7513148009015775,
-          "excel": 0.7513148009015775,
+          "application": 25.0,
           "difference": 0.0,
-          "cell": "D14"
+          "sheet": "QoE",
+          "excel": 25.0,
+          "cell": "B3"
         },
         {
-          "application": 84.52291510142747,
-          "excel": 84.52291510142747,
+          "application": 225.0,
           "difference": 0.0,
-          "cell": "D15"
+          "sheet": "QoE",
+          "excel": 225.0,
+          "cell": "B4"
+        }
+      ],
+      "inputSha256": "bcfe36e03a865d1d879c9e0a1241478f72214573fe8e1f92113a2b599c99243e",
+      "units": "USD actual units; 100 shares",
+      "editIsolation": {
+        "priceBefore": 14.201378473221707,
+        "priceAfter": 14.201378473221707,
+        "passed": true,
+        "cell": "B22"
+      },
+      "currency": "USD",
+      "mode": "FROZEN SNAPSHOT"
+    },
+    {
+      "workbookSha256": "d40c41158a20cc6363150847db7496b4413d5c8247c3929484fc7ac56cba2cd4",
+      "case": "linked",
+      "checks": [
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 20.0,
+          "cell": "B10"
         },
         {
           "application": 1000.0,
-          "excel": 1000.0,
           "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1000.0,
+          "cell": "B21"
+        },
+        {
+          "application": 0.09146739130434783,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.09146739130434783,
+          "cell": "B22"
+        },
+        {
+          "application": 0.028999999999999998,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.028999999999999998,
+          "cell": "B23"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.0,
+          "cell": "B24"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.0,
+          "cell": "B25"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.0,
+          "cell": "B26"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.25,
+          "cell": "B27"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 200.0,
+          "cell": "B28"
+        },
+        {
+          "application": 100.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 100.0,
+          "cell": "B29"
+        },
+        {
+          "application": 1.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 1.0,
+          "cell": "B31"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.0,
+          "cell": "B33"
+        },
+        {
+          "application": 0.044,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.044,
+          "cell": "B34"
+        },
+        {
+          "application": 0.055,
+          "difference": 0.0,
+          "sheet": "Assumptions",
+          "excel": 0.055,
+          "cell": "B35"
+        },
+        {
+          "application": 0.050000000000000044,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.050000000000000044,
+          "cell": "B3"
+        },
+        {
+          "application": 0.050000000000000044,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.050000000000000044,
+          "cell": "C3"
+        },
+        {
+          "application": 0.050000000000000044,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.050000000000000044,
+          "cell": "D3"
+        },
+        {
+          "application": 0.050000000000000044,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.050000000000000044,
+          "cell": "E3"
+        },
+        {
+          "application": 0.050000000000000044,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.050000000000000044,
+          "cell": "F3"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "B4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "C4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "E4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.2,
+          "cell": "F4"
+        },
+        {
+          "application": 1050.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1050.0,
+          "cell": "B5"
+        },
+        {
+          "application": 1102.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1102.5,
+          "cell": "C5"
+        },
+        {
+          "application": 1157.625,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1157.625,
+          "cell": "D5"
+        },
+        {
+          "application": 1215.5062500000001,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1215.5062500000001,
           "cell": "E5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 1276.2815625000003,
           "difference": 0.0,
-          "cell": "E6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "E7"
-        },
-        {
-          "application": 170.0,
-          "excel": 170.0,
-          "difference": 0.0,
-          "cell": "E8"
-        },
-        {
-          "application": 42.5,
-          "excel": 42.5,
-          "difference": 0.0,
-          "cell": "E9"
-        },
-        {
-          "application": 127.5,
-          "excel": 127.5,
-          "difference": 0.0,
-          "cell": "E10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "E11"
-        },
-        {
-          "application": 0.0,
-          "excel": 0.0,
-          "difference": 0.0,
-          "cell": "E12"
-        },
-        {
-          "application": 112.5,
-          "excel": 112.5,
-          "difference": 0.0,
-          "cell": "E13"
-        },
-        {
-          "application": 0.6707348746222401,
-          "excel": 0.67073487462224,
-          "difference": -1.1102230246251565E-16,
-          "cell": "E14"
-        },
-        {
-          "application": 75.45767339500202,
-          "excel": 75.457673395002,
-          "difference": -1.4210854715202004E-14,
-          "cell": "E15"
-        },
-        {
-          "application": 1000.0,
-          "excel": 1000.0,
-          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1276.2815625000003,
           "cell": "F5"
         },
         {
-          "application": 200.0,
-          "excel": 200.0,
+          "application": 210.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 210.0,
+          "cell": "B6"
+        },
+        {
+          "application": 220.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 220.5,
+          "cell": "C6"
+        },
+        {
+          "application": 231.525,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 231.525,
+          "cell": "D6"
+        },
+        {
+          "application": 243.10125000000005,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 243.10125000000005,
+          "cell": "E6"
+        },
+        {
+          "application": 255.25631250000006,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 255.25631250000006,
           "cell": "F6"
         },
         {
           "application": 30.0,
-          "excel": 30.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "B7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "C7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "D7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
+          "cell": "E7"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 30.0,
           "cell": "F7"
         },
         {
-          "application": 170.0,
-          "excel": 170.0,
+          "application": 180.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 180.0,
+          "cell": "B8"
+        },
+        {
+          "application": 190.5,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 190.5,
+          "cell": "C8"
+        },
+        {
+          "application": 201.525,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 201.525,
+          "cell": "D8"
+        },
+        {
+          "application": 213.10125000000005,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 213.10125000000005,
+          "cell": "E8"
+        },
+        {
+          "application": 225.25631250000006,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 225.25631250000006,
           "cell": "F8"
         },
         {
-          "application": 42.5,
-          "excel": 42.5,
+          "application": 45.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "B9"
+        },
+        {
+          "application": 47.625,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 47.625,
+          "cell": "C9"
+        },
+        {
+          "application": 50.381249999999994,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 50.381249999999994,
+          "cell": "D9"
+        },
+        {
+          "application": 53.27531250000004,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 53.27531250000004,
+          "cell": "E9"
+        },
+        {
+          "application": 56.31407812500001,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 56.31407812500001,
           "cell": "F9"
         },
         {
-          "application": 127.5,
-          "excel": 127.5,
+          "application": 135.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 135.0,
+          "cell": "B10"
+        },
+        {
+          "application": 142.875,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 142.875,
+          "cell": "C10"
+        },
+        {
+          "application": 151.14375,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 151.14375,
+          "cell": "D10"
+        },
+        {
+          "application": 159.8259375,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 159.8259375,
+          "cell": "E10"
+        },
+        {
+          "application": 168.94223437500006,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 168.94223437500006,
           "cell": "F10"
         },
         {
           "application": 45.0,
-          "excel": 45.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "B11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "C11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "D11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
+          "cell": "E11"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 45.0,
           "cell": "F11"
         },
         {
-          "application": 0.0,
-          "excel": 0.0,
+          "application": 5.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 5.0,
+          "cell": "B12"
+        },
+        {
+          "application": 5.25,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 5.25,
+          "cell": "C12"
+        },
+        {
+          "application": 5.512500000000003,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 5.512500000000003,
+          "cell": "D12"
+        },
+        {
+          "application": 5.788124999999994,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 5.788124999999994,
+          "cell": "E12"
+        },
+        {
+          "application": 6.077531250000021,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 6.077531250000021,
           "cell": "F12"
         },
         {
-          "application": 112.5,
-          "excel": 112.5,
+          "application": 115.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 115.0,
+          "cell": "B13"
+        },
+        {
+          "application": 122.625,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 122.625,
+          "cell": "C13"
+        },
+        {
+          "application": 130.63125000000002,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 130.63125000000002,
+          "cell": "D13"
+        },
+        {
+          "application": 139.03781250000003,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 139.03781250000003,
+          "cell": "E13"
+        },
+        {
+          "application": 147.86470312500003,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 147.86470312500003,
           "cell": "F13"
         },
         {
-          "application": 0.5934513280585586,
-          "excel": 0.5934513280585586,
+          "application": 0.9161977792162526,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.9161977792162526,
+          "cell": "B14"
+        },
+        {
+          "application": 0.8394183706407932,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.8394183706407932,
+          "cell": "C14"
+        },
+        {
+          "application": 0.7690732470144198,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7690732470144198,
+          "cell": "D14"
+        },
+        {
+          "application": 0.7046232009692439,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7046232009692439,
+          "cell": "E14"
+        },
+        {
+          "application": 0.6455742119122685,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.6455742119122685,
           "cell": "F14"
         },
         {
-          "application": 66.76327440658784,
-          "excel": 66.76327440658784,
+          "application": 105.36274460986904,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 105.36274460986904,
+          "cell": "B15"
+        },
+        {
+          "application": 102.93367769982726,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 102.93367769982726,
+          "cell": "C15"
+        },
+        {
+          "application": 100.46499959905245,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 100.46499959905245,
+          "cell": "D15"
+        },
+        {
+          "application": 97.96926849951157,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 97.96926849951157,
+          "cell": "E15"
+        },
+        {
+          "application": 95.45763918956344,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 95.45763918956344,
           "cell": "F15"
-        }
-      ],
-      "units": "USD actual units; 100 shares",
-      "inputSha256": "850620729dfd052a7b861025f7584db8bbf1fc3066233f6da0bc7bf5ee23402d"
-    },
-    {
-      "workbookSha256": "951ce61cc715699fe36b91923c9ce29a4caf017157de08c64a9f9c6dfa13748a",
-      "currency": "USD",
-      "case": "linked",
-      "checks": [
+        },
         {
           "application": 2435.71528022229,
-          "excel": 2435.71528022229,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 2435.71528022229,
           "cell": "B16"
         },
         {
           "application": 1572.434972472175,
-          "excel": 1572.4349724721753,
-          "difference": 2.2737367544323206E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1572.434972472175,
           "cell": "B17"
         },
         {
           "application": 2074.6233020699988,
-          "excel": 2074.623302069999,
-          "difference": 4.547473508864641E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 2074.6233020699988,
           "cell": "B18"
         },
         {
           "application": -200.0,
-          "excel": -200.0,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": -200.0,
           "cell": "B19"
         },
         {
           "application": 1874.6233020699988,
-          "excel": 1874.6233020699992,
-          "difference": 4.547473508864641E-13,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 1874.6233020699988,
           "cell": "B20"
         },
         {
           "application": 18.74623302069999,
-          "excel": 18.746233020699993,
-          "difference": 3.552713678800501E-15,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 18.74623302069999,
           "cell": "B21"
         },
         {
-          "application": 1050.0,
-          "excel": 1050.0,
+          "application": 0.7579375836101162,
           "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.7579375836101162,
+          "cell": "B22"
+        },
+        {
+          "application": 9.542233280606094,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 9.542233280606094,
+          "cell": "B23"
+        },
+        {
+          "application": 0.65,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 0.65,
+          "cell": "B24"
+        },
+        {
+          "application": 152.152779515625,
+          "difference": 0.0,
+          "sheet": "DCF",
+          "excel": 152.152779515625,
+          "cell": "B27"
+        },
+        {
+          "application": 0.3,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.3,
+          "cell": "B3"
+        },
+        {
+          "application": 11.793535274043347,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 11.793535274043347,
+          "cell": "C3"
+        },
+        {
+          "application": -0.4103232362978326,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.4103232362978326,
+          "cell": "D3"
+        },
+        {
+          "application": 0.5,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.5,
+          "cell": "B4"
+        },
+        {
+          "application": 18.74623302069999,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 18.74623302069999,
+          "cell": "C4"
+        },
+        {
+          "application": -0.06268834896500053,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": -0.06268834896500053,
+          "cell": "D4"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.2,
           "cell": "B5"
         },
         {
-          "application": 210.0,
-          "excel": 210.0,
+          "application": 28.68557694830258,
           "difference": 0.0,
-          "cell": "B6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "B7"
-        },
-        {
-          "application": 180.0,
-          "excel": 180.0,
-          "difference": 0.0,
-          "cell": "B8"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "B9"
-        },
-        {
-          "application": 135.0,
-          "excel": 135.0,
-          "difference": 0.0,
-          "cell": "B10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "B11"
-        },
-        {
-          "application": 5.0,
-          "excel": 5.0,
-          "difference": 0.0,
-          "cell": "B12"
-        },
-        {
-          "application": 115.0,
-          "excel": 115.0,
-          "difference": 0.0,
-          "cell": "B13"
-        },
-        {
-          "application": 0.9161977792162526,
-          "excel": 0.9161977792162526,
-          "difference": 0.0,
-          "cell": "B14"
-        },
-        {
-          "application": 105.36274460986904,
-          "excel": 105.36274460986904,
-          "difference": 0.0,
-          "cell": "B15"
-        },
-        {
-          "application": 1102.5,
-          "excel": 1102.5,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 28.68557694830258,
           "cell": "C5"
         },
         {
-          "application": 220.5,
-          "excel": 220.5,
+          "application": 0.4342788474151289,
           "difference": 0.0,
-          "cell": "C6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "C7"
-        },
-        {
-          "application": 190.5,
-          "excel": 190.5,
-          "difference": 0.0,
-          "cell": "C8"
-        },
-        {
-          "application": 47.625,
-          "excel": 47.625,
-          "difference": 0.0,
-          "cell": "C9"
-        },
-        {
-          "application": 142.875,
-          "excel": 142.875,
-          "difference": 0.0,
-          "cell": "C10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "C11"
-        },
-        {
-          "application": 5.25,
-          "excel": 5.25,
-          "difference": 0.0,
-          "cell": "C12"
-        },
-        {
-          "application": 122.625,
-          "excel": 122.625,
-          "difference": 0.0,
-          "cell": "C13"
-        },
-        {
-          "application": 0.8394183706407932,
-          "excel": 0.8394183706407932,
-          "difference": 0.0,
-          "cell": "C14"
-        },
-        {
-          "application": 102.93367769982726,
-          "excel": 102.93367769982726,
-          "difference": 0.0,
-          "cell": "C15"
-        },
-        {
-          "application": 1157.625,
-          "excel": 1157.625,
-          "difference": 0.0,
+          "sheet": "Scenarios & Decision",
+          "excel": 0.4342788474151289,
           "cell": "D5"
         },
         {
-          "application": 231.525,
-          "excel": 231.525,
+          "application": 18.648292482223514,
           "difference": 0.0,
-          "cell": "D6"
+          "sheet": "Scenarios & Decision",
+          "excel": 18.648292482223514,
+          "cell": "B6"
         },
         {
-          "application": 30.0,
-          "excel": 30.0,
+          "application": 18.74623302069999,
           "difference": 0.0,
-          "cell": "D7"
+          "sheet": "Scenarios & Decision",
+          "excel": 18.74623302069999,
+          "cell": "B7"
         },
         {
-          "application": 201.525,
-          "excel": 201.525,
+          "application": 0.47619047619047616,
           "difference": 0.0,
-          "cell": "D8"
+          "sheet": "Scenarios & Decision",
+          "excel": 0.47619047619047616,
+          "cell": "B9"
         },
         {
-          "application": 50.381249999999994,
-          "excel": 50.381249999999994,
+          "application": 0.0,
           "difference": 0.0,
-          "cell": "D9"
+          "sheet": "Scenarios & Decision",
+          "excel": 0.0,
+          "cell": "B10"
         },
         {
-          "application": 151.14375,
-          "excel": 151.14375,
+          "application": 200.0,
           "difference": 0.0,
-          "cell": "D10"
+          "sheet": "QoE",
+          "excel": 200.0,
+          "cell": "B2"
         },
         {
-          "application": 45.0,
-          "excel": 45.0,
+          "application": 25.0,
           "difference": 0.0,
-          "cell": "D11"
+          "sheet": "QoE",
+          "excel": 25.0,
+          "cell": "B3"
         },
         {
-          "application": 5.512500000000003,
-          "excel": 5.512500000000003,
+          "application": 225.0,
           "difference": 0.0,
-          "cell": "D12"
+          "sheet": "QoE",
+          "excel": 225.0,
+          "cell": "B4"
         },
         {
-          "application": 130.63125000000002,
-          "excel": 130.63125000000002,
+          "application": 1.0,
           "difference": 0.0,
-          "cell": "D13"
+          "sheet": "Linked Statements",
+          "excel": 1.0,
+          "cell": "B5"
         },
         {
-          "application": 0.7690732470144198,
-          "excel": 0.7690732470144199,
-          "difference": 1.1102230246251565E-16,
-          "cell": "D14"
-        },
-        {
-          "application": 100.46499959905245,
-          "excel": 100.46499959905246,
-          "difference": 1.4210854715202004E-14,
-          "cell": "D15"
-        },
-        {
-          "application": 1215.5062500000001,
-          "excel": 1215.5062500000001,
+          "application": 2.0,
           "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 2.0,
+          "cell": "C5"
+        },
+        {
+          "application": 3.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 3.0,
+          "cell": "D5"
+        },
+        {
+          "application": 4.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 4.0,
           "cell": "E5"
         },
         {
-          "application": 243.10125000000005,
-          "excel": 243.10125000000005,
+          "application": 5.0,
           "difference": 0.0,
-          "cell": "E6"
-        },
-        {
-          "application": 30.0,
-          "excel": 30.0,
-          "difference": 0.0,
-          "cell": "E7"
-        },
-        {
-          "application": 213.10125000000005,
-          "excel": 213.10125000000005,
-          "difference": 0.0,
-          "cell": "E8"
-        },
-        {
-          "application": 53.27531250000004,
-          "excel": 53.27531250000004,
-          "difference": 0.0,
-          "cell": "E9"
-        },
-        {
-          "application": 159.8259375,
-          "excel": 159.8259375,
-          "difference": 0.0,
-          "cell": "E10"
-        },
-        {
-          "application": 45.0,
-          "excel": 45.0,
-          "difference": 0.0,
-          "cell": "E11"
-        },
-        {
-          "application": 5.788124999999994,
-          "excel": 5.788124999999994,
-          "difference": 0.0,
-          "cell": "E12"
-        },
-        {
-          "application": 139.03781250000003,
-          "excel": 139.03781250000003,
-          "difference": 0.0,
-          "cell": "E13"
-        },
-        {
-          "application": 0.7046232009692439,
-          "excel": 0.704623200969244,
-          "difference": 1.1102230246251565E-16,
-          "cell": "E14"
-        },
-        {
-          "application": 97.96926849951157,
-          "excel": 97.96926849951159,
-          "difference": 1.4210854715202004E-14,
-          "cell": "E15"
-        },
-        {
-          "application": 1276.2815625000003,
-          "excel": 1276.2815625000003,
-          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 5.0,
           "cell": "F5"
         },
         {
-          "application": 255.25631250000006,
-          "excel": 255.25631250000006,
+          "application": 365.0,
           "difference": 0.0,
-          "cell": "F6"
+          "sheet": "Linked Statements",
+          "excel": 365.0,
+          "cell": "B7"
         },
         {
-          "application": 30.0,
-          "excel": 30.0,
+          "application": 365.0,
           "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 365.0,
+          "cell": "C7"
+        },
+        {
+          "application": 365.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 365.0,
+          "cell": "D7"
+        },
+        {
+          "application": 365.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 365.0,
+          "cell": "E7"
+        },
+        {
+          "application": 365.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 365.0,
           "cell": "F7"
         },
         {
-          "application": 225.25631250000006,
-          "excel": 225.25631250000006,
+          "application": 1050.0,
           "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 1050.0,
+          "cell": "B8"
+        },
+        {
+          "application": 1102.5,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 1102.5,
+          "cell": "C8"
+        },
+        {
+          "application": 1157.625,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 1157.625,
+          "cell": "D8"
+        },
+        {
+          "application": 1215.5062500000001,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 1215.5062500000001,
+          "cell": "E8"
+        },
+        {
+          "application": 1276.2815625000003,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 1276.2815625000003,
           "cell": "F8"
         },
         {
-          "application": 56.31407812500001,
-          "excel": 56.31407812500001,
+          "application": 630.0,
           "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 630.0,
+          "cell": "B9"
+        },
+        {
+          "application": 661.5,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 661.5,
+          "cell": "C9"
+        },
+        {
+          "application": 694.5749999999999,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 694.5749999999999,
+          "cell": "D9"
+        },
+        {
+          "application": 729.30375,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 729.30375,
+          "cell": "E9"
+        },
+        {
+          "application": 765.7689375000001,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 765.7689375000001,
           "cell": "F9"
         },
         {
-          "application": 168.94223437500006,
-          "excel": 168.94223437500006,
+          "application": 210.0,
           "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 210.0,
+          "cell": "B10"
+        },
+        {
+          "application": 220.5,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 220.5,
+          "cell": "C10"
+        },
+        {
+          "application": 231.525,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 231.525,
+          "cell": "D10"
+        },
+        {
+          "application": 243.10125000000005,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 243.10125000000005,
+          "cell": "E10"
+        },
+        {
+          "application": 255.25631250000006,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 255.25631250000006,
           "cell": "F10"
         },
         {
-          "application": 45.0,
-          "excel": 45.0,
+          "application": 30.0,
           "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 30.0,
+          "cell": "B11"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 30.0,
+          "cell": "C11"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 30.0,
+          "cell": "D11"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 30.0,
+          "cell": "E11"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 30.0,
           "cell": "F11"
         },
         {
-          "application": 6.077531250000021,
-          "excel": 6.077531250000021,
+          "application": 45.0,
           "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 45.0,
+          "cell": "B12"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 45.0,
+          "cell": "C12"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 45.0,
+          "cell": "D12"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 45.0,
+          "cell": "E12"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 45.0,
           "cell": "F12"
         },
         {
-          "application": 147.86470312500003,
-          "excel": 147.86470312500003,
+          "application": 180.0,
           "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 180.0,
+          "cell": "B13"
+        },
+        {
+          "application": 190.5,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 190.5,
+          "cell": "C13"
+        },
+        {
+          "application": 201.525,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 201.525,
+          "cell": "D13"
+        },
+        {
+          "application": 213.10125000000005,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 213.10125000000005,
+          "cell": "E13"
+        },
+        {
+          "application": 225.25631250000006,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 225.25631250000006,
           "cell": "F13"
         },
         {
-          "application": 0.6455742119122685,
-          "excel": 0.6455742119122686,
-          "difference": 1.1102230246251565E-16,
+          "application": 24.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 24.0,
+          "cell": "B14"
+        },
+        {
+          "application": 22.400000000000002,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 22.400000000000002,
+          "cell": "C14"
+        },
+        {
+          "application": 20.8,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.8,
+          "cell": "D14"
+        },
+        {
+          "application": 19.2,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 19.2,
+          "cell": "E14"
+        },
+        {
+          "application": 17.6,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 17.6,
           "cell": "F14"
         },
         {
-          "application": 95.45763918956344,
-          "excel": 95.45763918956345,
-          "difference": 1.4210854715202004E-14,
+          "application": 39.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 39.0,
+          "cell": "B15"
+        },
+        {
+          "application": 42.025,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 42.025,
+          "cell": "C15"
+        },
+        {
+          "application": 45.18125,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 45.18125,
+          "cell": "D15"
+        },
+        {
+          "application": 48.475312500000015,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 48.475312500000015,
+          "cell": "E15"
+        },
+        {
+          "application": 51.91407812500002,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 51.91407812500002,
           "cell": "F15"
+        },
+        {
+          "application": 117.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 117.0,
+          "cell": "B16"
+        },
+        {
+          "application": 126.07499999999999,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 126.07499999999999,
+          "cell": "C16"
+        },
+        {
+          "application": 135.54375,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 135.54375,
+          "cell": "D16"
+        },
+        {
+          "application": 145.42593750000003,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 145.42593750000003,
+          "cell": "E16"
+        },
+        {
+          "application": 155.74223437500007,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 155.74223437500007,
+          "cell": "F16"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "B17"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "C17"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "D17"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "E17"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "F17"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "B18"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "C18"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "D18"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "E18"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "F18"
+        },
+        {
+          "application": 5.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 5.0,
+          "cell": "B19"
+        },
+        {
+          "application": 5.25,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 5.25,
+          "cell": "C19"
+        },
+        {
+          "application": 5.512500000000003,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 5.512500000000003,
+          "cell": "D19"
+        },
+        {
+          "application": 5.788124999999994,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 5.788124999999994,
+          "cell": "E19"
+        },
+        {
+          "application": 6.077531250000021,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 6.077531250000021,
+          "cell": "F19"
+        },
+        {
+          "application": 142.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 142.0,
+          "cell": "B20"
+        },
+        {
+          "application": 150.825,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 150.825,
+          "cell": "C20"
+        },
+        {
+          "application": 160.03125,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 160.03125,
+          "cell": "D20"
+        },
+        {
+          "application": 169.63781250000005,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 169.63781250000005,
+          "cell": "E20"
+        },
+        {
+          "application": 179.66470312500005,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 179.66470312500005,
+          "cell": "F20"
+        },
+        {
+          "application": -45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -45.0,
+          "cell": "B21"
+        },
+        {
+          "application": -45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -45.0,
+          "cell": "C21"
+        },
+        {
+          "application": -45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -45.0,
+          "cell": "D21"
+        },
+        {
+          "application": -45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -45.0,
+          "cell": "E21"
+        },
+        {
+          "application": -45.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -45.0,
+          "cell": "F21"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -20.0,
+          "cell": "B22"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -20.0,
+          "cell": "C22"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -20.0,
+          "cell": "D22"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -20.0,
+          "cell": "E22"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": -20.0,
+          "cell": "F22"
+        },
+        {
+          "application": 115.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 115.0,
+          "cell": "B23"
+        },
+        {
+          "application": 122.625,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 122.625,
+          "cell": "C23"
+        },
+        {
+          "application": 130.63125000000002,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 130.63125000000002,
+          "cell": "D23"
+        },
+        {
+          "application": 139.03781250000003,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 139.03781250000003,
+          "cell": "E23"
+        },
+        {
+          "application": 147.86470312500003,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 147.86470312500003,
+          "cell": "F23"
+        },
+        {
+          "application": 177.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 177.0,
+          "cell": "B24"
+        },
+        {
+          "application": 262.825,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 262.825,
+          "cell": "C24"
+        },
+        {
+          "application": 357.85625,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 357.85625,
+          "cell": "D24"
+        },
+        {
+          "application": 462.49406250000004,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 462.49406250000004,
+          "cell": "E24"
+        },
+        {
+          "application": 577.1587656250001,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 577.1587656250001,
+          "cell": "F24"
+        },
+        {
+          "application": 105.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 105.0,
+          "cell": "B25"
+        },
+        {
+          "application": 110.25,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 110.25,
+          "cell": "C25"
+        },
+        {
+          "application": 115.7625,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 115.7625,
+          "cell": "D25"
+        },
+        {
+          "application": 121.55062500000001,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 121.55062500000001,
+          "cell": "E25"
+        },
+        {
+          "application": 127.62815625000002,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 127.62815625000002,
+          "cell": "F25"
+        },
+        {
+          "application": 63.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 63.0,
+          "cell": "B26"
+        },
+        {
+          "application": 66.15,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 66.15,
+          "cell": "C26"
+        },
+        {
+          "application": 69.4575,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 69.4575,
+          "cell": "D26"
+        },
+        {
+          "application": 72.930375,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 72.930375,
+          "cell": "E26"
+        },
+        {
+          "application": 76.57689375000001,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 76.57689375000001,
+          "cell": "F26"
+        },
+        {
+          "application": 63.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 63.0,
+          "cell": "B27"
+        },
+        {
+          "application": 66.15,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 66.15,
+          "cell": "C27"
+        },
+        {
+          "application": 69.4575,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 69.4575,
+          "cell": "D27"
+        },
+        {
+          "application": 72.930375,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 72.930375,
+          "cell": "E27"
+        },
+        {
+          "application": 76.57689375000001,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 76.57689375000001,
+          "cell": "F27"
+        },
+        {
+          "application": 515.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 515.0,
+          "cell": "B28"
+        },
+        {
+          "application": 530.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 530.0,
+          "cell": "C28"
+        },
+        {
+          "application": 545.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 545.0,
+          "cell": "D28"
+        },
+        {
+          "application": 560.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 560.0,
+          "cell": "E28"
+        },
+        {
+          "application": 575.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 575.0,
+          "cell": "F28"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "B29"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "C29"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "D29"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "E29"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "F29"
+        },
+        {
+          "application": 280.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 280.0,
+          "cell": "B30"
+        },
+        {
+          "application": 260.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 260.0,
+          "cell": "C30"
+        },
+        {
+          "application": 240.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 240.0,
+          "cell": "D30"
+        },
+        {
+          "application": 220.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 220.0,
+          "cell": "E30"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 200.0,
+          "cell": "F30"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "B31"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "C31"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "D31"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "E31"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "F31"
+        },
+        {
+          "application": 517.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 517.0,
+          "cell": "B32"
+        },
+        {
+          "application": 643.075,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 643.075,
+          "cell": "C32"
+        },
+        {
+          "application": 778.6187500000001,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 778.6187500000001,
+          "cell": "D32"
+        },
+        {
+          "application": 924.0446875000001,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 924.0446875000001,
+          "cell": "E32"
+        },
+        {
+          "application": 1079.7869218750002,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 1079.7869218750002,
+          "cell": "F32"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "B33"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "C33"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "D33"
+        },
+        {
+          "application": 1.1368683772161603E-13,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 1.1368683772161603E-13,
+          "cell": "E33"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "F33"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "B34"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "C34"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "D34"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 0.0,
+          "cell": "E34"
+        },
+        {
+          "application": 2.842170943040401E-14,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 2.842170943040401E-14,
+          "cell": "F34"
+        },
+        {
+          "application": 1000.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 1000.0,
+          "cell": "B37"
+        },
+        {
+          "application": 100.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 100.0,
+          "cell": "B38"
+        },
+        {
+          "application": 100.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 100.0,
+          "cell": "B39"
+        },
+        {
+          "application": 80.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 80.0,
+          "cell": "B40"
+        },
+        {
+          "application": 500.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 500.0,
+          "cell": "B41"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "B42"
+        },
+        {
+          "application": 80.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 80.0,
+          "cell": "B43"
+        },
+        {
+          "application": 300.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 300.0,
+          "cell": "B44"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 20.0,
+          "cell": "B45"
+        },
+        {
+          "application": 400.0,
+          "difference": 0.0,
+          "sheet": "Linked Statements",
+          "excel": 400.0,
+          "cell": "B46"
+        },
+        {
+          "application": 280.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 280.0,
+          "cell": "B6"
+        },
+        {
+          "application": 24.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 24.0,
+          "cell": "B7"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": -20.0,
+          "cell": "B8"
+        },
+        {
+          "application": 260.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 260.0,
+          "cell": "B9"
+        },
+        {
+          "application": 22.400000000000002,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 22.400000000000002,
+          "cell": "B10"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": -20.0,
+          "cell": "B11"
+        },
+        {
+          "application": 240.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 240.0,
+          "cell": "B12"
+        },
+        {
+          "application": 20.8,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 20.8,
+          "cell": "B13"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": -20.0,
+          "cell": "B14"
+        },
+        {
+          "application": 220.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 220.0,
+          "cell": "B15"
+        },
+        {
+          "application": 19.2,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 19.2,
+          "cell": "B16"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": -20.0,
+          "cell": "B17"
+        },
+        {
+          "application": 200.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 200.0,
+          "cell": "B18"
+        },
+        {
+          "application": 17.6,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 17.6,
+          "cell": "B19"
+        },
+        {
+          "application": -20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": -20.0,
+          "cell": "B20"
+        },
+        {
+          "application": 0.05,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.05,
+          "cell": "B23"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.2,
+          "cell": "B24"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 30.0,
+          "cell": "B25"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 45.0,
+          "cell": "B26"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B27"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B28"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B29"
+        },
+        {
+          "application": 0.6,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.6,
+          "cell": "B30"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.25,
+          "cell": "B31"
+        },
+        {
+          "application": 0.08,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.08,
+          "cell": "B32"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B33"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 20.0,
+          "cell": "B34"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B35"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B36"
+        },
+        {
+          "application": 0.05,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.05,
+          "cell": "B37"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.2,
+          "cell": "B38"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 30.0,
+          "cell": "B39"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 45.0,
+          "cell": "B40"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B41"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B42"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B43"
+        },
+        {
+          "application": 0.6,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.6,
+          "cell": "B44"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.25,
+          "cell": "B45"
+        },
+        {
+          "application": 0.08,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.08,
+          "cell": "B46"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B47"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 20.0,
+          "cell": "B48"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B49"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B50"
+        },
+        {
+          "application": 0.05,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.05,
+          "cell": "B51"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.2,
+          "cell": "B52"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 30.0,
+          "cell": "B53"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 45.0,
+          "cell": "B54"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B55"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B56"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B57"
+        },
+        {
+          "application": 0.6,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.6,
+          "cell": "B58"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.25,
+          "cell": "B59"
+        },
+        {
+          "application": 0.08,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.08,
+          "cell": "B60"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B61"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 20.0,
+          "cell": "B62"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B63"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B64"
+        },
+        {
+          "application": 0.05,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.05,
+          "cell": "B65"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.2,
+          "cell": "B66"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 30.0,
+          "cell": "B67"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 45.0,
+          "cell": "B68"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B69"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B70"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B71"
+        },
+        {
+          "application": 0.6,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.6,
+          "cell": "B72"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.25,
+          "cell": "B73"
+        },
+        {
+          "application": 0.08,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.08,
+          "cell": "B74"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B75"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 20.0,
+          "cell": "B76"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B77"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B78"
+        },
+        {
+          "application": 0.05,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.05,
+          "cell": "B79"
+        },
+        {
+          "application": 0.2,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.2,
+          "cell": "B80"
+        },
+        {
+          "application": 30.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 30.0,
+          "cell": "B81"
+        },
+        {
+          "application": 45.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 45.0,
+          "cell": "B82"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B83"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B84"
+        },
+        {
+          "application": 36.5,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 36.5,
+          "cell": "B85"
+        },
+        {
+          "application": 0.6,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.6,
+          "cell": "B86"
+        },
+        {
+          "application": 0.25,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.25,
+          "cell": "B87"
+        },
+        {
+          "application": 0.08,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.08,
+          "cell": "B88"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B89"
+        },
+        {
+          "application": 20.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 20.0,
+          "cell": "B90"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B91"
+        },
+        {
+          "application": 0.0,
+          "difference": 0.0,
+          "sheet": "Debt Schedule",
+          "excel": 0.0,
+          "cell": "B92"
         }
       ],
+      "inputSha256": "b6607e3cf7e256eb5ed501a0bf13352f66fc836bc21e5b6746f774b06d5cbda1",
       "units": "USD actual units; 100 shares",
-      "inputSha256": "f75b352a09d83a1a53ee01e39ba870d33b9960d47ec39334dc024e3b0a62a3e2"
+      "editIsolation": {
+        "priceBefore": 18.74623302069999,
+        "priceAfter": 18.74623302069999,
+        "passed": true,
+        "cell": "B22"
+      },
+      "currency": "USD",
+      "mode": "FROZEN SNAPSHOT"
     }
   ],
-  "engine": "Microsoft Excel CalculateFullRebuild",
-  "scope": "Unit-consistent synthetic fixtures only; not source verification or full transaction validation",
-  "excelVersion": "16.0"
+  "scope": "All numeric cells across supplied snapshot sheets checked against application output. Assumption edit must not change frozen DCF price. This verifies Office preservation, not independent financial-model recalculation, data authenticity or investment validity.",
+  "engine": "Microsoft Excel frozen-snapshot roundtrip and edit isolation"
 }

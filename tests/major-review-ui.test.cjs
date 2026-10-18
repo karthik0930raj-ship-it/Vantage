@@ -12,14 +12,23 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=requ
  for(const kind of ['purchaseAccounting','credit','sotp']){
    await page.locator(`#tabbar [data-tab="${kind}"]`).click();await page.locator('[data-act="loadworkbench"]').click();await page.getByText('FICTIONAL TRAINING — not the issuer shown in the page header.',{exact:false}).waitFor();
    const draft=JSON.parse(await page.locator('#workbench-json').inputValue());if(kind==='sotp'){draft.netDebt+=100;await page.locator('#workbench-json').fill(JSON.stringify(draft));await page.locator('[data-act="applyworkbench"]').click();assert.ok((await page.locator('#content').innerText()).includes('29.39'));}
-   if(kind==='purchaseAccounting')assert.ok((await page.locator('#content').innerText()).includes('245.00'));
+   if(kind==='purchaseAccounting'){
+     assert.ok((await page.locator('#content').innerText()).includes('245.00'));
+     await page.locator('#tabbar [data-tab="ma"]').click();assert.ok((await page.locator('#content').innerText()).includes('1.046'));
+     await page.locator('#tabbar [data-tab="purchaseAccounting"]').click();draft.stepUps[0].amount=200;
+     await page.locator('#workbench-json').fill(JSON.stringify(draft));await page.locator('[data-act="applyworkbench"]').click();
+     await page.locator('#tabbar [data-tab="ma"]').click();assert.ok((await page.locator('#content').innerText()).includes('1.032'),'PPA edits must change the shared merger EPS output');
+   }
    if(kind==='credit')assert.ok((await page.locator('#content').innerText()).includes('-23.00'));
    await page.setViewportSize({width:390,height:844});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),kind+' mobile overflow');await page.setViewportSize({width:1440,height:1000});
  }
  await page.screenshot({path:'tmp/major-sotp.png',fullPage:true});
  await require('./ui-fixtures.cjs')(page);
  await page.evaluate(async()=>{const {S}=await import('/js/state.js'),{UNIVERSE}=await import('/js/data.js');const co=UNIVERSE.MSFT;co.prov='LIVE';co.retrievedAt=new Date().toISOString();window.__estimates={MSFT:{ticker:'MSFT',currency:'USD',lastUpdated:co.retrievedAt,years:[{date:'2026-12-31',revenue:{avg:1000},ebitda:{avg:200},eps:{avg:10}},{date:'2027-12-31',revenue:{avg:1200},ebitda:{avg:240},eps:{avg:12}}]}};S.t='MSFT';});
- await page.locator('#tabbar [data-tab="comps"]').click();assert.ok((await page.locator('#content').innerText()).includes('NTM calendarized from annual consensus'));assert.ok((await page.locator('#content').textContent()).includes('Revenue mix overlap'));
+ await page.locator('#tabbar [data-tab="comps"]').click();assert.ok((await page.locator('#content').innerText()).includes('APPROVED NTM'));assert.ok((await page.locator('#content').innerText()).includes('Capital and dilution bridge unavailable'));assert.ok((await page.locator('#content').textContent()).includes('Revenue mix overlap'));
+ await page.locator('#tabbar [data-tab="valuation"]').click();assert.match(await page.locator('#content').innerText(),/VALUATION UNAVAILABLE/,'Missing LIVE capital evidence withholds valuation exhibits.');
+ // Resume chart checks with the explicitly synthetic UI fixtures, not an unsupported LIVE company.
+ await require('./ui-fixtures.cjs')(page);
  await page.locator('#tabbar [data-tab="valuation"]').click();await page.locator('svg[aria-label="Valuation football field"]').waitFor();const ff=await page.locator('svg[aria-label="Valuation football field"]').innerHTML();
  await page.locator('#tabbar [data-tab="irm"]').click();assert.equal(await page.locator('svg[aria-label="Valuation football field"]').innerHTML(),ff);
  await page.locator('#tabbar [data-tab="valuation"]').click();

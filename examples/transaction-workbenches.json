@@ -40,7 +40,90 @@
         "sourceId": "training"
       }
     ],
-    "unit": "millions"
+    "unit": "millions",
+    "mergerProjection": {
+      "acquirerShares": 100,
+      "issuePrice": 20,
+      "debtRate": 0.06,
+      "cashYield": 0.02,
+      "years": [
+        {
+          "sourceId": "training",
+          "acquirerNetIncome": 100,
+          "targetNetIncome": 40,
+          "synergies": 10,
+          "integrationCosts": 5,
+          "baseDa": 30,
+          "capex": 35,
+          "deltaOperatingAssets": 5,
+          "deltaOperatingLiabilities": 2,
+          "debtDraw": 0,
+          "debtRepay": 20,
+          "dividends": 20,
+          "equityRaise": 0
+        },
+        {
+          "sourceId": "training",
+          "acquirerNetIncome": 105,
+          "targetNetIncome": 43,
+          "synergies": 20,
+          "integrationCosts": 0,
+          "baseDa": 30,
+          "capex": 35,
+          "deltaOperatingAssets": 5,
+          "deltaOperatingLiabilities": 2,
+          "debtDraw": 0,
+          "debtRepay": 20,
+          "dividends": 20,
+          "equityRaise": 0
+        },
+        {
+          "sourceId": "training",
+          "acquirerNetIncome": 110,
+          "targetNetIncome": 46,
+          "synergies": 20,
+          "integrationCosts": 0,
+          "baseDa": 30,
+          "capex": 35,
+          "deltaOperatingAssets": 5,
+          "deltaOperatingLiabilities": 2,
+          "debtDraw": 0,
+          "debtRepay": 20,
+          "dividends": 20,
+          "equityRaise": 0
+        },
+        {
+          "sourceId": "training",
+          "acquirerNetIncome": 115,
+          "targetNetIncome": 49,
+          "synergies": 20,
+          "integrationCosts": 0,
+          "baseDa": 30,
+          "capex": 35,
+          "deltaOperatingAssets": 5,
+          "deltaOperatingLiabilities": 2,
+          "debtDraw": 0,
+          "debtRepay": 20,
+          "dividends": 20,
+          "equityRaise": 0
+        },
+        {
+          "sourceId": "training",
+          "acquirerNetIncome": 120,
+          "targetNetIncome": 52,
+          "synergies": 20,
+          "integrationCosts": 0,
+          "baseDa": 30,
+          "capex": 35,
+          "deltaOperatingAssets": 5,
+          "deltaOperatingLiabilities": 2,
+          "debtDraw": 0,
+          "debtRepay": 20,
+          "dividends": 20,
+          "equityRaise": 0
+        }
+      ]
+    }
   },
   "credit": {
     "name": "Fictional diversified company",

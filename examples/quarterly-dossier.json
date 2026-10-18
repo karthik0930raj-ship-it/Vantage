@@ -1,11 +1,11 @@
 {
   "analyst": "Fictional training example",
-  "valuationDate": "2026-09-26",
+  "valuationDate": "2025-12-31",
   "sources": [],
   "notes": {
     "thesis": "FICTIONAL QUARTERLY TRAINING MODEL — not a real issuer or investment conclusion. Explicit seasonal operating assumptions demonstrate quarterly reconciliation.",
     "variantView": "Document differences from consensus and explain the evidence.",
-    "valuationRationale": "Explain method selection, range, sensitivities and price discipline.",
+    "valuationRationale": "Fictional forward model at the opening balance date. Forecast quarter-end FCFF is discounted on actual/365 dates; future mid-quarter valuations require a new opening balance bridge and remaining-period revenue/cost inputs.",
     "downside": "Specify liquidity and thesis-breaking thresholds.",
     "catalysts": "List dated events and measurable operating milestones.",
     "alternatives": "Compare acquisition, partnership, organic investment and no action.",

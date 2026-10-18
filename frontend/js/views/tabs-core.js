@@ -5,6 +5,8 @@ import { h4, peerMultiples, netClaims } from '../engines.js';
 import { whyBtn, panel } from './shell.js';
 import { FILINGS_CACHE, fetchEstimates, fetchRecommendations } from '../loader.js';
 
+const difference=(a,b)=>[a,b].every(Number.isFinite)?a-b:null;
+const derivedMoney=(value,currency)=>Number.isFinite(value)?fM(value,currency):'UNAVAILABLE';
 
 export function tOverview(){
   const co=byTicker(S.t),h=co.hist;
@@ -21,18 +23,18 @@ export function tOverview(){
     ['Market cap',fM(peerMultiples(co).mc,co.cur), getProvTag(co,'marketCap','CALC')],
     ['Enterprise value',fM(peerMultiples(co).ev,co.cur), getProvTag(co,'enterpriseValue','CALC')],
     ['Shares outstanding',fS(co.shares), getProvTag(co,'shares','DEMO')],
-    ['EV / Reference EBITDA',fX(safeDiv(co.price*co.shares+nd,co.ltm.ebitda)), getProvTag(co,'evLtmEbitda','CALC')],
-    ['Revenue (LTM)',fM(co.ltm.revenue,co.cur), getProvTag(co,'ltmRevenue','CALC')],
-    ['EBITDA (LTM)',fM(co.ltm.ebitda,co.cur), getProvTag(co,'ltmEbitda','CALC')],
+    ['EV / Reference EBITDA',fX(safeDiv(peerMultiples(co).ev,co.ltm.ebitda)), getProvTag(co,'evLtmEbitda','CALC')],
+    [`Revenue (${co.ltm?.basis||'UNAVAILABLE'})`,derivedMoney(co.ltm.revenue,co.cur), getProvTag(co,'ltmRevenue','CALC')],
+    [`EBITDA (${co.ltm?.basis||'UNAVAILABLE'})`,derivedMoney(co.ltm.ebitda,co.cur), getProvTag(co,'ltmEbitda','CALC')],
     ['EBITDA margin (FY)',fP(safeDiv(h[4].ebitda,h[4].revenue)), getProvTag(co,'ebitdaMargin','CALC')],
     ['Net margin (FY)',fP(safeDiv(h[4].netIncome,h[4].revenue)), getProvTag(co,'netMargin','CALC')],
-    ['Revenue CAGR 4Y',rC?fP(rC):'N/A', getProvTag(co,'revCagr','CALC')],
-    ['EBITDA CAGR 4Y',eC?fP(eC):'N/A', getProvTag(co,'ebitdaCagr','CALC')],
+    ['Revenue CAGR 4Y',fP(rC), getProvTag(co,'revCagr','CALC')],
+    ['EBITDA CAGR 4Y',fP(eC), getProvTag(co,'ebitdaCagr','CALC')],
     ['Net debt',fM(nd,co.cur), getProvTag(co,'netDebt','CALC')],
     ['Net debt / EBITDA',fX(safeDiv(nd,h[4].ebitda)), getProvTag(co,'netDebtEbitda','CALC')],
     ['Interest coverage',fX(ic), getProvTag(co,'interestCoverage','CALC')],
     ['ROE',fP(safeDiv(h[4].netIncome,h[4].equity)), getProvTag(co,'roe','CALC')],
-    ['Dividend yield',co.divYield?fP(co.divYield):'N/A', getProvTag(co,'divYield','DEMO')],
+    ['Dividend yield',fP(co.divYield), getProvTag(co,'divYield','DEMO')],
     ['Avg daily volume',fS(co.vol), getProvTag(co,'vol','DEMO')]
   ];
   return`<div class="grid2">
@@ -45,7 +47,7 @@ export function tOverview(){
    ${panel('KEY STATISTICS',`<div class="statgrid">${stats.map(([l,v,pTag])=>`<div class="stat"><div class="l">${l}${pTag}</div><div class="v">${v}</div></div>`).join('')}</div>`)}
   </div>
   <div style="margin-top:16px">${panel('HISTORICAL SUMMARY (FY−4 → FY0)',histTable())}</div>
-  <div class="note b">Historical analysis — revenue CAGR ${rC?fP(rC):'N/A'}, margin trend ${fP(safeDiv(h[0].ebitda,h[0].revenue))} → ${fP(safeDiv(h[4].ebitda,h[4].revenue))}. All figures computed by the metrics engine from the provider series. ${whyBtn('metrics',{})}</div>`;
+  <div class="note b">Historical analysis — revenue CAGR ${fP(rC)}, margin trend ${fP(safeDiv(h[0].ebitda,h[0].revenue))} → ${fP(safeDiv(h[4].ebitda,h[4].revenue))}. All figures computed by the metrics engine from the provider series. ${whyBtn('metrics',{})}</div>`;
 }
 
 export function histTable(){
@@ -64,7 +66,7 @@ export function histTable(){
    ${row('Capex','capex',x=>fM(x.capex,co.cur),'DEMO')}
    ${row('Gross debt','debt',x=>fM(x.debt,co.cur),'DEMO')}
    ${row('Cash','cash',x=>fM(x.cash,co.cur),'DEMO')}
-   ${row('Net debt / EBITDA','netDebtEbitda',x=>fX(safeDiv(x.debt-x.cash,x.ebitda)),'CALC')}
+   ${row('Net debt / EBITDA','netDebtEbitda',x=>fX(safeDiv(difference(x.debt,x.cash),x.ebitda)),'CALC')}
    ${row('Interest coverage','interestCoverage',x=>fX(safeDiv(x.ebitda,x.interest)),'CALC')}
   </table>`;
 }
@@ -83,7 +85,7 @@ export function tMarkets(){
         ['Beta',fN(co.beta,2)+getProvTag(co,'beta','DEMO')],
         ['Market cap',fM(peerMultiples(co).mc,co.cur)+getProvTag(co,'marketCap','CALC')],
         ['Enterprise value',fM(peerMultiples(co).ev,co.cur)+getProvTag(co,'enterpriseValue','CALC')],
-        ['EV / Reference EBITDA',fX(safeDiv(co.price*co.shares+co.debt-co.cash,co.ltm.ebitda))+getProvTag(co,'evLtmEbitda','CALC')]]
+        ['EV / Reference EBITDA',fX(safeDiv(peerMultiples(co).ev,co.ltm.ebitda))+getProvTag(co,'evLtmEbitda','CALC')]]
       .map(([l,v])=>`<tr><td>${l}</td><td>${v}</td></tr>`).join('')}</table>
      <div class="note">In LIVE mode this panel carries live quote data directly from FMP. Technical indicators never feed the fundamental engines unless explicitly selected.</div>`)}
   </div>`;
@@ -91,7 +93,6 @@ export function tMarkets(){
 
 export function tFinancials(){
   const co=byTicker(S.t);
-  const ltm=(fy,y,p)=>fy+y-p;
   return`<div class="grid2">
    ${panel('INCOME STATEMENT (FY−4 → FY0)',`<table class="dt">
     ${[['Revenue','revenue',x=>fM(x.revenue,co.cur),'DEMO'],
@@ -99,22 +100,22 @@ export function tFinancials(){
        ['D&A','da',x=>fM(x.da,co.cur),'CALC'],
        ['EBIT','ebit',x=>fM(x.ebit,co.cur),'CALC'],
        ['Interest','interest',x=>fM(x.interest,co.cur),'DEMO'],
-       ['Pre-tax','preTax',x=>fM(x.ebit-x.interest,co.cur),'CALC'],
+       ['Pre-tax','preTax',x=>derivedMoney(difference(x.ebit,x.interest),co.cur),'CALC'],
        ['Net income','netIncome',x=>fM(x.netIncome,co.cur),'CALC']]
      .map(([l,field,f,p])=>`<tr><td>${l}${getProvTag(co,field,p)}</td>${co.hist.map(x=>`<td>${f(x)}</td>`).join('')}</tr>`).join('')}
-    <tr class="hl"><td>LTM Revenue ${getProvTag(co,'ltmRevenue','CALC')}</td><td colspan="5" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">LTM = FY0 + YTD − prior YTD</td><td>${fM(ltm(co.hist[4].revenue,co.ytd,co.priorYtd),co.cur)}</td></tr>
-    <tr class="hl"><td>Reference EBITDA ${getProvTag(co,'ltmEbitda','CALC')}</td><td colspan="5" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">same construction</td><td>${fM(ltm(co.hist[4].ebitda,co.ebitdaYtd,co.ebitdaPriorYtd),co.cur)}</td></tr>
+    <tr class="hl"><td>Reference revenue (${co.ltm?.basis||'UNAVAILABLE'}) ${getProvTag(co,'ltmRevenue','CALC')}</td><td colspan="4" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">Canonical ${co.ltm?.basis||'UNAVAILABLE'} financials ending ${co.ltm?.asOf||'unknown'}; LTM requires four matched quarters.</td><td>${derivedMoney(co.ltm?.revenue,co.cur)}</td></tr>
+    <tr class="hl"><td>Reference EBITDA (${co.ltm?.basis||'UNAVAILABLE'}) ${getProvTag(co,'ltmEbitda','CALC')}</td><td colspan="4" class="faint" style="font-family:var(--sans);font-size:10px;text-align:left">Same canonical period basis.</td><td>${derivedMoney(co.ltm?.ebitda,co.cur)}</td></tr>
    </table>${whyBtn('ltm',{})}`)}
    ${panel('BALANCE SHEET & CASH FLOW (latest FY)',`<table class="dt">
     ${[['Gross debt','debt',fM(co.debt,co.cur),'DEMO'],
        ['Cash & equivalents','cash',fM(co.cash,co.cur),'DEMO'],
-       ['Net debt','netDebt',fM(co.debt-co.cash,co.cur),'CALC'],
+       ['Net debt','netDebt',derivedMoney(difference(co.debt,co.cash),co.cur),'CALC'],
        ['Total assets','assets',fM(h4(co).assets,co.cur),'DEMO'],
        ['Total liabilities','liab',fM(h4(co).liab,co.cur),'DEMO'],
        ['Book equity','equity',fM(h4(co).equity,co.cur),'CALC'],
        ['CFO','cfo',fM(h4(co).cfo,co.cur),'CALC'],
        ['Capex','capex',fM(h4(co).capex,co.cur),'DEMO'],
-       ['FCF (CFO−Capex)','fcf',fM(h4(co).cfo-h4(co).capex,co.cur),'CALC']]
+       ['FCF (CFO−Capex)','fcf',derivedMoney(difference(h4(co).cfo,h4(co).capex),co.cur),'CALC']]
      .map(([l,field,v,p])=>`<tr><td>${l}${getProvTag(co,field,p)}</td><td>${v}</td></tr>`).join('')}</table>
     <div class="note">Normalized internal units; display in ${co.cur}. In LIVE mode: INR/USD/EUR/GBP/JPY/AED/SGD with unit toggles (Actual/K/M/B/T).</div>`)}
   </div>

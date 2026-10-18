@@ -1,0 +1,754 @@
+{
+  "generatedAt": "2026-10-18T08:11:11.662Z",
+  "status": "NOT VALIDATED — PROSPECTIVE OPERATIONS ONLY",
+  "validated": false,
+  "ratingReleaseAllowed": false,
+  "releasedPositionCap": 0,
+  "integrityPassed": true,
+  "calendar": {
+    "valid": false,
+    "reason": "No independently sourced exchange session calendar supplied; trading-day maturity is not assessable."
+  },
+  "counts": {
+    "snapshots": 11,
+    "sidecars": 11,
+    "embeddedDigestChecks": 62,
+    "artifactOnlySnapshots": 2,
+    "providerAttempts": 14,
+    "capturedResponseRecords": 14,
+    "capturedProviderResponses": 7,
+    "duplicateCaptureRecords": 7,
+    "distinctCapturedIssuers": 7,
+    "freshResponseEvidence": 7,
+    "failedOrIneligibleResponses": 7,
+    "independentlyAdmittedObservations": 0,
+    "independentlyVerifiedOutcomes": 0
+  },
+  "byStatus": {
+    "UNAVAILABLE": 7,
+    "SERVER_PROVIDER_OBSERVATION": 7,
+    "CAPTURED_PROVIDER_RESPONSE": 7
+  },
+  "snapshots": [
+    {
+      "file": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json",
+      "sha256": "104283510e8b8d808de301618bba0d9ef53374a07a7d99a333238a9dc99ab1aa",
+      "capturedAt": "2026-09-30T08:16:31.572Z",
+      "basis": "ARTIFACT_ARCHIVE_WITH_PROVIDER_ATTEMPTS",
+      "artifacts": 10,
+      "attempts": 7,
+      "calendarAgeDays": 17,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json",
+      "sha256": "f93c85165db9d4a20ce4485047cb509b89085295cec86eabf8ce62c2c87df99a",
+      "capturedAt": "2026-09-30T08:26:50.733Z",
+      "basis": "EXISTING_ARTIFACT_ARCHIVE",
+      "artifacts": 10,
+      "attempts": 0,
+      "calendarAgeDays": 17,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json",
+      "sha256": "63eee622274384454ac146b62618d0edff8b1d202db5b60edecfd177b1f1e6e3",
+      "capturedAt": "2026-09-30T10:53:02.854Z",
+      "basis": "EXISTING_ARTIFACT_ARCHIVE",
+      "artifacts": 16,
+      "attempts": 0,
+      "calendarAgeDays": 17,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-10-18/2026-10-18T08-05-44-978Z-a79cf8bdd271.json",
+      "sha256": "a79cf8bdd27102789f46967cf892b7480040c1dbf914d6504c04c99cd37973aa",
+      "capturedAt": "2026-10-18T08:05:44.978Z",
+      "basis": "provider-observation",
+      "artifacts": 0,
+      "attempts": 0,
+      "calendarAgeDays": 0,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-10-18/2026-10-18T08-05-45-073Z-253dca27e957.json",
+      "sha256": "253dca27e9576e3c1ace5b27478536e519d7798767d2cf031173a898f5943594",
+      "capturedAt": "2026-10-18T08:05:45.073Z",
+      "basis": "provider-observation",
+      "artifacts": 0,
+      "attempts": 0,
+      "calendarAgeDays": 0,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-10-18/2026-10-18T08-05-45-093Z-af3950710f6c.json",
+      "sha256": "af3950710f6c5e9cdef2a71c5036b2cdc7523a7854ad9b2dcf535aded2cdbf2a",
+      "capturedAt": "2026-10-18T08:05:45.093Z",
+      "basis": "provider-observation",
+      "artifacts": 0,
+      "attempts": 0,
+      "calendarAgeDays": 0,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-10-18/2026-10-18T08-05-45-097Z-de11e7c0aec2.json",
+      "sha256": "de11e7c0aec24f033cd362805fcf44db88492de78359d3ce97ee8bbb78d5abee",
+      "capturedAt": "2026-10-18T08:05:45.097Z",
+      "basis": "provider-observation",
+      "artifacts": 0,
+      "attempts": 0,
+      "calendarAgeDays": 0,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-10-18/2026-10-18T08-05-45-130Z-228e4f667db0.json",
+      "sha256": "228e4f667db077cb5d18e567802a95f4147d533ca834e0205b2d8e4781fe4ba9",
+      "capturedAt": "2026-10-18T08:05:45.130Z",
+      "basis": "provider-observation",
+      "artifacts": 0,
+      "attempts": 0,
+      "calendarAgeDays": 0,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-10-18/2026-10-18T08-05-45-737Z-c8f589167251.json",
+      "sha256": "c8f589167251955d46925253096460cdeffce50aa8d6cca1afa2cbe844869cb1",
+      "capturedAt": "2026-10-18T08:05:45.737Z",
+      "basis": "provider-observation",
+      "artifacts": 0,
+      "attempts": 0,
+      "calendarAgeDays": 0,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-10-18/2026-10-18T08-05-45-823Z-f1b1f5230b0a.json",
+      "sha256": "f1b1f5230b0a0a3a51baa9359b79283761c44ae579f2dc66eba59149de1856ff",
+      "capturedAt": "2026-10-18T08:05:45.823Z",
+      "basis": "provider-observation",
+      "artifacts": 0,
+      "attempts": 0,
+      "calendarAgeDays": 0,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    },
+    {
+      "file": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json",
+      "sha256": "4239ebef1453118f09e36c0d24000e05c0a10b91be7667772cbb3b6bb4bedadb",
+      "capturedAt": "2026-10-18T08:05:45.827Z",
+      "basis": "ARTIFACT_ARCHIVE_WITH_PROVIDER_ATTEMPTS",
+      "artifacts": 22,
+      "attempts": 7,
+      "calendarAgeDays": 0,
+      "status": "NOT_ASSESSABLE",
+      "horizons": null,
+      "integrity": "PASS"
+    }
+  ],
+  "observations": [
+    {
+      "snapshot": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json",
+      "ticker": "MSFT",
+      "status": "UNAVAILABLE",
+      "sourceVintageKey": null,
+      "capturedProviderResponse": false,
+      "freshEvidence": false,
+      "reasons": [
+        "Not a LIVE provider response",
+        "Quote retrieval lineage missing, future or older than two minutes at capture",
+        "Financial retrieval lineage missing, future or older than one day at capture",
+        "income retrieval evidence missing / stale",
+        "balance retrieval evidence missing / stale",
+        "cashflow retrieval evidence missing / stale",
+        "Actual quote timestamp unavailable or future"
+      ],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json",
+      "ticker": "AAPL",
+      "status": "UNAVAILABLE",
+      "sourceVintageKey": null,
+      "capturedProviderResponse": false,
+      "freshEvidence": false,
+      "reasons": [
+        "Not a LIVE provider response",
+        "Quote retrieval lineage missing, future or older than two minutes at capture",
+        "Financial retrieval lineage missing, future or older than one day at capture",
+        "income retrieval evidence missing / stale",
+        "balance retrieval evidence missing / stale",
+        "cashflow retrieval evidence missing / stale",
+        "Actual quote timestamp unavailable or future"
+      ],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json",
+      "ticker": "NVDA",
+      "status": "UNAVAILABLE",
+      "sourceVintageKey": null,
+      "capturedProviderResponse": false,
+      "freshEvidence": false,
+      "reasons": [
+        "Not a LIVE provider response",
+        "Quote retrieval lineage missing, future or older than two minutes at capture",
+        "Financial retrieval lineage missing, future or older than one day at capture",
+        "income retrieval evidence missing / stale",
+        "balance retrieval evidence missing / stale",
+        "cashflow retrieval evidence missing / stale",
+        "Actual quote timestamp unavailable or future"
+      ],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json",
+      "ticker": "GOOGL",
+      "status": "UNAVAILABLE",
+      "sourceVintageKey": null,
+      "capturedProviderResponse": false,
+      "freshEvidence": false,
+      "reasons": [
+        "Not a LIVE provider response",
+        "Quote retrieval lineage missing, future or older than two minutes at capture",
+        "Financial retrieval lineage missing, future or older than one day at capture",
+        "income retrieval evidence missing / stale",
+        "balance retrieval evidence missing / stale",
+        "cashflow retrieval evidence missing / stale",
+        "Actual quote timestamp unavailable or future"
+      ],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json",
+      "ticker": "META",
+      "status": "UNAVAILABLE",
+      "sourceVintageKey": null,
+      "capturedProviderResponse": false,
+      "freshEvidence": false,
+      "reasons": [
+        "Not a LIVE provider response",
+        "Quote retrieval lineage missing, future or older than two minutes at capture",
+        "Financial retrieval lineage missing, future or older than one day at capture",
+        "income retrieval evidence missing / stale",
+        "balance retrieval evidence missing / stale",
+        "cashflow retrieval evidence missing / stale",
+        "Actual quote timestamp unavailable or future"
+      ],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json",
+      "ticker": "AMD",
+      "status": "UNAVAILABLE",
+      "sourceVintageKey": null,
+      "capturedProviderResponse": false,
+      "freshEvidence": false,
+      "reasons": [
+        "Not a LIVE provider response",
+        "Quote retrieval lineage missing, future or older than two minutes at capture",
+        "Financial retrieval lineage missing, future or older than one day at capture",
+        "income retrieval evidence missing / stale",
+        "balance retrieval evidence missing / stale",
+        "cashflow retrieval evidence missing / stale",
+        "Actual quote timestamp unavailable or future"
+      ],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json",
+      "ticker": "INTC",
+      "status": "UNAVAILABLE",
+      "sourceVintageKey": null,
+      "capturedProviderResponse": false,
+      "freshEvidence": false,
+      "reasons": [
+        "Not a LIVE provider response",
+        "Quote retrieval lineage missing, future or older than two minutes at capture",
+        "Financial retrieval lineage missing, future or older than one day at capture",
+        "income retrieval evidence missing / stale",
+        "balance retrieval evidence missing / stale",
+        "cashflow retrieval evidence missing / stale",
+        "Actual quote timestamp unavailable or future"
+      ],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-44-978Z-a79cf8bdd271.json",
+      "ticker": "META",
+      "status": "SERVER_PROVIDER_OBSERVATION",
+      "sourceVintageKey": "7f1169be9cd78477d216cb49c6ccb3513ad42d0c04db8c25b343529bf0f510e3",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-073Z-253dca27e957.json",
+      "ticker": "AAPL",
+      "status": "SERVER_PROVIDER_OBSERVATION",
+      "sourceVintageKey": "41c49cb02de70a54c8264c8d36ad2534d9cb9599d40bffdb9f0ddb6a8092c4eb",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-093Z-af3950710f6c.json",
+      "ticker": "MSFT",
+      "status": "SERVER_PROVIDER_OBSERVATION",
+      "sourceVintageKey": "ea494b056d00ecd4b496cf94f0d01d00281ba8c4012b917862588aa616e6ddd1",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-097Z-de11e7c0aec2.json",
+      "ticker": "GOOGL",
+      "status": "SERVER_PROVIDER_OBSERVATION",
+      "sourceVintageKey": "60c509a221fd1a56cf4b84fa1de59d6173e3d1b36a3e904636f48782a9197de6",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-130Z-228e4f667db0.json",
+      "ticker": "INTC",
+      "status": "SERVER_PROVIDER_OBSERVATION",
+      "sourceVintageKey": "ad2c5ee4df217223d800a6eb548fe25d0d3162d5ab289ae64deba6e0a2887bce",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-737Z-c8f589167251.json",
+      "ticker": "NVDA",
+      "status": "SERVER_PROVIDER_OBSERVATION",
+      "sourceVintageKey": "e4eb1db1075490bb9850dffcbcb0669f3e63c1d0220a69a28e963aaecafef7ac",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-823Z-f1b1f5230b0a.json",
+      "ticker": "AMD",
+      "status": "SERVER_PROVIDER_OBSERVATION",
+      "sourceVintageKey": "ae238f95fa4c6ad2b2a23c6e9a293881eacf019560ca596d1f50e76c6d2de1ad",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json",
+      "ticker": "MSFT",
+      "status": "CAPTURED_PROVIDER_RESPONSE",
+      "sourceVintageKey": "ea494b056d00ecd4b496cf94f0d01d00281ba8c4012b917862588aa616e6ddd1",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json",
+      "ticker": "AAPL",
+      "status": "CAPTURED_PROVIDER_RESPONSE",
+      "sourceVintageKey": "41c49cb02de70a54c8264c8d36ad2534d9cb9599d40bffdb9f0ddb6a8092c4eb",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json",
+      "ticker": "NVDA",
+      "status": "CAPTURED_PROVIDER_RESPONSE",
+      "sourceVintageKey": "e4eb1db1075490bb9850dffcbcb0669f3e63c1d0220a69a28e963aaecafef7ac",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json",
+      "ticker": "GOOGL",
+      "status": "CAPTURED_PROVIDER_RESPONSE",
+      "sourceVintageKey": "60c509a221fd1a56cf4b84fa1de59d6173e3d1b36a3e904636f48782a9197de6",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json",
+      "ticker": "META",
+      "status": "CAPTURED_PROVIDER_RESPONSE",
+      "sourceVintageKey": "7f1169be9cd78477d216cb49c6ccb3513ad42d0c04db8c25b343529bf0f510e3",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json",
+      "ticker": "AMD",
+      "status": "CAPTURED_PROVIDER_RESPONSE",
+      "sourceVintageKey": "ae238f95fa4c6ad2b2a23c6e9a293881eacf019560ca596d1f50e76c6d2de1ad",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    },
+    {
+      "snapshot": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json",
+      "ticker": "INTC",
+      "status": "CAPTURED_PROVIDER_RESPONSE",
+      "sourceVintageKey": "ad2c5ee4df217223d800a6eb548fe25d0d3162d5ab289ae64deba6e0a2887bce",
+      "capturedProviderResponse": true,
+      "freshEvidence": true,
+      "reasons": [],
+      "independentAdmission": false
+    }
+  ],
+  "embedded": [
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.0",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.1",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.2",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.3",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.4",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.5",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.6",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.7",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.8",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.8.parsedContent",
+      "kind": "review-state",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json.artifacts.9",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.0",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.1",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.2",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.3",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.4",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.5",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.6",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.7",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.8",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.8.parsedContent",
+      "kind": "review-state",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json.artifacts.9",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.0",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.1",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.2",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.3",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.4",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.5",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.6",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.7",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.8",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.8.parsedContent",
+      "kind": "review-state",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.9",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.10",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.11",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.12",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.13",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.14",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json.artifacts.15",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.0",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.1",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.2",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.3",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.4",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.5",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.6",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.7",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.8",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.9",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.10",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.11",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.11.parsedContent",
+      "kind": "review-state",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.12",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.13",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.14",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.15",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.16",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.17",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.18",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.19",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.20",
+      "kind": "embedded-content",
+      "valid": true
+    },
+    {
+      "location": "snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json.artifacts.21",
+      "kind": "embedded-content",
+      "valid": true
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "Integrity checks compare local bytes and embedded content with local digests; they do not prove external immutability or human identity.",
+    "Freshness is evaluated at actual capture time, not report generation time; actual quote publication and financial availability still need independent review.",
+    "Captured-response totals deduplicate ticker/provider/retrieval-vintage keys across cohort and server archives. Duplicate records and distinct issuer counts are separate. Provider captures, repeated issuer vintages and calendar age are not independent outcome samples.",
+    "No independent admission, total-return/corporate-action dataset, preregistered benchmark/cost implementation, separate replication or untouched holdout study is supplied.",
+    "An eligible flag, reviewer name, filename or passed hash cannot promote this report to validation or release ratings."
+  ]
+}

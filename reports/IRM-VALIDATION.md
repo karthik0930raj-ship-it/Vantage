@@ -1,19 +1,67 @@
-# IRM validation status — no validity established
+# IRM validation readiness — 2026-10-18
 
-Status at 2026-09-30: **NO RATING — generic defaults; company-calibrated underwriting required.** No real second-human review, independent financial-model replication or out-of-sample outcome validation has been completed.
+**NOT VALIDATED — PROSPECTIVE OPERATIONS ONLY.** NO RATING. Released position cap: zero. This is an operations/integrity inventory; no construct validity, predictive validity or calibration is established.
 
-| Evidence | Status | What it establishes |
-|---|---|---|
-| Financial regression and browser tests | Passed for specified checks | Implementation behavior, not investment usefulness |
-| SHA-256 and HMAC checks against Node crypto | Passed after correcting length encoding and replacing concatenated hashing | Standard digest/MAC arithmetic, not reviewer identity |
-| Original five-name cross-section | WITHDRAWN | Nothing about construct or predictive validity; fiscal matching/dividend-unit defects and heuristic circularity invalidate the original interpretation |
-| Corrected exploratory provider script | Available; fresh study not run | Future author-run diagnostics remain exploratory |
-| Independent second-person case review | NOT PERFORMED | Exact-state packet and empty response template are prepared |
-| Prospective captures | Started with an artifact archive and seven failed/ineligible provider attempts | Captured bytes and operational failures, not usable financial observations |
-| Matured independent outcome dataset | Not available | No rating or Kelly calibration |
+Inspected at 2026-10-18T08:11:11.662Z; existing capture timestamps remain unchanged. No live provider requests are made by this report.
 
-The original table is preserved in [the withdrawn archive](archive/IRM-DIAGNOSTICS-2026-09-27-WITHDRAWN.md), not presented as current issuer recommendations. Future exploratory runs write separate timestamped reports and cannot overwrite this status page.
+| Evidence count | Observed |
+|---|---:|
+| snapshots | 11 |
+| sidecars | 11 |
+| embeddedDigestChecks | 62 |
+| artifactOnlySnapshots | 2 |
+| providerAttempts | 14 |
+| capturedResponseRecords | 14 |
+| capturedProviderResponses | 7 |
+| duplicateCaptureRecords | 7 |
+| distinctCapturedIssuers | 7 |
+| freshResponseEvidence | 7 |
+| failedOrIneligibleResponses | 7 |
+| independentlyAdmittedObservations | 0 |
+| independentlyVerifiedOutcomes | 0 |
 
-The [prospective protocol](../docs/OUTCOME-STUDY-PROTOCOL.md) freezes coverage, retains failures, distinguishes capture time from historical availability and requires independent replication, benchmarks, time-separated holdouts and matured outcome labels. The first capture is [2026-09-30 at 08:16 UTC](../snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json); its SHA-256 sidecar is stored alongside it. None of its provider observations is admitted to an outcome study.
+Local snapshot integrity: **PASS for inspected bytes**. A passing integrity check authorizes no investment output.
 
-Read the [MSFT terminal exception report](MSFT-TERMINAL-REVIEW.md) and [critical-review change record](../docs/CRITICAL-REVIEW-FIXES.md). A recorded name, local hash chain or HMAC does not prove that an independent human performed financial diligence.
+## Snapshot inventory
+
+| File | Actual capture UTC | Calendar age (days) | Artifacts | Attempts | Local integrity | Trading-day maturity |
+|---|---|---:|---:|---:|---|---|
+| [2026-09-30T08-16-31-572Z-104283510e8b.json](../snapshots/2026-09-30/2026-09-30T08-16-31-572Z-104283510e8b.json) | 2026-09-30T08:16:31.572Z | 17 | 10 | 7 | PASS | NOT_ASSESSABLE |
+| [2026-09-30T08-26-50-733Z-f93c85165db9.json](../snapshots/2026-09-30/2026-09-30T08-26-50-733Z-f93c85165db9.json) | 2026-09-30T08:26:50.733Z | 17 | 10 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-09-30T10-53-02-854Z-63eee6222743.json](../snapshots/2026-09-30/2026-09-30T10-53-02-854Z-63eee6222743.json) | 2026-09-30T10:53:02.854Z | 17 | 16 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-10-18T08-05-44-978Z-a79cf8bdd271.json](../snapshots/2026-10-18/2026-10-18T08-05-44-978Z-a79cf8bdd271.json) | 2026-10-18T08:05:44.978Z | 0 | 0 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-10-18T08-05-45-073Z-253dca27e957.json](../snapshots/2026-10-18/2026-10-18T08-05-45-073Z-253dca27e957.json) | 2026-10-18T08:05:45.073Z | 0 | 0 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-10-18T08-05-45-093Z-af3950710f6c.json](../snapshots/2026-10-18/2026-10-18T08-05-45-093Z-af3950710f6c.json) | 2026-10-18T08:05:45.093Z | 0 | 0 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-10-18T08-05-45-097Z-de11e7c0aec2.json](../snapshots/2026-10-18/2026-10-18T08-05-45-097Z-de11e7c0aec2.json) | 2026-10-18T08:05:45.097Z | 0 | 0 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-10-18T08-05-45-130Z-228e4f667db0.json](../snapshots/2026-10-18/2026-10-18T08-05-45-130Z-228e4f667db0.json) | 2026-10-18T08:05:45.130Z | 0 | 0 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-10-18T08-05-45-737Z-c8f589167251.json](../snapshots/2026-10-18/2026-10-18T08-05-45-737Z-c8f589167251.json) | 2026-10-18T08:05:45.737Z | 0 | 0 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-10-18T08-05-45-823Z-f1b1f5230b0a.json](../snapshots/2026-10-18/2026-10-18T08-05-45-823Z-f1b1f5230b0a.json) | 2026-10-18T08:05:45.823Z | 0 | 0 | 0 | PASS | NOT_ASSESSABLE |
+| [2026-10-18T08-05-45-827Z-4239ebef1453.json](../snapshots/2026-10-18/2026-10-18T08-05-45-827Z-4239ebef1453.json) | 2026-10-18T08:05:45.827Z | 0 | 22 | 7 | PASS | NOT_ASSESSABLE |
+
+## Provider operations
+
+| Status | Count |
+|---|---:|
+| UNAVAILABLE | 7 |
+| SERVER_PROVIDER_OBSERVATION | 7 |
+| CAPTURED_PROVIDER_RESPONSE | 7 |
+
+No independently sourced exchange session calendar supplied; trading-day maturity is not assessable.
+
+Calendar age is not trading-day maturity. Even TIME_ELAPSED_ONLY means only that a supplied calendar endpoint has passed; it does not supply an outcome return, drawdown, corporate-action adjustment or independent review.
+
+## Integrity exceptions
+
+No local integrity mismatches detected.
+
+## Release blockers
+
+- Integrity checks compare local bytes and embedded content with local digests; they do not prove external immutability or human identity.
+- Freshness is evaluated at actual capture time, not report generation time; actual quote publication and financial availability still need independent review.
+- Captured-response totals deduplicate ticker/provider/retrieval-vintage keys across cohort and server archives. Duplicate records and distinct issuer counts are separate. Provider captures, repeated issuer vintages and calendar age are not independent outcome samples.
+- No independent admission, total-return/corporate-action dataset, preregistered benchmark/cost implementation, separate replication or untouched holdout study is supplied.
+- An eligible flag, reviewer name, filename or passed hash cannot promote this report to validation or release ratings.
+
+The original author-run cross-sectional diagnostic is [withdrawn](archive/IRM-DIAGNOSTICS-2026-09-27-WITHDRAWN.md). Correlations that reuse risk-score inputs cannot validate the score. The old provider-correlation path has been removed from scripts/validate-irm.cjs; the command now only produces this prospective-readiness inventory.
+
+Follow the [registered outcome protocol](../docs/OUTCOME-STUDY-PROTOCOL.md): independently review data availability/vintages, freeze cohorts/rules/benchmarks, independently reproduce the model, collect matured total-return outcomes and evaluate untouched forward holdouts before any release decision.

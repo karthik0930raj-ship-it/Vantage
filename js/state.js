@@ -6,6 +6,7 @@ import { clamp } from './utils.js';
 import { render } from './views/shell.js';
 import { fetchCompanyData, loadCompsPeers, LIVE_RATES } from './loader.js';
 import { linkedForecast, blankDossier } from './research.js';
+import { applyCapitalStructure } from './capital-structure.js';
 
 /* =====================================================================
    STATE + ROUTER
@@ -23,7 +24,7 @@ export function baseFor(tk){
   if(S.dcf[tk]&&modelInputs.get(tk)!==input)invalidateModel(tk);
   modelInputs.set(tk,input);
   if(!S.dcf[tk]){
-    const co=byTicker(tk);
+    const co=applyCapitalStructure(byTicker(tk),S.review[tk]);
     S.dcf[tk]=dcfDefaults(co);
     const rfFallback=riskFree(co.cur);
     const live = LIVE_RATES && LIVE_RATES[co.cur];
@@ -55,16 +56,18 @@ export function baseFor(tk){
   if(S.review[tk]?.terminalModel){const key=JSON.stringify(S.review[tk].terminalModel);if(key!==b.terminalEvidenceKey){b.terminal={...S.review[tk].terminalModel};b.terminalEvidenceKey=key;}}
   const model=S.review[tk]?.quarterlyStatement||S.review[tk]?.threeStatement;
   const linked=linkedForecast(S.review[tk]);
-  b.forecastDossier=model?structuredClone({threeStatement:S.review[tk].threeStatement,quarterlyStatement:S.review[tk].quarterlyStatement}):null;
-  b.forecastError=model&&(!linked?.passed||linked.rows.length!==5)?linked?.error||'Linked forecast is unfunded or does not contain five valid years. Resolve model checks before valuation.':null;
-  b.forecastRows=linked?.passed&&linked.rows.length===5?linked.rows:null;
+  b.forecastDossier=model?structuredClone({valuationDate:dossier.valuationDate,sources:dossier.sources,threeStatement:dossier.threeStatement,quarterlyStatement:dossier.quarterlyStatement}):null;
+  b.forecastError=model&&(!linked?.passed||!linked.rows.length||linked.rows.length>10)?linked?.error||'Linked forecast is unfunded or outside the 1–10 year horizon. Resolve model checks before valuation.':null;
+  b.forecastRows=linked?.passed&&linked.rows.length>=1&&linked.rows.length<=10?linked.rows:null;
+  b.valuationDate=linked?.quarterRows?dossier.valuationDate:null;
+  b.forecastCashFlows=linked?.passed&&linked.quarterRows?linked.quarterRows.map((r,i)=>({date:r.endDate,fcff:r.fcff,year:1+Math.floor(i/4)})):null;
   if(b.forecastRows){
     b.baseRevenue=model.opening.revenue;
     b.growth=linked.rows.map((r,i)=>r.revenue/(i?linked.rows[i-1].revenue:model.opening.revenue)-1);b.margin=linked.rows.map(r=>r.ebitda/r.revenue);
     b.daPct=0;b.capexPct=0;b.nwcPct=0;b.tax=(model.quarters||model.years)[0].tax;
   }
   {
-    const co=byTicker(tk);
+    const co=applyCapitalStructure(byTicker(tk),S.review[tk]);
     // Bottom-up beta (peer median relevered via Hamada) with an explicit size premium;
     // both carry provenance so the CAPM breakdown discloses their basis.
     if(!Number.isFinite(b.beta)){
@@ -75,8 +78,9 @@ export function baseFor(tk){
     b.sizePremium=premium&&premium.currency===co.cur&&premium.asOf===dossier.valuationDate&&premium.methodology&&dossier.sources.some(s=>s.id===premium.sourceId)&&Number.isFinite(premium.value)&&premium.value>=0?premium.value:0;
     b.sizePremiumBasis=b.sizePremium?'Dated analyst-supplied premium; independently verify methodology':'Omitted: no supported currency/date-specific premium';
     const debt=debtPresentValue(dossier?.debtSchedule,co.cur,dossier?.valuationDate);
-    b.debtMarket=!debt.error&&Math.abs(debt.face-co.debt)<=Math.max(1,co.debt*1e-6)&&dossier.sources&&dossier.debtSchedule.instruments.every(i=>dossier.sources.some(s=>s.id===i.sourceId))?debt.value:null;
-    b.wacc=capm({rf:b.rf,beta:b.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:b.tax,mktCap:co.price*co.shares,debt:co.debt,debtMarket:b.debtMarket,sizePremium:b.sizePremium,betaProv:b.betaProv}).wacc;
+    b.debtMarket=!co.capitalBridge?.convertedDebt&&!debt.error&&Math.abs(debt.face-co.debt)<=Math.max(1,co.debt*1e-6)&&dossier.sources&&dossier.debtSchedule.instruments.every(i=>dossier.sources.some(s=>s.id===i.sourceId))?debt.value:null;
+    b.debtMarketBasis=co.capitalBridge?.convertedDebt?'If-converted principal excluded from claims; remaining book debt used for WACC until contractual market-value schedule excludes converted instruments.':null;
+    b.wacc=capm({rf:b.rf,beta:b.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:b.tax,mktCap:co.price*(co.capitalBridge?.supported?co.sharesDil:co.shares),debt:co.capitalBridge?.valuationDebt??co.debt,debtMarket:b.debtMarket,sizePremium:b.sizePremium,betaProv:b.betaProv}).wacc;
   }
   return S.dcf[tk];
 }

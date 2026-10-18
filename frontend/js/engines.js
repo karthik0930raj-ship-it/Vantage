@@ -1,4 +1,5 @@
-import { businessComparability } from './forward-comps.js';
+import { businessComparability, approvedForwardComps } from './forward-comps.js';
+import { applyCapitalStructure, resolvedNetClaims } from './capital-structure.js';
 import { linkedForecast } from './research.js';
 import { fP, fM, fS, fN, fX, sum, clamp, cagr, safeDiv, stats6, bisect, mulberry, qtile, SCEN_PRIOR } from './utils.js';
 import { UNIVERSE } from './data.js';
@@ -66,22 +67,23 @@ export function bankEquity(co,re,opts={}){
 }
 export function riskFree(cur){const o={INR:[0.070,0.075],USD:[0.044,0.055],GBP:[0.042,0.055],EUR:[0.025,0.055]}[cur]||[0.045,0.055];return{rf:o[0],erp:o[1],src:({INR:'India',USD:'US',GBP:'UK',EUR:'Euro area'}[cur]||cur)+' 10-year sovereign yield (assumption; verify currency and date)'}}
 
-export function dcf(a){ // full FCFF DCF, 5y horizon
+export function dcf(a){ // FCFF DCF, explicit 1–10 year transition
   if(a.forecastError)return{error:a.forecastError};
+  const n=a.growth?.length,last=n-1;
   if(/bank|financial|insurance/i.test(a.sector||''))return{error:'FCFF DCF is not supported for financial institutions. Use a reviewed equity cash-flow or tangible-book model.'};
-  if(!['baseRevenue','daPct','capexPct','nwcPct','tax','wacc','netDebt','shares'].every(k=>Number.isFinite(a[k]))||!Array.isArray(a.growth)||!Array.isArray(a.margin)||a.growth.length!==5||a.margin.length!==5||!a.growth.every(g=>Number.isFinite(g)&&g>-1)||!a.margin.every(m=>Number.isFinite(m)&&m<=1))return{error:'Complete finite operating assumptions are required'};
+  if(!['baseRevenue','daPct','capexPct','nwcPct','tax','wacc','netDebt','shares'].every(k=>Number.isFinite(a[k]))||!Array.isArray(a.growth)||!Array.isArray(a.margin)||n<1||n>10||a.margin.length!==n||!a.growth.every(g=>Number.isFinite(g)&&g>-1)||!a.margin.every(m=>Number.isFinite(m)&&m<=1))return{error:'Complete finite operating assumptions for 1–10 matching years are required'};
   if(a.tax<0||a.tax>=1||a.daPct<0||a.capexPct<0||!['GORDON','EXIT'].includes(a.tvMethod))return{error:'Invalid tax, reinvestment or terminal method'};
   if(a.tvMethod==='GORDON'&&(!Number.isFinite(a.tgr)||a.tgr<=-1))return{error:'Valid terminal growth required'};
   if(a.tvMethod==='EXIT'&&!(a.exitMult>0))return{error:'Positive exit multiple required'};
   if(!(a.wacc>0.001))return{error:'WACC must be positive'};
-  if(a.waccPath&&(!Array.isArray(a.waccPath)||a.waccPath.length!==5||!a.waccPath.every(w=>Number.isFinite(w)&&w>0.001)))return{error:'A WACC path requires five positive annual rates'};
+  if(a.waccPath&&(!Array.isArray(a.waccPath)||a.waccPath.length!==n||!a.waccPath.every(w=>Number.isFinite(w)&&w>0.001)))return{error:'A WACC path requires one positive spot rate per forecast year'};
   if(a.midYear!=null&&typeof a.midYear!=='boolean')return{error:'midYear must be boolean when supplied'};
   if(a.tvMethod==='GORDON'&&a.tgr>=a.wacc)return{error:`Terminal growth ${fP(a.tgr)} must be below WACC ${fP(a.wacc)}`};
   if(!(a.shares>0))return{error:'Share count must be positive'};
   if(a.baseRevenue==null||!(a.baseRevenue>0))return{error:'Base revenue unavailable'};
   const rows=[];let rev=a.baseRevenue,nwc=a.baseRevenue*a.nwcPct;
   const wFor=y=>Number.isFinite(a.waccPath?.[y-1])?a.waccPath[y-1]:a.wacc;
-  for(let y=1;y<=5;y++){
+  for(let y=1;y<=n;y++){
     const g=a.growth[y-1],m=a.margin[y-1];rev*=1+g;
     const ebitda=rev*m,da=rev*a.daPct,ebit=ebitda-da;
     const tax=Math.max(ebit,0)*a.tax,nopat=ebit-tax,capex=rev*a.capexPct;
@@ -90,36 +92,45 @@ export function dcf(a){ // full FCFF DCF, 5y horizon
     rows.push({y,rev,g,m,ebitda,da,ebit,tax,nopat,capex,dn,fcf,df,pv:fcf*df});
   }
   if(a.forecastRows){
-    if(a.forecastRows.length!==5||a.forecastRows.some(r=>!Number.isFinite(r.fcff)||!Number.isFinite(r.ebitda)))return{error:'Five valid linked forecast years required'};
+    if(a.forecastRows.length!==n||a.forecastRows.some(r=>!Number.isFinite(r.fcff)||!Number.isFinite(r.ebitda)))return{error:'Valid linked forecast rows matching the valuation horizon required'};
     a.forecastRows.forEach((r,i)=>{const df=1/Math.pow(1+wFor(i+1),a.midYear?i+0.5:i+1),nopat=r.fcff-r.da-r.cfi+r.deltaNwc;rows[i]={...rows[i],rev:r.revenue,g:r.revenue/(i?a.forecastRows[i-1].revenue:a.baseRevenue)-1,m:r.ebitda/r.revenue,ebitda:r.ebitda,da:r.da,ebit:r.ebit,tax:r.ebit-nopat,nopat,fcf:r.fcff,dn:r.deltaNwc,capex:-r.cfi,df,pv:r.fcff*df};});
+  }
+  let datedCashFlows=null,terminalTime=null;
+  if(a.forecastCashFlows){
+    const validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+    if(!validDate(a.valuationDate)||!Array.isArray(a.forecastCashFlows)||!a.forecastCashFlows.length||a.midYear)return{error:'Dated cash flows require a valuation date and quarter-end convention (mid-year disabled).'};
+    if(a.forecastCashFlows.some((r,i)=>!validDate(r.date)||r.date<=a.valuationDate||i&&r.date<=a.forecastCashFlows[i-1].date||!Number.isFinite(r.fcff)||!Number.isInteger(r.year)||r.year<1||r.year>n))return{error:'Future cash flows must have finite FCFF, strictly increasing dates after valuation and valid forecast-year groups.'};
+    datedCashFlows=a.forecastCashFlows.map(r=>{const t=(Date.parse(r.date)-Date.parse(a.valuationDate))/86400000/365,df=1/(1+wFor(r.year))**t;return{...r,t,df,pv:r.fcff*df};});
+    for(const row of rows){const qs=datedCashFlows.filter(q=>q.year===row.y);if(!qs.length||Math.abs(sum(qs.map(q=>q.fcff))-row.fcf)>Math.max(1e-8,Math.abs(row.fcf)*1e-9))return{error:'Dated quarter FCFF does not reconcile to the displayed annual forecast.'};row.pv=sum(qs.map(q=>q.pv));row.df=row.fcf===0?null:row.pv/row.fcf;row.discountBasis='Effective FCFF-weighted quarter-end discount factor';}
+    terminalTime=datedCashFlows.at(-1).t;
   }
   const pvF=sum(rows.map(r=>r.pv));
   let tv,tf,terminal=null;
   if(a.tvMethod==='GORDON'){
     if(a.terminal){
       const t=a.terminal;
-      if(!(Number.isFinite(rows[4].rev)&&rows[4].rev>0))return{error:'Normalized terminal value requires positive final-year revenue.',rows};
+      if(!(Number.isFinite(rows[last].rev)&&rows[last].rev>0))return{error:'Normalized terminal value requires positive final-year revenue.',rows};
       if(!['roic','ebitMargin','tax','daPct','nwcPct'].every(k=>Number.isFinite(t[k]))||t.roic<=0||a.tgr<0||a.tgr>=t.roic||t.ebitMargin<=0||t.ebitMargin>1||t.tax<0||t.tax>=1||t.daPct<0||t.nwcPct<0)return{error:'Normalized terminal value requires explicit ROIC > growth ≥ 0, positive EBIT margin, tax, D&A and operating NWC ratios.',rows};
-      const revenue=rows[4].rev*(1+a.tgr),ebit=revenue*t.ebitMargin,nopat=ebit*(1-t.tax),reinvestmentRate=a.tgr/t.roic,reinvestment=nopat*reinvestmentRate;
-      const da=revenue*t.daPct,deltaNwc=(revenue-rows[4].rev)*t.nwcPct,capex=da+reinvestment-deltaNwc,fcff=nopat-reinvestment;
+      const revenue=rows[last].rev*(1+a.tgr),ebit=revenue*t.ebitMargin,nopat=ebit*(1-t.tax),reinvestmentRate=a.tgr/t.roic,reinvestment=nopat*reinvestmentRate;
+      const da=revenue*t.daPct,deltaNwc=(revenue-rows[last].rev)*t.nwcPct,capex=da+reinvestment-deltaNwc,fcff=nopat-reinvestment;
       if(capex<0)return{error:'Terminal reinvestment implies negative capex; reconcile working capital and ROIC assumptions.',rows};
       terminal={basis:'NORMALIZED_REINVESTMENT',revenue,ebit,nopat,roic:t.roic,reinvestmentRate,reinvestment,da,deltaNwc,capex,fcff,capexToDa:da>0?capex/da:null};
-      tv=fcff/(a.wacc-a.tgr);tf='TV = normalized NOPAT₆ × (1 − g/ROIC) / (WACC−g)';
+      tv=fcff/(a.wacc-a.tgr);tf='TV = next-year normalized NOPAT × (1 − g/ROIC) / (WACC−g)';
     }else{
-      if(rows[4].fcf<=0)return{error:'Negative terminal FCFF requires an explicit recovery forecast; perpetuity valuation blocked',rows};
-      terminal={basis:'UNNORMALIZED_LAST_YEAR_FCFF',fcff:rows[4].fcf*(1+a.tgr)};
-      tv=terminal.fcff/(a.wacc-a.tgr);tf='TV = FCFF₅×(1+g)/(WACC−g)';
+      if(rows[last].fcf<=0)return{error:'Negative terminal FCFF requires an explicit recovery forecast; perpetuity valuation blocked',rows};
+      terminal={basis:'UNNORMALIZED_LAST_YEAR_FCFF',fcff:rows[last].fcf*(1+a.tgr)};
+      tv=terminal.fcff/(a.wacc-a.tgr);tf='TV = final-year FCFF×(1+g)/(WACC−g)';
     }
   }
-  else{if(rows[4].ebitda<=0)return{error:'Nonpositive terminal EBITDA cannot carry an exit-multiple terminal value; model a recovery or use the Gordon method',rows};tv=rows[4].ebitda*a.exitMult;tf='TV = EBITDA₅ × exit multiple'}
+  else{if(rows[last].ebitda<=0)return{error:'Nonpositive terminal EBITDA cannot carry an exit-multiple terminal value; model a recovery or use the Gordon method',rows};tv=rows[last].ebitda*a.exitMult;tf='TV = final-year EBITDA × exit multiple'}
   // Mid-year convention: explicit FCFFs discount at t−0.5; a Gordon TV (a perpetuity of
-  // mid-year flows) discounts at 4.5; an exit-multiple TV is a year-end transaction at t=5.
-  const tvT=a.tvMethod==='GORDON'&&a.midYear?4.5:5;
+  // mid-year flows) discounts at n−0.5; an exit-multiple TV is a year-end transaction at t=n.
+  const tvT=terminalTime??(a.tvMethod==='GORDON'&&a.midYear?n-.5:n);
   const pvTv=tv/Math.pow(1+a.wacc,tvT),evv=pvF+pvTv,eq=evv-a.netDebt,price=Math.max(0,eq)/a.shares;
-  return{rows,pvF,tv,pvTv,evv,eq,price,terminal,tvImpliedExitMultiple:rows[4].ebitda>0?tv/rows[4].ebitda:null,tvTrigger:pvTv/evv>0.65,equityShortfall:Math.max(0,-eq),tvShare:pvTv/evv,warn:eq<0?'Enterprise value does not cover net claims; common equity floored at zero. Recovery analysis required.':pvTv/evv>0.8?`Terminal value is ${fP(pvTv/evv,0)} of EV — valuation dominated by terminal assumptions`:
+  return{rows,datedCashFlows,valuationDate:a.valuationDate||null,terminalTime:tvT,horizonYears:n,pvF,tv,pvTv,evv,eq,price,terminal,tvImpliedExitMultiple:rows[last].ebitda>0?tv/rows[last].ebitda:null,tvTrigger:pvTv/evv>0.65,equityShortfall:Math.max(0,-eq),tvShare:pvTv/evv,warn:eq<0?'Enterprise value does not cover net claims; common equity floored at zero. Recovery analysis required.':pvTv/evv>0.8?`Terminal value is ${fP(pvTv/evv,0)} of EV — valuation dominated by terminal assumptions`:
     (pvTv/evv>0.65?`Terminal value is ${fP(pvTv/evv,0)} of EV — highly sensitive to WACC/TGR`:null),
-    why:{formula:`EV = Σ PV(FCFF y1–5) + PV(TV); Equity = EV − Net Claims; Price = Equity ÷ Diluted Shares. ${tf}${a.midYear?' Mid-year convention (FCFF at t−0.5; Gordon TV at 4.5, exit TV at 5.0).':' End-year discounting.'}${a.waccPath?' Maturity-specific spot WACC curve: each rate discounts from time zero to that maturity; scalar WACC discounts and capitalizes terminal value. Not successive annual forward rates.':''}`,
-      steps:[['PV of FCFF (Y1–5)',fM(pvF,a.cur)],['PV of terminal value',fM(pvTv,a.cur)+' ('+fP(pvTv/evv,0)+' of EV)'],
+    why:{formula:`EV = Σ PV(FCFF y1–${n}) + PV(TV); Equity = EV − Net Claims; Price = Equity ÷ Diluted Shares. ${tf}${datedCashFlows?` Future quarter-end FCFF discounts on actual/365 from ${a.valuationDate}; TV at t=${tvT.toFixed(6)}. Annual rows show effective FCFF-weighted factors.`:a.midYear?` Mid-year convention (FCFF at t−0.5; Gordon TV at ${tvT}, exit TV at ${n}).`:' End-year discounting.'}${a.waccPath?' Maturity-specific spot WACC curve: each rate discounts from time zero to that maturity; scalar WACC discounts and capitalizes terminal value. Not successive annual forward rates.':''}`,
+      steps:[[`PV of FCFF (Y1–${n})`,fM(pvF,a.cur)],['PV of terminal value',fM(pvTv,a.cur)+' ('+fP(pvTv/evv,0)+' of EV)'],
         ['Enterprise value',fM(evv,a.cur)],['Less: net claims','('+fM(a.netDebt,a.cur)+')'],['Equity value',fM(eq,a.cur)],
         ['÷ diluted shares',fS(a.shares)],['Implied price per share',fN(price)]]}};
 }
@@ -141,8 +152,7 @@ export function dcfDefaults(co){
     netDebt:netClaims(co),shares:co.sharesDil,cur:co.cur};
 }
 export function netClaims(co){
-  if(!Number.isFinite(co.debt)||!Number.isFinite(co.cash))return null;
-  return co.debt-(co.unrestrictedCash??co.cash)+(co.preferred??0)+(co.minorityInterest??0)+(co.pensionDeficit??0)+(co.leaseAdjustment??0)-(co.nonOperatingAssets??0);
+  return resolvedNetClaims(co);
 }
 export function sensGrid(base,waccs,tgrs){const g=[];waccs.forEach(w=>{const row=[];tgrs.forEach(t=>{
   const r=dcf({...base,wacc:w,tgr:t,tvMethod:'GORDON'});row.push(r.price)});
@@ -161,8 +171,8 @@ export function operatingCase(base,growth,margin){
     }
   }else dossier.threeStatement.years.forEach((y,i)=>{y.growth=growth[i];y.ebitdaMargin=margin[i];});
   const model=linkedForecast(dossier);
-  if(!model?.passed||model.rows.length!==5)return{error:model?.error||'Operating case fails linked accounting or funding checks.'};
-  return dcf({...base,growth,margin,forecastRows:model.rows});
+  if(!model?.passed||model.rows.length!==growth.length)return{error:model?.error||'Operating case fails linked accounting or funding checks.'};
+  return dcf({...base,growth,margin,forecastRows:model.rows,forecastCashFlows:model.quarterRows?model.quarterRows.map((r,i)=>({date:r.endDate,fcff:r.fcff,year:1+Math.floor(i/4)})):null});
 }
 export function reverse(base,pick,target){
   const f=x=>{const b={...base};
@@ -202,6 +212,13 @@ export function comparablePeer(co,peer){
     Math.abs(peerDate-subjectDate)<=100*86400000;
 }
 export function compsAnalysis(co,excl){
+  if(co.prov==='LIVE'){
+    co=applyCapitalStructure(co,S.review[co.ticker]);
+    const candidates=Object.values(UNIVERSE).filter(p=>p.ticker!==co.ticker&&!excl.has(p.ticker)&&(p.sector===co.sector||S.review[co.ticker]?.peers?.some(r=>r.ticker===p.ticker)));
+    const result=approvedForwardComps(co,candidates,{dossier:S.review[co.ticker],dossiers:S.review,estimates:typeof window==='undefined'?{}:window.__estimates||{},stat:selStat});
+    for(const r of result.rows){r.economics=peerEconomics(r.p);r.comparability=businessComparability(S.review[co.ticker]?.businessMix,S.review[r.p.ticker]?.businessMix);r.sizeProximity=null;}
+    return result;
+  }
   const peers=Object.values(UNIVERSE).filter(c=>!excl.has(c.ticker)&&comparablePeer(co,c));
   const rows=peers.map(peerMultiples);
   // Size proximity only; never a substitute for economic comparability or FX conversion.

@@ -1,3 +1,5 @@
+import { capitalStructure } from './capital-structure.js';
+import { peerApproval } from './forward-comps.js';
 // Evidence controls check completeness and arithmetic, never authenticity.
 export function discountEvidence(d,currency){
   const x=d?.discountRate,sources=new Set((d?.sources||[]).map(s=>s.id)),fields=['rf','beta','erp','preTaxDebt'];
@@ -18,12 +20,13 @@ export function calibrationStatus(d,co,base){
 
 export function terminalDiagnostics(base,result,comps){
   const peerMedian=comps?.st?.evEbitda?.median;
+  const peerBasis=comps?.basis==='APPROVED_NTM'?'APPROVED NTM':'CANDIDATE';
   const implied=result.tvImpliedExitMultiple;
   const peerPremium=Number.isFinite(peerMedian)&&peerMedian>0&&Number.isFinite(implied)?implied/peerMedian-1:null;
   return{tvShare:result.tvShare??null,concentrationTriggered:result.tvTrigger===true,impliedMultiple:implied??null,peerMedian:Number.isFinite(peerMedian)?peerMedian:null,peerPremium,
     normalized:result.terminal?.basis==='NORMALIZED_REINVESTMENT',
-    peerStatus:peerPremium==null?'UNAVAILABLE — no compatible candidate median; sanity check incomplete':peerPremium>0?'ABOVE CANDIDATE MEDIAN — economic justification required':'AT OR BELOW CANDIDATE MEDIAN — comparability still requires review',
-    convention:'Terminal value divided by final explicit-year EBITDA; candidate trading multiples are a sanity check, not approved exit precedents.'};
+    peerBasis,peerStatus:peerPremium==null?'UNAVAILABLE — no eligible peer median; sanity check incomplete':peerPremium>0?`ABOVE ${peerBasis} MEDIAN — economic justification required`:`AT OR BELOW ${peerBasis} MEDIAN — exit comparability still requires review`,
+    convention:`Terminal value divided by final explicit-year EBITDA; ${peerBasis.toLowerCase()} trading multiples are a sanity check, not exit precedents. Current NTM and terminal-year EBITDA have different timing and maturity; no automatic pass follows from this comparison.`};
 }
 
 export function debtPresentValue(schedule,currency,valuationDate){
@@ -54,6 +57,11 @@ export function underwritingGaps(d,co){
   const debt=debtPresentValue(d.debtSchedule,co.cur,d.valuationDate);
   if(co.debt>0&&(debt.error||Math.abs(debt.face-co.debt)>Math.max(1,co.debt*1e-6)||d.debtSchedule.instruments.some(i=>!sources.has(i.sourceId))))gaps.push('Complete sourced debt cash flows must reconcile to reported debt; refinancing and contractual covenants require review.');
   if(!Array.isArray(d.peers)||d.peers.length<2||d.peers.some(p=>!p.rationale||!p.differences||!sources.has(p.sourceId)))gaps.push('Peer economics, material differences and source references are missing.');
+  if(co.prov==='LIVE'){
+    const capital=capitalStructure(co,d);
+    if(!capital.supported)gaps.push(...capital.issues.map(i=>'Capital / dilution: '+i));
+    if(!Array.isArray(d.peers)||d.peers.filter(p=>peerApproval(d,p).approved).length<2)gaps.push('At least two explicitly APPROVED peers with dated revenue mix, growth, margin, returns and accounting assessments required.');
+  }
   if(d.diligence?.some(i=>i.status==='RESOLVED'&&(!i.evidenceExcerpt||!i.testPerformed||!i.reviewedBy||i.reviewedBy===d.analyst)))gaps.push('Resolved diligence requires observed evidence, a performed test and a separate reviewer; selecting an assumption is insufficient.');
   return gaps;
 }

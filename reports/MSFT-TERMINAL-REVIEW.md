@@ -2,7 +2,7 @@
 
 **NO RATING — generic defaults; company-calibrated underwriting required.**
 
-Exact-state SHA-256: `12749116d6af82df0d2f7e20005bc1deefc5b50a44a5317056f196e16066d98e`. Independent human review: **NOT PERFORMED**.
+Exact-state SHA-256: `e1194590f1e941c352d62902fa8559d4e4dcff57ed1e77fbb768bd376171b549`. Independent human review: **NOT PERFORMED**.
 
 The stored five-year linked model is reproduced below. The WACC points include the requested 7.3–7.8% range and 8.3%/9.3% comparisons. None is presented as the correct MSFT WACC. Values are enterprise values in USD billions; no share-price target is calculated.
 

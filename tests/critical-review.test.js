@@ -34,7 +34,7 @@ const a=analysisFor('MSFT');assert.equal(a.decision.rating,'NO RATING — generi
 const packet=reviewPacket(a);assert.equal(packet.independentReview.status,'NOT PERFORMED FOR THIS MODEL STATE');assert.equal(packet.independentReview.reviewer,null);assert.equal(hash(packet.independentReview.stateJson),packet.independentReview.stateSha256);
 const oldHash=packet.independentReview.stateSha256;S.dcf.MSFT.tgr+=.001;assert.notEqual(reviewPacket(analysisFor('MSFT')).independentReview.stateSha256,oldHash);
 const workbook=analysisWorkbook({...a,base:{...base,terminal},dcfRes:r});
-const xml=new TextDecoder().decode(workbook);assert.ok(xml.includes('Terminal roic'));assert.ok(xml.includes('F5*(1+Assumptions!'));assert.ok(xml.includes('PV terminal / EV'));assert.ok(xml.includes('NO RATING'));
+const xml=new TextDecoder().decode(workbook);assert.ok(xml.includes('Terminal.roic'));assert.ok(!xml.includes('<f>'));assert.ok(xml.includes('FROZEN SNAPSHOT'));assert.ok(xml.includes('PV terminal / EV'));assert.ok(xml.includes('NO RATING'));
 const deck=new TextDecoder().decode(analysisDeck(a));assert.ok(deck.includes('NO RATING'));assert.ok(deck.includes('Terminal concentration'));
 console.log('PASS source-linked rates, stale calibration, no default taxonomy, exact-state review hash, workbook/deck terminal disclosures');
 fs.mkdirSync('tmp',{recursive:true});const root=fs.mkdtempSync(path.resolve('tmp/observation-test-'));

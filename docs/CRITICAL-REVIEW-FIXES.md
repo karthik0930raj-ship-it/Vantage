@@ -1,5 +1,7 @@
 # Critical review C1–C4: changes and unresolved evidence
 
+Historical September 30 patch. See [October 18 remediation](AUDIT-REMEDIATION-2026-10-18.md) for the causal issuer rebuild and coherent frozen Office exports; formulas/recalculation statements below describe the older export version.
+
 2026-09-30. Software controls and review preparation are complete for this patch; independent human work and investment validation are not.
 
 ## C1 — terminal concentration

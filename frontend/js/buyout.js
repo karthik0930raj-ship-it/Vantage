@@ -1,4 +1,5 @@
 // Annual cash-free/debt-free acquisition model. All currency amounts use one unit.
+import { capitalPlanErrors, capitalPlanBuyout, capitalPlanBid } from './sponsor-capital.js';
 const sum = values => values.reduce((a, b) => a + b, 0);
 const finite = Number.isFinite;
 const between = (x, lo, hi) => finite(x) && x >= lo && x <= hi;
@@ -22,12 +23,14 @@ export function validateBuyout(a) {
       if(t) names.add(t.name);
     });
   }
+  if(a.capitalPlan&&errors.length===0)errors.push(...capitalPlanErrors(a));
   return errors;
 }
 
 export function buyout(a) {
   const errors=validateBuyout(a);
   if(errors.length)return {errors};
+  if(a.capitalPlan)return capitalPlanBuyout(a);
   const debt=a.tranches.map(t=>({...t,balance:t.amount}));
   const face=sum(debt.map(t=>t.amount)),proceeds=sum(debt.map(t=>t.amount*(1-t.oid)));
   const fees=a.entryEv*a.feesPct,equity=a.entryEv+fees+a.minCash-proceeds;
@@ -89,6 +92,7 @@ export function buyout(a) {
 // Fixed face debt and operating plan: entry price only changes fees and sponsor equity.
 export function maximumBid(a){
   const r=buyout(a);if(r.errors.length||r.breached)return {value:null,reason:'Resolve invalid inputs, liquidity or covenant failures before solving a bid.'};
+  if(a.capitalPlan)return capitalPlanBid(a,buyout);
   const growth=(1+a.hurdle)**a.years.length;
   const equityBudget=r.exitEquity*(1-a.managementPct)/(growth-a.managementPct);
   const value=(equityBudget+r.sourcesUses.debtProceeds-a.minCash)/(1+a.feesPct);
@@ -101,6 +105,7 @@ export function maximumBid(a){
 // Tranche proportions, rates, OID and maturities stay fixed as total debt is resized.
 export function debtCapacity(a,policy){
   const errors=validateBuyout(a);
+  if(a?.capitalPlan)errors.push('Automatic debt-capacity sizing is unavailable for the optional capital plan; underwrite explicit financing and use the fixed-terms cash-flow bid solve.');
   if(!policy||!finite(policy.maxDebtEbitda)||policy.maxDebtEbitda<=0||!between(policy.maxDebtToEv,0,1)||!between(policy.minEquityPct,0,1))errors.push('Supply maximum debt/EBITDA, debt/EV and minimum equity fractions.');
   const face=sum((Array.isArray(a?.tranches)?a.tranches:[]).map(t=>t?.amount||0));
   if(!(face>0))errors.push('Positive tranche amounts are required to define the financing mix.');
@@ -141,7 +146,7 @@ export function sponsorCases(a){
   return [
     ['Base',a],
     ['Downside',{...a,exitMultiple:Math.max(.1,a.exitMultiple-2),years:a.years.map(y=>({...y,growth:Math.max(-.99,y.growth-.05),margin:y.margin-.03,initiativeEbitda:0}))}],
-    ['Severe',{...a,exitMultiple:Math.max(.1,a.exitMultiple-3),tranches:a.tranches.map(t=>({...t,cashRate:t.cashRate+.02})),revolverRate:a.revolverRate+.02,years:a.years.map(y=>({...y,growth:Math.max(-.99,y.growth-.1),margin:y.margin-.05,initiativeEbitda:0,capexPct:Math.min(1,y.capexPct+.01)}))}],
+    ['Severe',{...a,...(a.capitalPlan?{capitalPlan:{...a.capitalPlan,refinancings:a.capitalPlan.refinancings.map(r=>({...r,cashRate:r.cashRate+.02}))}}:{}),exitMultiple:Math.max(.1,a.exitMultiple-3),tranches:a.tranches.map(t=>({...t,cashRate:t.cashRate+.02})),revolverRate:a.revolverRate+.02,years:a.years.map(y=>({...y,growth:Math.max(-.99,y.growth-.1),margin:y.margin-.05,initiativeEbitda:0,capexPct:Math.min(1,y.capexPct+.01)}))}],
     ['No multiple expansion',{...a,exitMultiple:Math.min(a.exitMultiple,a.entryEv/a.entryEbitda)}]
   ].map(([name,inputs])=>({name,inputs,result:buyout(inputs)}));
 }
@@ -175,5 +180,6 @@ export function buyoutMemo(a){
     '\n\n## Readiness exceptions\n'+(issues.length?issues.map(i=>'- '+i).join('\n'):'Ready for independent review; this is not approval.')+
     '\n\n## Diligence\n'+(a.diligence||[]).map(d=>`- ${d.question} | Owner: ${d.owner} | Kill criterion: ${d.killCriterion} | ${d.status}`).join('\n')+
     '\n\n## Sources\n'+(a.sources||[]).map(s=>`- ${s.id}: ${s.location} (${s.asOf})`).join('\n')+
-    '\n\n## Conventions\nCash-free/debt-free entry. Debt proceeds net of OID. Beginning-balance cash interest and PIK. Original-principal amortization; bullet maturity. Revolver repaid before ordered term-debt sweep. No automatic refinancing, tax shield from PIK/NOLs, or interim distributions. Management participates in positive equity gains. Exit fees deducted. Returns withheld on financing or covenant failure. Scenario shocks are illustrative, not probability forecasts.\n';
+    (a.capitalPlan?'\n\n## Explicit capital plan\n'+base.convention+'\n\n| Year | Sponsor distributions | Rollover distributions | Preferred distributions | NOL closing |\n|---|---:|---:|---:|---:|\n'+base.rows.map(y=>`| ${y.year} | ${fmt(y.waterfall.sponsor)} | ${fmt(y.waterfall.rollover)} | ${fmt(y.waterfall.preferred)} | ${fmt(y.nolClosing)} |`).join('\n')+'\n':'')+
+    '\n\n## Conventions\nCash-free/debt-free entry. Debt proceeds net of OID. Beginning-balance cash interest and PIK. Original-principal amortization; bullet maturity. Revolver repaid before ordered term-debt sweep. '+(a.capitalPlan?'Optional capital-plan terms above control refinancing, distributions, preferred claims, rollover and supplied tax rules.':'No automatic refinancing, tax shield from PIK/NOLs, or interim distributions.')+' Management participates in positive equity gains. Exit fees deducted. Returns withheld on financing or covenant failure. Scenario shocks are illustrative, not probability forecasts.\n';
 }

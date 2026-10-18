@@ -245,9 +245,9 @@ export function viabilitySolve({ Q, X0, m, C, K, T = 3 }) {
  * company disclosures. Until the analyst supplies them, viability returns UNAVAILABLE.
  */
 export function driverInputs(co) {
-  const rev = co?.ltm?.revenue || co?.hist?.[4]?.revenue || null;
-  const ebitda = co?.ltm?.ebitda || co?.hist?.[4]?.ebitda || null;
-  const m = rev > 0 && ebitda != null ? clamp(ebitda / rev, 0.05, 0.85) : null;
+  const rev = co?.ltm?.revenue ?? co?.hist?.[4]?.revenue ?? null;
+  const ebitda = co?.ltm?.ebitda ?? co?.hist?.[4]?.ebitda ?? null;
+  const m = rev > 0 && Number.isFinite(ebitda) ? ebitda / rev : null;
 
   const interest = co?.hist?.[4]?.interest ?? null;
   const capex = co?.hist?.[4]?.capex ?? null;
@@ -289,20 +289,22 @@ export function driverInputs(co) {
    Stage 5 — Solvency Gate & Distress Routing (Lemma 1, §10)
    Fires on ANY of 6 conditions.
    --------------------------------------------------------------------- */
-export function solvencyGate(co, viability = null) {
+export function solvencyGate(co, viability = null, cashFlowPath = null) {
   const h = co?.hist?.[4] || {};
-  const ebitda = co?.ltm?.ebitda || h.ebitda || 0;
+  const ebitda = co?.ltm?.ebitda ?? h.ebitda ?? null;
   const interest = co.ltm?.basis==='LTM'?co.ltm.interest:h.interest;
-  const debt = co?.debt || 0;
-  const cash = co?.cash || 0;
-  const netDebt = debt - cash;
-  const equity = h.equity != null ? h.equity : (co?.price * co?.shares);
+  const debt = co?.debt, cash = co?.cash;
+  const netDebt = [debt,cash].every(Number.isFinite)?debt-cash:null;
+  const equity = h.equity ?? null;
 
   const coverage = Number.isFinite(interest)&&interest>0 ? safeDiv(ebitda,interest) : interest===0?99:null;
-  const ndEbitda = ebitda > 0 ? safeDiv(netDebt, ebitda) : (netDebt > 0 ? 99 : 0);
+  const ndEbitda = netDebt==null||!Number.isFinite(ebitda)?null:ebitda > 0 ? safeDiv(netDebt, ebitda) : (netDebt > 0 ? 99 : 0);
 
-  const fcf = (h.cfo || 0) - (h.capex || 0);
-  const fcfNegNoPath = fcf < 0 && (!viability || viability.status === 'RESTRUCTURING_CONDITIONED');
+  const fcf = [h.cfo,h.capex].every(Number.isFinite)?h.cfo-h.capex:null;
+  const path=Array.isArray(cashFlowPath)?cashFlowPath:[];
+  const recoveryKnown=path.length>0&&path.every((r,i)=>Number.isFinite(r.month)&&r.month>0&&r.month<=24&&(!i||r.month>path[i-1].month)&&[r.fcf,r.cash].every(Number.isFinite))&&path.at(-1).month===24;
+  const recovered=recoveryKnown&&path.every(r=>r.cash>=0)&&path.at(-1).fcf>=0;
+  const fcfNegNoPath = fcf!=null&&fcf<0&&recoveryKnown&&!recovered;
 
   const flags = [
     {
@@ -311,7 +313,7 @@ export function solvencyGate(co, viability = null) {
       threshold: '< 1.5x',
       val: coverage != null ? `${fX(coverage)}` : 'N/A',
       fired: coverage != null && coverage < IRM.gate.coverage,
-      prov: 'CALC'
+      prov: coverage==null?'UNAVAILABLE':'CALC'
     },
     {
       id: 'G2',
@@ -319,23 +321,23 @@ export function solvencyGate(co, viability = null) {
       threshold: '> 5.0x',
       val: ndEbitda != null ? `${fX(ndEbitda)}` : 'N/A',
       fired: ndEbitda != null && ndEbitda > IRM.gate.ndEbitda,
-      prov: 'CALC'
+      prov: ndEbitda==null?'UNAVAILABLE':'CALC'
     },
     {
       id: 'G3',
       name: 'FCF < 0 with no 24-month path',
-      threshold: 'FCF < 0 & Γ_FCF > 40%',
+      threshold: 'Negative FCF; funded positive cash-flow path required within 24 months',
       val: fcf != null ? `${fM(fcf, co?.cur)}` : 'N/A',
       fired: Boolean(fcfNegNoPath),
-      prov: 'CALC'
+      prov: fcf==null||fcf<0&&!recoveryKnown?'UNAVAILABLE':'CALC'
     },
     {
       id: 'G4',
       name: 'Refinancing wall > EBITDA within 18 months',
       threshold: 'Maturities > EBITDA',
       val: Number.isFinite(co.debtMaturities18m)?fM(co.debtMaturities18m,co.cur):'UNAVAILABLE',
-      fired: Number.isFinite(co.debtMaturities18m)&&co.debtMaturities18m>ebitda,
-      prov: Number.isFinite(co.debtMaturities18m)?'REPORTED':'UNAVAILABLE'
+      fired: Number.isFinite(co.debtMaturities18m)&&Number.isFinite(ebitda)&&co.debtMaturities18m>ebitda,
+      prov: Number.isFinite(co.debtMaturities18m)&&Number.isFinite(ebitda)?'CALC':'UNAVAILABLE'
     },
     {
       id: 'G5',
@@ -343,7 +345,7 @@ export function solvencyGate(co, viability = null) {
       threshold: 'Equity < 0',
       val: equity != null ? `${fM(equity, co?.cur)}` : 'N/A',
       fired: equity != null && equity < 0,
-      prov: 'CALC'
+      prov: Number.isFinite(equity)?'CALC':'UNAVAILABLE'
     },
     {
       id: 'G6',
@@ -364,6 +366,8 @@ export function solvencyGate(co, viability = null) {
     incomplete,
     flags,
     firedCount,
+    recoveryKnown,
+    recoveryStatus:fcf==null?'UNAVAILABLE':fcf>=0?'CURRENT FCF NONNEGATIVE':!recoveryKnown?'UNAVAILABLE — complete 24-month cash forecast required':recovered?'MODELED RECOVERY — subject to forecast evidence and within-period liquidity review':'NO FUNDED RECOVERY WITHIN 24 MONTHS',
     overlay: fired,
     why: fired
       ? `Solvency gate FIRED on ${firedCount} condition(s). Special-situations track activated per Lemma 1: scenario-weighted valuation replaces point estimates; buy-side ratings require speculative overlay.`

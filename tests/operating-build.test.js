@@ -1,0 +1,32 @@
+import './browser-stub.js';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {operatingBuild} from '../js/operating-build.js';
+import {dcf} from '../js/engines.js';
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-8,`${a} versus ${b}`);
+const segment={revenue:100,costRevenue:30,operatingExpense:20};
+const flat={activityGrowth:[0],priceGrowth:[0],mixGrowth:[0],resourceIntensityGrowth:[0],unitCostInflation:[0],resourceGrowth:[0],resourceCostGrowth:[0]};
+const actual={ppe:120,segments:[{...segment,name:'PBP'},{...segment,name:'IC'},{...segment,name:'MPC'}]};
+const drivers={openingActivityIndex:100,openingCapacityIndex:125,targetUtilization:[.8],replacementValueMultiple:1,shortAssetShare:2/3,shortLife:6,longLife:20,openingShortBookShare:.5,openingShortRemainingLife:6,openingLongRemainingLife:20,daAllocation:[1/3,1/3,1/3],capacityCostInflation:[0],capacityEfficiencyGain:[0],nonCloudCapex:[0],incrementalNwc:.01,segments:[{...flat},{...flat},{...flat}]};
+const row=operatingBuild(actual,drivers).rows[0];
+near(row.revenue,300);near(row.expansionCapex,0);near(row.maintenanceCapex,120*((2/3)/6+(1/3)/20));
+const openingDa=60/6+60/20,newDa=.5*row.capex*((2/3)/6+(1/3)/20);
+near(row.da,openingDa+newDa);near(row.ebit,300-(90-openingDa)-(openingDa+newDa)-60);
+const demand=structuredClone(drivers);demand.segments[1].activityGrowth=[.25];
+const supplied=operatingBuild(actual,demand).rows[0],constrained=operatingBuild(actual,demand,{capacityFulfilment:0}).rows[0];
+near(supplied.segments[1].revenue,125);near(constrained.segments[1].revenue,100);near(supplied.capacityAdded,31.25);near(supplied.expansionCapex,31.25*(120/125));
+const priced=structuredClone(drivers);priced.segments[1].priceGrowth=[.02];near(operatingBuild(actual,priced).rows[0].ebit-row.ebit,2);
+near(row.ebit-operatingBuild(actual,drivers,{unitCostShock:.10}).rows[0].ebit,(90-openingDa)*.1);
+near(operatingBuild(actual,drivers,{capitalCostShock:.2}).rows[0].capex,row.capex*1.2);
+assert.throws(()=>operatingBuild(actual,{...drivers,targetUtilization:[0]}),/utilization/);
+assert.throws(()=>operatingBuild(actual,drivers,{capacityFulfilment:-1}),/stresses/);
+const evidence=JSON.parse(fs.readFileSync('examples/MSFT-issuer-evidence.json','utf8')),house=JSON.parse(fs.readFileSync('examples/MSFT-house-forecast.json','utf8')),causal=JSON.parse(fs.readFileSync('examples/MSFT-operating-drivers.json','utf8')),stored=JSON.parse(fs.readFileSync('reports/MSFT-ISSUER-MODEL.json','utf8'));
+const projected=operatingBuild(evidence.actuals,causal).rows;
+projected.forEach((r,i)=>{near(r.revenue,stored.base.rows[i].revenue);near(r.ebit,stored.base.rows[i].ebit);near(r.capex,stored.base.rows[i].capex);});
+for(const variant of [stored.base,stored.downside,stored.upside]){
+  const p=variant.parameters,rows=variant.rows;
+  const shared=dcf({baseRevenue:evidence.actuals.revenue,growth:rows.map((r,i)=>r.revenue/(i?rows[i-1].revenue:evidence.actuals.revenue)-1),margin:rows.map(r=>(r.ebit+r.da)/r.revenue),daPct:0,capexPct:0,nwcPct:0,tax:p.tax,wacc:p.wacc,tgr:p.terminalGrowth,tvMethod:'GORDON',netDebt:variant.claims,shares:evidence.actuals.annualWeightedDilutedShares,cur:'USD',terminal:{roic:p.terminalRoic,ebitMargin:p.terminalEbitMargin,tax:p.tax,daPct:p.terminalDaRevenue,nwcPct:p.incrementalOperatingNwcRevenue},forecastRows:rows.map(r=>({...r,ebitda:r.ebit+r.da,cfi:-r.capex,fcff:r.fcff}))});
+  assert.equal(shared.error,undefined);near(shared.price,variant.price);assert.ok(Math.abs(shared.evv-variant.ev)<1e-6);
+}
+console.log('PASS hand-calculated causal revenue, capacity constraint, replacement capex, cohort D&A, cost/price stresses and invalid drivers.');
+console.log('PASS sourced ten-year causal schedules and base/downside/upside independently tie to the shared FCFF engine.');

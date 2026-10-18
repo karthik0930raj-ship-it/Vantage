@@ -7,14 +7,16 @@ Read the [text memo](../reports/MSFT-ISSUER-MEMO.md) and [full model schedules](
 to inspect the calculation. Reproduce with `node scripts/worked-msft-issuer.cjs`.
 
 The conclusion is **WATCHLIST / REQUIRE PRICE DISCIPLINE**: under the specified assumptions,
-base modeled value is USD381.20 per share and a 20% error buffer gives a conditional entry ceiling
-of USD304.96. The downside model is USD160.57. These values use a retrospective June 30, 2026
+base modeled value is USD354.80 per share and a 20% error buffer gives a conditional entry ceiling
+of USD283.84. The downside model is USD124.55. These values use a retrospective June 30, 2026
 anchor with results published later; they must be rebased before any market comparison.
 No current quote, authenticated Street consensus, complete dilution/claims review or second-human
 approval was obtained. The memo does not assert market mispricing or a current buy recommendation.
 
 The economic question is whether AI/cloud monetization permits capex intensity to decline without
-destroying growth or margins. The forecast separately models Productivity and Business Processes,
+destroying growth or margins. The new causal build leaves TV/EV at 66.09%, above the 65% warning,
+and FY2027 margin contracts 1.63 percentage points, worse than management's less-than-one-point guide.
+Those disagreements remain visible. The forecast separately models Productivity and Business Processes,
 Intelligent Cloud and More Personal Computing. It retains SBC cost, includes finance-lease debt,
 and normalizes terminal reinvestment through g/ROIC. The company-specific conclusion is now
 inspectable, while unsupported forward inputs remain labeled house assumptions. The earlier MSFT

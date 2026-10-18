@@ -1,7 +1,8 @@
 import { $, fP, fX, fM, fN, fS, cagr, safeDiv, provTag } from './utils.js';
 import { S, baseFor, selStat } from './state.js';
 import { byTicker } from './data.js';
-import { dcf, capm, compsAnalysis } from './engines.js';
+import { dcf, compsAnalysis, h4 } from './engines.js';
+import { analysisFor } from './analysis.js';
 
 export function toastMsg(m,cls){
   const toastContainer = $('#toast');
@@ -121,20 +122,20 @@ export function settingsHTML(){
 
 /* why? audit popovers */
 export const WHY={
- metrics:()=>{const co=byTicker(S.t),h=co.hist;showModal('AUDIT — historical metrics',
+ metrics:()=>{const co=byTicker(S.t),h=co.hist,last=h4(co),nd=[co.debt,co.cash].every(Number.isFinite)?co.debt-co.cash:null;showModal('AUDIT — historical metrics',
   `<table class="dt">${[['Revenue CAGR (4Y)',fP(cagr(h[0].revenue,h[4].revenue,4)),'(Rev₅/Rev₁)^(1/4) − 1'],
-   ['EBITDA margin',fP(h[4].ebitda/h[4].revenue),'EBITDA ÷ Revenue'],
-   ['Net debt / EBITDA',fX(safeDiv(co.debt-co.cash,h.ebitda)),'(Gross debt − cash) ÷ EBITDA'],
-   ['Interest coverage',fX(safeDiv(h.ebitda,h.interest)),'EBITDA ÷ Interest expense'],
-   ['ROE',fP(safeDiv(h.netIncome,h.equity)),'Net income ÷ book equity']]
+   ['EBITDA margin',fP(safeDiv(last.ebitda,last.revenue)),'EBITDA ÷ Revenue'],
+   ['Net debt / EBITDA',fX(safeDiv(nd,last.ebitda)),'(Gross debt − cash) ÷ EBITDA'],
+   ['Interest coverage',fX(safeDiv(last.ebitda,last.interest)),'EBITDA ÷ Interest expense'],
+   ['ROE',fP(safeDiv(last.netIncome,last.equity)),'Net income ÷ book equity']]
    .map(([a,b,c])=>`<tr><td>${a}</td><td class="amber">${b}</td><td class="faint" style="text-align:left;font-family:var(--mono);font-size:10px">${c}</td></tr>`).join('')}</table>
-  <div class="note">Inputs: provider series (demo). All divisions zero-guarded.</div>`)},
+  <div class="note">Latest annual inputs: ${co.prov||'UNAVAILABLE'} ending ${last.date||'unknown'}. Missing operands and zero denominators remain unavailable.</div>`)},
  ltm:()=>{const co=byTicker(S.t);showModal('AUDIT — LTM construction',
-  `<table class="dt"><tr><th></th><th>FY0</th><th>YTD</th><th>prior YTD</th><th>LTM</th></tr>
+  `<table class="dt"><tr><th></th><th>FY0</th><th>YTD (if supplied)</th><th>prior YTD (if supplied)</th><th>Canonical ${co.ltm?.basis||'UNAVAILABLE'}</th></tr>
    <tr><td>Revenue</td><td>${fM(co.hist[4].revenue,co.cur)}</td><td>${fM(co.ytd,co.cur)}</td><td>${fM(co.priorYtd,co.cur)}</td><td class="amber">${fM(co.ltm.revenue,co.cur)}</td></tr>
    <tr><td>EBITDA</td><td>${fM(co.hist[4].ebitda,co.cur)}</td><td>${fM(co.ebitdaYtd,co.cur)}</td><td>${fM(co.ebitdaPriorYtd,co.cur)}</td><td class="amber">${fM(co.ltm.ebitda,co.cur)}</td></tr></table>
   <div class="note">Reference basis: ${co.ltm?.basis||'UNAVAILABLE'} ending ${co.ltm?.asOf||'unknown'}. LTM uses four matched quarters when available; otherwise annual financials remain labeled FY.</div>`)},
- wacc:()=>{const co=byTicker(S.t),b=baseFor(S.t),w=capm({rf:b.rf,beta:co.beta,erp:b.erp,preTaxDebt:b.preTaxDebt,tax:b.tax,mktCap:co.price*co.shares,debt:co.debt});
+ wacc:()=>{const a=analysisFor(S.t),co=a.co,b=a.base,w=a.discount;
   let rfNote;
   if (b.rfProv === 'ASSUM (user)') {
     rfNote = `${provTag('AS')} user override`;
@@ -146,11 +147,11 @@ export const WHY={
   }
   showModal('AUDIT — WACC build (CAPM)',
   `<table class="dt">${[['Risk-free rate',fP(b.rf),rfNote],
-   ['Equity risk premium',fP(b.erp),provTag('AS')+' model assumption'],['Beta (levered)',fN(co.beta,2),'provider / user override'],
-   ['Cost of equity',fP(w.re),'Rf + β×ERP'],['Pre-tax cost of debt',fP(b.preTaxDebt),'user assumption'],
-   ['After-tax cost of debt',fP(w.rd),'× (1 − tax '+fP(co.tax,0)+')'],['Equity weight E/V',fP(w.we,0),'market values'],
-   ['Debt weight D/V',fP(w.wd,0),'reported debt proxy — review fair value'],['WACC',fP(w.wacc),'E/V×Re + D/V×Rd(1−t)']]
-   .map(([a,b2,c])=>`<tr><td>${a}</td><td class="amber">${b2}</td><td class="faint" style="text-align:left;font-family:var(--mono);font-size:10px">${c}</td></tr>`).join('')}</table>`)},
+   ['Equity risk premium',fP(b.erp),provTag('AS')+' model assumption'],['Beta (levered)',fN(b.beta,2),b.betaProv||'UNAVAILABLE'],
+   ['Cost of equity',fP(w.re),'Shared CAPM including any explicit risk premiums'],['Pre-tax cost of debt',fP(b.preTaxDebt),'model input'],
+   ['After-tax cost of debt',fP(w.rd),'× (1 − tax '+fP(b.tax,0)+')'],['Equity weight E/V',fP(w.we,0),'market values'],
+   ['Debt weight D/V',fP(w.wd,0),Number.isFinite(b.debtMarket)?'supplied contractual debt present value':'reported debt proxy — review fair value'],['WACC',fP(w.wacc),'Shared analysisFor discount result']]
+   .map(([a,b2,c])=>`<tr><td>${a}</td><td class="amber">${b2}</td><td class="faint" style="text-align:left;font-family:var(--mono);font-size:10px">${c}</td></tr>`).join('')}</table><div class="note">${w.error||w.why||'Discount-rate inputs unavailable.'}</div>`)},
  dcf:()=>{const b=baseFor(S.t),r=dcf(b);if(r.error)return toastMsg(r.error,'err');
   showModal('AUDIT — DCF bridge',`<table class="dt">${r.why.steps.map(([a,b2])=>`<tr><td>${a}</td><td class="amber">${b2}</td></tr>`).join('')}</table>
    <div class="note">${r.why.formula}</div>`)},
@@ -159,7 +160,7 @@ export const WHY={
    Statistic: ${selStat} of peer multiples.<br>Enterprise multiples: EV = subject metric × multiple; Equity = EV − net claims. P/E × net income gives equity directly; Price = equity ÷ diluted shares (${fS(co.sharesDil)}).<br>
    Blend = mean of available implied prices.</p>
    <div class="note">Change the statistic or exclude peers on the PEERS tab — every figure here recomputes.</div>`)},
- precedent:()=>showModal('AUDIT — precedent transactions','<div class="note">Median EV/EBITDA of the transaction set is applied to subject LTM EBITDA, then bridged to equity the same way as trading comps. Demo transactions are synthetic; live mode sources a licensed deals database with announcement dates, premiums and deal types.</div>'),
+ precedent:()=>showModal('AUDIT — precedent transactions','<div class="note">Only explicitly verified transaction records with source URLs and matching currency enter valuation. Their median EV/EBITDA is applied to the subject reference EBITDA, then bridged through net claims to equity. No synthetic deal set or licensed transaction feed is supplied; missing records remain unavailable.</div>'),
  reverse:()=>showModal('AUDIT — reverse DCF','<div class="note">Bisection solver (80 iterations) finds the assumption value at which the DCF equals the current market price, holding all other base-case assumptions fixed. Ranges: growth −15%…35%, margin 2%…70%, TGR 0…(WACC−0.5pp). "No solution" means the market price is unreachable within the searched range — often the most informative result.</div>'),
  scenario:()=>showModal('AUDIT — scenario engine','<div class="note">Each scenario overrides growth, margin, WACC and terminal growth, re-runs the full DCF, then weights by user probabilities. The auditor rejects probability sums ≠ 100%. Weighted value = Σ priceᵢ × pᵢ.</div>'),
  mc:()=>showModal('AUDIT — Monte Carlo','<div class="note">Box–Muller normal draws perturb growth (σ 1.5pp), margin (σ 2pp), WACC (σ 1pp) and TGR (σ 0.5pp) around the base case; each draw re-solves the full DCF. Draws violating WACC > g are skipped and counted. Percentiles from the empirical distribution.</div>'),

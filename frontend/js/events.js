@@ -27,7 +27,7 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if(d.act==='quartertemplate')fetch('/examples/quarterly-dossier.json').then(r=>{if(!r.ok)throw new Error('Example unavailable');return r.text();}).then(text=>download('fictional-quarterly-dossier.json',text,'application/json')).catch(err=>toastMsg(err.message,'err'));
   if(d.act==='loadforward'){
-    const ticker=S.t,peers=analysisFor(ticker).compsRes.peers;t.disabled=true;
+    const ticker=S.t,C=analysisFor(ticker).compsRes,peers=C.candidatePeers||C.peers;t.disabled=true;
     (async()=>{for(const co of [byTicker(ticker),...peers])await fetchEstimates(co.ticker);if(S.t===ticker)render();})().catch(err=>{toastMsg(err.message,'err');t.disabled=false;});
   }
   if(d.act==='loadworkbench'){
@@ -72,9 +72,10 @@ document.addEventListener('click',e=>{
     const qoe=qoeSchedule(a.co.ltm?.ebitda??0,dossier.adjustments||[]);
     if(d.act==='exportxlsx'){
       if(a.dcfRes.error){toastMsg(a.dcfRes.error,'err');return;}
-      download(`${S.t}-VANTAGE-model.xlsx`,analysisWorkbook(a,{qoe:qoe.lines,process:dossier.process||[]}),
+      const sponsorInput=sponsorDrafts[S.t];
+      download(`${S.t}-VANTAGE-snapshot.xlsx`,analysisWorkbook(a,{qoe:qoe.lines,process:dossier.process||[],sponsorInput,sponsorResult:sponsorInput?buyout(sponsorInput):null}),
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-      toastMsg('Excel workbook exported — formulas recalculate on open; audit cell-by-cell.','ok');
+      toastMsg('Frozen Excel snapshot exported. Editing cells does not recalculate analysis; edit in VANTAGE and export again.','ok');
     } else {
       download(`${S.t}-VANTAGE-IC-deck.pptx`,analysisDeck(a,{
         thesis:(dossier.notes?.thesis||'').split(/\n+/).filter(Boolean).slice(0,4),

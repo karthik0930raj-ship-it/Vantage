@@ -22,7 +22,37 @@ export function purchaseAccounting(x){
   const residual=x.equityPurchasePrice-identifiableNetAssets;
   const goodwill=Math.max(0,residual),bargainGain=Math.max(0,-residual);
   const combined={cash:x.acquirer.cash+x.target.cash+x.newDebt+x.newEquity-x.equityPurchasePrice-x.fees,otherAssets:x.acquirer.otherAssets+x.target.otherAssets-x.existingGoodwill+stepUp+goodwill,debt:x.acquirer.debt+x.target.debt+x.newDebt,otherLiabilities:x.acquirer.otherLiabilities+x.target.otherLiabilities+dtl,equity:x.acquirer.equity+x.newEquity-x.fees+bargainGain};
-  return {goodwill,bargainGain,stepUp,dtl,identifiableNetAssets,incrementalAnnualAmortization:sum(x.stepUps.map(s=>s.amount/s.life)),combined,balanceCheck:balance(combined),funded:combined.cash>=0,convention:'100% share acquisition; target debt retained; target equity and old goodwill eliminated. Fees expensed without tax benefit. Straight-line step-up amortization; no deferred-tax unwind or partial ownership. Bargain gains require reassessment before recognition.'};
+  return {goodwill,bargainGain,stepUp,dtl,identifiableNetAssets,incrementalAnnualAmortization:sum(x.stepUps.map(s=>s.amount/s.life)),combined,balanceCheck:balance(combined),funded:combined.cash>=0,convention:'100% share acquisition; target debt retained; target equity and old goodwill eliminated. Fees expensed without tax benefit. Straight-line step-up amortization with equal book/tax useful lives. Use mergerIntegration for annual DTL runoff, EPS and combined balance sheets. No partial ownership. Bargain gains require reassessment before recognition.'};
+}
+
+// A single PPA now drives the EPS and balance-sheet projection. No analyst-entered
+// amortization override, financing plug or invented standalone operating forecast.
+export function mergerIntegration(x,projection=x?.mergerProjection){
+  const p=purchaseAccounting(x);if(p.error)return p;
+  if(!projection||!finite(projection.acquirerShares)||projection.acquirerShares<=0||!finite(projection.issuePrice)||projection.issuePrice<=0||!finite(projection.debtRate)||projection.debtRate<0||!finite(projection.cashYield)||projection.cashYield<0||!Array.isArray(projection.years)||!projection.years.length||projection.years.length>10)return fail('Supply positive acquirer diluted shares / issue price, financing rates and 1–10 annual merger forecasts.');
+  const keys=['acquirerNetIncome','targetNetIncome','synergies','integrationCosts','baseDa','capex','deltaOperatingAssets','deltaOperatingLiabilities','debtDraw','debtRepay','dividends','equityRaise'];
+  if(projection.years.some(y=>!y||!keys.every(k=>finite(y[k]))||y.equityRaise!==0||['integrationCosts','baseDa','capex','debtDraw','debtRepay','dividends'].some(k=>y[k]<0)||!sourced(x,[y])))return fail('Every forecast needs source-linked standalone NI, synergies, integration costs and explicit cash/noncash/debt/dividend movements. Future equity raises require a separate share schedule and are blocked here.');
+  const shares=projection.acquirerShares+x.newEquity/projection.issuePrice;
+  let combined={...p.combined},dtl=p.dtl,debtForFinancing=x.newDebt;
+  const rows=[],remaining=x.stepUps.map(s=>({book:s.amount,tax:s.taxBasisStepUp,life:s.life}));
+  const cashFunding=Math.max(0,x.equityPurchasePrice+x.fees-x.newDebt-x.newEquity);
+  for(const [index,y] of projection.years.entries()){
+    if(y.debtRepay>debtForFinancing+y.debtDraw+1e-8)return fail('Debt repayments exceed the incremental acquisition debt; retained standalone debt is fixed in this bridge.');
+    const opening={...combined},dtlOpening=dtl;
+    let bookAmortization=0,taxAmortization=0;
+    remaining.forEach((s,i)=>{const book=Math.min(s.book,x.stepUps[i].amount/s.life),tax=Math.min(s.tax,x.stepUps[i].taxBasisStepUp/s.life);s.book-=book;s.tax-=tax;bookAmortization+=book;taxAmortization+=tax;});
+    const dtlRelease=(bookAmortization-taxAmortization)*x.taxRate;dtl=Math.max(0,dtl-dtlRelease);
+    const financingCost=debtForFinancing*projection.debtRate+cashFunding*projection.cashYield;
+    const incrementalNetIncome=(y.synergies-y.integrationCosts-financingCost-bookAmortization)*(1-x.taxRate);
+    const netIncome=y.acquirerNetIncome+y.targetNetIncome+incrementalNetIncome;
+    const cfo=netIncome+y.baseDa+bookAmortization-dtlRelease-y.deltaOperatingAssets+y.deltaOperatingLiabilities;
+    const cfi=-y.capex,cff=y.debtDraw-y.debtRepay-y.dividends+y.equityRaise;
+    combined={cash:opening.cash+cfo+cfi+cff,otherAssets:opening.otherAssets+y.capex-y.baseDa-bookAmortization+y.deltaOperatingAssets,debt:opening.debt+y.debtDraw-y.debtRepay,otherLiabilities:opening.otherLiabilities-dtlRelease+y.deltaOperatingLiabilities,equity:opening.equity+netIncome-y.dividends+y.equityRaise};
+    const balanceCheck=balance(combined),cashCheck=combined.cash-(opening.cash+cfo+cfi+cff),eps=netIncome/shares,standaloneEps=y.acquirerNetIncome/projection.acquirerShares;
+    rows.push({year:index+1,bookAmortization,taxAmortization,dtlOpening,dtlRelease,dtlClosing:dtl,financingCost,incrementalNetIncome,netIncome,shares,eps,standaloneEps,accretion:standaloneEps>0?eps/standaloneEps-1:null,cfo,cfi,cff,combined:{...combined},balanceCheck,cashCheck,funded:combined.cash>=0});
+    debtForFinancing+=y.debtDraw-y.debtRepay;
+  }
+  return {purchaseAccounting:p,closing:p.combined,shares,rows,passed:p.funded&&rows.every(r=>r.funded&&r.combined.otherAssets>=0&&r.combined.otherLiabilities>=0&&Math.abs(r.balanceCheck)<Math.max(.01,Math.abs(r.combined.otherAssets)*1e-8)),convention:'Annual acquisition-date projection; target debt retained. PPA book amortization, tax-basis amortization and DTL release feed NI, cash flow and combined balance sheets. Tax losses receive an unrestricted statutory benefit in this EPS bridge; jurisdictional NOL limits require separate underwriting. New acquisition debt interest uses beginning balances; debt movements change only incremental acquisition debt at the supplied rate. Retained standalone debt is fixed. No acquisition stub or future equity-raise dilution; nonzero future equity raises are blocked.'};
 }
 export function creditAnalysis(x){
   const e=evidence(x);if(e)return fail(e);
@@ -44,4 +74,4 @@ export function sotpValuation(x){
   const segments=x.segments.map(s=>({...s,ev:s.multiple*(s.method==='EV/EBITDA'?s.ebitda:s.revenue)})),corporateDeduction=x.corporateCost*x.corporateMultiple,ev=sum(segments.map(s=>s.ev))-corporateDeduction,equity=ev-x.netDebt-x.otherClaims+x.nonOperatingAssets;
   return {segments,corporateDeduction,ev,equity,price:Math.max(0,equity)/x.shares,reconciliation,convention:'100% enterprise values; deduct group net debt, minority/preferred claims once in the bridge. Segment earnings must exclude group corporate costs and intersegment profit. All segments and claims use one currency and valuation date. No ownership scaling, banking or insurance segment model.'};
 }
-export const workbenchModels={purchaseAccounting,credit:creditAnalysis,sotp:sotpValuation};
+export const workbenchModels={purchaseAccounting:x=>{const p=purchaseAccounting(x);if(p.error||!x.mergerProjection)return p;const m=mergerIntegration(x);return m.error?m:{...p,mergerProjection:m};},credit:creditAnalysis,sotp:sotpValuation};

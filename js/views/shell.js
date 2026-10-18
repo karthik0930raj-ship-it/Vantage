@@ -116,7 +116,7 @@ export function homeHTML(){
       <div id="homesearch"><span class="searchico" aria-hidden="true">↵</span>
         <input id="hsearch" aria-label="Search companies" placeholder="Company, ticker, or sector" autocomplete="off">
         <div id="ac"></div></div>
-      <div id="examples">${['MSFT','AAPL','NVDA','IDEA','RELIANCE','HDFCBANK'].map(t=>`<button type="button" data-open="${t}">${t}${['MSFT','AAPL','NVDA'].includes(t)?' <span class="prov p-rep">RECONCILED</span>':''}</button>`).join('')}</div>
+      <div id="examples">${['MSFT','AAPL','NVDA','IDEA','RELIANCE','HDFCBANK'].map(t=>`<button type="button" data-open="${t}">${t}${['MSFT','AAPL','NVDA'].includes(t)?' <span class="prov p-rep" title="Five selected historical lines checked; not every input or forecast">5 LINES CHECKED</span>':''}</button>`).join('')}</div>
    <div class="note" style="font-size:10px;margin-top:8px"><b>Evidence scope:</b> <a href="reports/RECONCILIATION.md">Five selected historical filing lines for MSFT · AAPL · NVDA reconciled in the stored reports</a> · <a href="docs/CASE-STORY.md">issuer case and limitations</a> · <a href="reports/IRM-VALIDATION.md">IRM study withdrawn; validation not established</a>. Forecasts and valuation inputs require separate evidence. Missing issuer data remains unavailable.</div>
       <div class="launch-foot">Search by name, ticker, or sector <kbd>/</kbd></div>
     </div>
@@ -147,7 +147,7 @@ export function coHTML(){
   const tabs=all.filter(([k])=>!hidden.has(k));
   return`<div id="cohdr">
     <div><span class="nm">${co.name}</span><br><span class="tk">${co.ticker} · ${co.exch} · ${co.country} · ${co.sector}</span></div>
-    <div><span class="px num">${co.cur==='INR'?'₹':co.cur==='USD'?'$':co.cur==='GBP'?'£':''}${fN(co.price,2)}</span> <span class="ch num ${co.chg>=0?'pos':'neg'}">${Number.isFinite(co.chg)?(co.chg>=0?'▲':'▼'):''} ${fN(Number.isFinite(co.chg)?Math.abs(co.chg):null,2)} (${fP(co.chg/co.price,2)})</span></div>
+    <div><span class="px num">${co.cur==='INR'?'₹':co.cur==='USD'?'$':co.cur==='GBP'?'£':''}${fN(co.price,2)}</span> <span class="ch num ${co.chg>=0?'pos':'neg'}">${Number.isFinite(co.chg)?(co.chg>=0?'▲':'▼'):''} ${fN(Number.isFinite(co.chg)?Math.abs(co.chg):null,2)} (${fP(Number.isFinite(co.chg)&&co.price>0?co.chg/co.price:null,2)})</span></div>
     <div class="hstat">MARKET CAP<b>${fM([co.price,co.shares].every(Number.isFinite)?co.price*co.shares:null,co.cur)}</b></div>
     <div class="hstat">ENTERPRISE VALUE<b>${fM([co.price,co.shares,co.debt,co.cash].every(Number.isFinite)?co.price*co.shares+co.debt-co.cash:null,co.cur)}</b></div>
     <div class="hstat">SHARES<b>${fS(co.shares)}</b></div>

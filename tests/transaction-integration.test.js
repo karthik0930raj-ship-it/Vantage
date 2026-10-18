@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {buyout,maximumBid,debtCapacity} from '../js/buyout.js';
+import {purchaseAccounting,mergerIntegration,workbenchModels} from '../js/transaction-analysis.js';
+const near=(a,b,t=1e-7)=>assert.ok(Number.isFinite(a)&&Math.abs(a-b)<t,`${a} != ${b}`),copy=structuredClone;
+const samples=JSON.parse(fs.readFileSync('examples/transaction-workbenches.json')),p=samples.purchaseAccounting,r=mergerIntegration(p);
+assert.equal(r.error,undefined);assert.equal(r.passed,true);near(r.closing.cash,138);near(r.shares,110);
+near(r.rows[0].bookAmortization,18);near(r.rows[0].taxAmortization,0);near(r.rows[0].dtlRelease,4.5);near(r.rows[0].dtlClosing,40.5);
+near(r.rows[0].financingCost,20.24);near(r.rows[0].netIncome,115.07);near(r.rows[0].eps,115.07/110);near(r.rows[0].cfo,155.57);near(r.rows[0].combined.cash,218.57);
+for(const y of r.rows){near(y.balanceCheck,0);near(y.cashCheck,0);}
+const allTax=copy(p);allTax.stepUps[0].taxBasisStepUp=180;const tx=mergerIntegration(allTax);near(tx.rows[0].dtlRelease,0);near(tx.rows[0].taxAmortization,18);near(tx.purchaseAccounting.dtl,0);
+const ten=copy(p);ten.mergerProjection.years=Array.from({length:10},()=>p.mergerProjection.years[0]);near(mergerIntegration(ten).rows.at(-1).dtlClosing,0);
+const step=copy(p);step.stepUps[0].amount=200;assert.notEqual(mergerIntegration(step).rows[0].eps,r.rows[0].eps);assert.notEqual(mergerIntegration(step).closing.otherAssets,r.closing.otherAssets);
+const issue=copy(p);issue.mergerProjection.years[0].equityRaise=10;assert.ok(mergerIntegration(issue).error);assert.ok(mergerIntegration(p,{...p.mergerProjection,years:[{...p.mergerProjection.years[0],debtRepay:400}]}).error);
+assert.ok(workbenchModels.purchaseAccounting(issue).error,'Dossier/UI validation must reject malformed integrated projections');
+assert.ok(mergerIntegration({...p,newDebt:0,newEquity:0,mergerProjection:{...p.mergerProjection,years:p.mergerProjection.years.map(y=>({...y,debtRepay:0}))}}).passed===false);assert.equal(purchaseAccounting(p).goodwill,245);
+console.log('PASS linked PPA / EPS / closing balance sheet, multi-year DTL runoff, cash identities and unsupported funding guards');
+const legacy=JSON.parse(fs.readFileSync('examples/sponsor-platform.json')),legacyResult=buyout(legacy);near(legacyResult.irr,.1701824829971308);
+const a=JSON.parse(fs.readFileSync('examples/sponsor-capital-plan.json')),b=buyout(a);assert.deepEqual(b.errors,[]);near(b.sourcesUses.totalSources,b.sourcesUses.totalUses);near(b.attributionCheck,0,1e-6);
+for(const y of b.rows){near(y.cashCheck,0,1e-6);near(y.debtCheck,0,1e-6);}near(b.rows[0].nolUsed,150);near(b.rows[0].nolClosing,0);assert.ok(b.sponsorDistributions>0);assert.equal(b.rows[2].refinancings.length,1);near(b.rows[2].tranches[0].opening,3000);near(b.rows[2].refiProceeds,2970);near(b.rows[2].refiFees,30);
+near(b.sponsorOwnership+b.rolloverOwnership,1);near(b.exitWaterfall.sponsor+b.exitWaterfall.rollover+b.exitWaterfall.option+b.exitWaterfall.management+b.exitWaterfall.preferred,b.exitEquity);
+const npv=b.sponsorCashFlows.reduce((s,v,i)=>s+v/(1+b.mechanicalIrr)**i,0);near(npv,0,1e-6);
+const bid=maximumBid(a);assert.ok(bid.value>0);near(buyout({...a,entryEv:bid.value}).irr,a.hurdle,1e-6);assert.ok(debtCapacity(a,{maxDebtEbitda:4,maxDebtToEv:.6,minEquityPct:.35}).errors.length);
+const noNol=copy(a);noNol.capitalPlan.tax.openingNol=0;assert.ok(buyout(noNol).rows[0].taxes>b.rows[0].taxes);
+const taxLoss=copy(a);taxLoss.years[0].margin=-.1;taxLoss.capitalPlan.tax.openingNol=0;assert.ok(buyout(taxLoss).rows[0].nolClosing>0);
+const limit=copy(a);limit.capitalPlan.tax.maxNolUsePct=.1;assert.ok(buyout(limit).rows[0].nolUsed<150);
+const malformed=copy(a);malformed.capitalPlan.refinancings[0].sourceId='missing';assert.ok(buyout(malformed).errors.length);
+const breach=copy(a);breach.maxLeverage=.1;const br=buyout(breach);assert.equal(br.irr,null);assert.ok(br.rows.every(y=>y.distribution===0));
+const allPreferred=copy(a);allPreferred.exitMultiple=.1;const underwater=buyout(allPreferred);assert.ok(underwater.exitWaterfall.preferred<=underwater.exitEquity);near(underwater.attributionCheck,0,1e-6);
+const neutral=copy(legacy);neutral.capitalPlan={rolloverEquity:0,optionPoolPct:0,preferred:{amount:0,annualAccrualRate:0},tax:{openingNol:0,maxNolUsePct:0,interestDeductionPct:1,pikDeductible:false},refinancings:[]};neutral.years=neutral.years.map(y=>({...y,distributionPct:0}));const n=buyout(neutral);near(n.equity,legacyResult.equity);near(n.irr,legacyResult.irr);near(n.attributionCheck,0);
+const hand={entryEv:1000,revenue:1000,entryEbitda:200,feesPct:0,exitFeesPct:0,tax:.25,minCash:0,openingNwcPct:.1,revolverLimit:0,revolverRate:0,sweep:0,managementPct:0,hurdle:.1,exitMultiple:5,maxLeverage:10,minCoverage:1,tranches:[],years:[{growth:0,margin:.2,daPct:.03,capexPct:.03,nwcPct:.1,initiativeEbitda:0,costToAchieve:0,distributionPct:0}],capitalPlan:{rolloverEquity:180,optionPoolPct:.1,preferred:{amount:100,annualAccrualRate:.1},tax:{openingNol:0,maxNolUsePct:1,interestDeductionPct:1,pikDeductible:false},refinancings:[]}};
+const h=buyout(hand);near(h.equity,720);near(h.rows[0].fcf,127.5);near(h.exitWaterfall.preferred,110);near(h.exitWaterfall.option,11.75);near(h.exitWaterfall.sponsor,804.6);near(h.exitWaterfall.rollover,201.15);near(h.irr,.1175);near(h.attributionCheck,0);
+let seed=2718;const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+for(let i=0;i<100;i++){const z=copy(a);z.capitalPlan.rolloverEquity=random()*800;z.capitalPlan.preferred.amount=random()*600;z.capitalPlan.optionPoolPct=random()*.2;z.capitalPlan.preferred.annualAccrualRate=random()*.12;z.capitalPlan.tax.openingNol=random()*300;z.capitalPlan.tax.maxNolUsePct=random();z.capitalPlan.tax.interestDeductionPct=random();z.capitalPlan.tax.pikDeductible=random()>.5;z.capitalPlan.refinancings[0].face=2000+random()*2000;z.exitMultiple=2+random()*7;z.years=z.years.map(y=>({...y,margin:random()*.25-.03,distributionPct:random()}));const q=buyout(z);assert.deepEqual(q.errors,[]);near(q.sourcesUses.totalSources-q.sourcesUses.totalUses,0,1e-5);near(q.attributionCheck,0,1e-5);for(const y of q.rows){near(y.cashCheck,0,1e-5);near(y.debtCheck,0,1e-5);assert.ok(y.nolClosing>=0);}}
+console.log('PASS optional sponsor rollover, preferred/gain-pool waterfall, refinancing, NOL limits, interim cash-flow IRR, bid solve, breaches and legacy equivalence');

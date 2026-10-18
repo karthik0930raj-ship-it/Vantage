@@ -36,11 +36,11 @@ for(let pos=0;new DataView(bytes.buffer).getUint32(pos,true)===0x04034b50;){
   parts[new TextDecoder().decode(bytes.slice(pos+30,pos+30+n))]=new TextDecoder().decode(bytes.slice(start,start+size));pos=start+size;
 }
 const xml=parts['xl/worksheets/sheet2.xml'];
-assert.ok(xml.includes('<f>Assumptions!B2*(1+B3)</f>'));
-assert.ok(xml.includes('<f>E5*(1+F3)</f>'));
-assert.ok(xml.includes('r="F15"'));assert.ok(!xml.includes('<f>C5*(1+B3)</f>'));
-assert.ok(parts['xl/worksheets/sheet5.xml'].includes('Reported LTM EBITDA'));
-assert.ok(parts['xl/worksheets/sheet5.xml'].includes('<f>B2</f>'));
+assert.ok(xml.includes('FROZEN SNAPSHOT'));
+assert.ok(!Object.values(parts).some(part=>part.includes('<f>')));
+assert.ok(xml.includes('r="F15"'));
+assert.ok(parts['xl/worksheets/sheet5.xml'].includes('Reported reference EBITDA'));
+assert.ok(parts['xl/workbook.xml'].includes('fullCalcOnLoad="false"'));
 assert.ok(parts['xl/workbook.xml'].indexOf('<calcPr')>parts['xl/workbook.xml'].indexOf('</sheets>'));
 mkdirSync('tmp',{recursive:true});writeFileSync('tmp/MSFT-reconciliation.xlsx',bytes);
 writeFileSync('tmp/MSFT-reconciliation-expected.json',JSON.stringify({ev:a.dcfRes.evv,price:a.dcfRes.price}));

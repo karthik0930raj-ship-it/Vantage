@@ -20,7 +20,7 @@ export function threeStatement(input){
   let nol=Number.isFinite(o.nol)&&o.nol>=0?o.nol:0;
   for(const [index,y] of input.years.entries()){
     const days=quarterly?(Date.parse(y.endDate)-Date.parse(index?input.years[index-1].endDate:o.date))/86400000:365;
-    if(!Number.isFinite(days)||quarterly&&(days<60||days>110))return fail(`Quarter ${index+1}: dated consecutive fiscal quarters (60–110 days) required.`);
+    if(!Number.isFinite(days)||quarterly&&(days<(index===0?1:60)||days>110))return fail(`Quarter ${index+1}: dated consecutive quarters required; first stub 1–110 days, later quarters 60–110 days.`);
     if(quarterly&&!(y.revenue>0))return fail(`Quarter ${index+1}: positive explicit revenue required.`);
     if(!fields.every(k=>Number.isFinite(y[k]))||y.growth<=-1||y.tax<0||y.tax>=1||y.cogsPct<0||y.cogsPct>1||y.ebitdaMargin>1||fields.filter(k=>!['growth','ebitdaMargin'].includes(k)).some(k=>y[k]<0))return fail(`Year ${index+1}: complete valid driver assumptions required.`);
     const revenue=quarterly?y.revenue:prev.revenue*(1+y.growth),cogs=revenue*y.cogsPct,ebitda=revenue*y.ebitdaMargin,ebit=ebitda-y.da;
@@ -40,18 +40,23 @@ export function threeStatement(input){
   return{rows,checks,passed:checks.every(c=>c.balanced&&c.cashTies&&c.liquidity),convention:'Beginning debt interest; NOL carryforward on book taxes (opening pool via opening.nol); FCFF keeps the unlevered statutory tax; explicit financing; no cash or balance-sheet plugs.'};
 }
 
-// Quarterly operating drivers are modeled first, then aggregated for annual DCF discounting.
+// Quarterly drivers feed dated DCF cash flows; annual aggregates are display/check rows.
 // quarterlyExpand remains a presentation allocation and never enters this path.
 export function linkedForecast(dossier,shock={gD:0,mD:0}){
   const q=dossier?.quarterlyStatement,a=dossier?.threeStatement;
   if(!q&&!a)return null;
-  if(!q)return threeStatement({...a,years:a.years.map(y=>({...y,growth:y.growth+(shock.gD||0),ebitdaMargin:y.ebitdaMargin+(shock.mD||0)}))});
+  if(!q)return threeStatement({...a,years:Array.isArray(a.years)?a.years.map(y=>({...y,growth:y.growth+(shock.gD||0),ebitdaMargin:y.ebitdaMargin+(shock.mD||0)})):a.years});
   if(!Array.isArray(q.quarters)||q.quarters.length!==20)return{error:'Twenty explicit quarterly forecasts required for five-year valuation.',rows:[],checks:[]};
+  const valuationDate=dossier.valuationDate,validDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+  if(!validDate(valuationDate)||q.opening?.date!==valuationDate)return{error:'Quarterly valuation requires opening accounts bridged to the valuation date. Keep elapsed actual quarters outside future cash flows; supply a dated opening bridge and explicit remaining-period stub drivers.',rows:[],checks:[]};
+  if(q.quarters.some(r=>!r||!validDate(r.endDate)||r.endDate<=valuationDate))return{error:'Forecast quarters must end after the valuation date; elapsed actuals cannot enter future valuation cash flows.',rows:[],checks:[]};
+  const actuals=q.actualQuarters||[];
+  if(!Array.isArray(actuals)||actuals.some((r,i)=>!r||!validDate(r.endDate)||r.endDate>valuationDate||i&&r.endDate<=actuals[i-1].endDate||!Number.isFinite(r.revenue)||!dossier.sources?.some(s=>s.id===r.sourceId)))return{error:'Actual quarters require chronological dates no later than valuation, reported revenue and source references. They are excluded from future FCFF.',rows:[],checks:[]};
   const result=threeStatement({...q,periodKind:'quarter',years:q.quarters.map((y,i)=>({...y,revenue:y.revenue*Math.pow(1+(shock.gD||0),1+Math.floor(i/4)),ebitdaMargin:y.ebitdaMargin+(shock.mD||0)}))});
   if(result.error)return result;
   const flows=['revenue','cogs','ebitda','da','capex','ebit','interest','taxes','netIncome','nolUsed','deltaNwc','cfo','cfi','cff','fcff','cashCheck'];
   const rows=Array.from({length:5},(_,i)=>{const quarters=result.rows.slice(i*4,i*4+4);return {...quarters[3],year:i+1,...Object.fromEntries(flows.map(k=>[k,sum(quarters.map(r=>r[k]))]))};});
-  return {...result,quarterRows:result.rows,rows,convention:'Quarterly revenue, margins, capex, financing and working-capital drivers; actual/365 interest on opening debt. Annual flows sum four quarters; balance-sheet stocks use the fourth quarter. DCF discounts annual cash flows. '+result.convention};
+  return {...result,quarterRows:result.rows,actualQuarters:actuals,rows,valuationDate,convention:'Quarterly revenue, margins, capex, financing and working-capital drivers; actual/365 interest on opening debt. Annual flows sum four quarters; balance-sheet stocks use the fourth quarter. DCF discounts future quarter-end FCFF on actual/365 dates; elapsed actual quarters are excluded. '+result.convention};
 }
 
 export const reviewSections=['thesis','variantView','valuationRationale','downside','catalysts','alternatives','recommendation','nextSteps'];
@@ -88,7 +93,7 @@ export function reviewStatus(co,base,scenarios,dossier=blankDossier(),context={}
   if(dossier.diligence.some(i=>i.priority==='HIGH'&&i.status!=='RESOLVED'))blockers.push('High-priority diligence remains open.');
   const statements=linkedForecast(dossier);
   if(!statements?.passed)blockers.push('A balanced, funded three-statement forecast is required.');
-  if(statements&&statements.rows.length!==5)blockers.push('Valuation requires five linked forecast years.');
+  if(statements&&(!statements.rows.length||statements.rows.length>10))blockers.push('Valuation requires 1–10 linked forecast years.');
   if(statements&&Number.isFinite(co.hist?.[4]?.revenue)&&Math.abs((dossier.quarterlyStatement||dossier.threeStatement).opening.revenue-co.hist[4].revenue)>Math.max(1,Math.abs(co.hist[4].revenue)*1e-6))blockers.push('Opening model revenue does not reconcile to the latest annual filing.');
   if(scenarios.some(s=>s.r?.error||!Number.isFinite(s.price))||Math.abs(sum(scenarios.map(s=>s.prob))-1)>1e-8)blockers.push('Valuation scenarios are invalid or probabilities do not sum to 100%.');
   if(co.debtMaturities18m==null||co.goingConcern==null)blockers.push('Debt maturity and going-concern review not documented in company data.');
