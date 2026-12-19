@@ -1,6 +1,21 @@
 # VANTAGE — Financial Research & Transaction Modeling
 
-**Start with real-company work:** [open the Microsoft conditional investment memo](reports/MSFT-ISSUER-MEMO.html),
+## Investment decisions · December 16, 2026
+
+| Case | Decision | Editable Excel model |
+|---|---|---|
+| Microsoft · Investment banking | **Pass at $422.29.** The two-segment DCF gives $381.54 per share. The market price implies a 51.31% terminal operating margin versus 44% modeled. | [Microsoft DCF](reports/MSFT-interview.xlsx) |
+| WD-40 · Private equity | **Pass at $222.53.** The highest bid is $67.14m EV, or about $3.83 per share, funded entirely with equity. The 30% equity floor permits $45.40m debt at a lower $53.79m bid. | [WD-40 LBO](reports/WD40-equity-floors.xlsx) |
+
+[Read the two 60-second pitches, investment cases and verification record](reports/INTERVIEW-CASES.md)
+
+The workbooks open directly in Excel. Microsoft uses $180bn FY2028 capex and a five-year equipment life. WD-40 assumes 9% capex, −3% annual downside growth, a 20% base IRR hurdle, 1.00× downside equity recovery and $10m retained cash at exit. The one-turn stress haircut reduces exit EV to zero at the bid ceiling.
+
+## Earlier Microsoft models and review history
+
+The [default DCF](reports/MSFT-recast-DCF.xlsx) gives $381.11 per share. [Default assumptions and review items](reports/MSFT-EDITABLE-REVIEW.md)
+
+**Original underwriting:** [open the Microsoft conditional investment memo](reports/MSFT-ISSUER-MEMO.html),
 [read the text memo](reports/MSFT-ISSUER-MEMO.md), or [inspect the complete forecast and sensitivities](reports/MSFT-ISSUER-MODEL.json).
 It rebuilds Microsoft's three reported segments from official FY2026 sources, compares house FY2027
 estimates with management guidance, and concludes watchlist with a conditional price ceiling.

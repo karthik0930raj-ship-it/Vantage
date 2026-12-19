@@ -1,3 +1,4 @@
+import {wdWorkbook} from './wd40.js';
 import { workbenchModels } from './transaction-analysis.js';
 import { fetchEstimates } from './loader.js';
 import { analysisFor } from './analysis.js';
@@ -11,7 +12,8 @@ import { byTicker, RAW } from './data.js';
 import { render } from './views/shell.js';
 import { drawPx, doMC } from './views/charts.js';
 import { exportCSV, exportCase, download } from './views/report.js';
-import { analysisWorkbook, analysisDeck } from './office.js';
+import {formulaSheets} from './msft.js';
+import { xlsxBuild, analysisWorkbook, analysisDeck } from './office.js';
 import { qoeSchedule } from './diligence.js';
 import { dcf } from './engines.js';
 import { toastMsg, showModal, closeModal, settingsHTML, WHY } from './settings.js';
@@ -67,6 +69,14 @@ document.addEventListener('click',e=>{
     download(`${S.t}-sponsor-IC.md`,buyoutMemo(draft),'text/markdown');
   }
   if(d.act==='exportsponsorcase')download(`${S.t}-sponsor-case.json`,JSON.stringify(sponsorDraft(),null,2),'application/json');
+  if(d.act==='wdexcel'){
+    download('WD40-editable-LBO.xlsx',wdWorkbook(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    return;
+  }
+  if(d.act==='msftexcel' && S.t==='MSFT'){
+    download('MSFT-recast-DCF.xlsx',xlsxBuild(formulaSheets()),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    return;
+  }
   if(d.act==='exportxlsx'||d.act==='exportpptx'){
     const a=analysisFor(S.t),dossier=dossierFor(S.t);
     const qoe=qoeSchedule(a.co.ltm?.ebitda??0,dossier.adjustments||[]);

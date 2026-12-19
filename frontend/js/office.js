@@ -5,6 +5,7 @@
    never mix recalculating DCF formulas with stale scenario/comps outputs.
    Pure builders return Uint8Array — no DOM — so node tests cover them.
    ===================================================================== */
+import {caseSheets} from './msft.js';
 const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=CRC_TABLE[(c^u8[i])&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
 const te=new TextEncoder();
@@ -58,7 +59,7 @@ export function xlsxBuild(sheets,{frozen=false}={}){
   const wbRels=['<?xml version="1.0" encoding="UTF-8" standalone="yes"?>','<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">',
     ...sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`),
     `<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`,'</Relationships>'].join('');
-  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="2"><xf xfId="0" fontId="0"/><xf xfId="0" fontId="1" applyFont="1"/></cellXfs></styleSheet>`;
+  const styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><color rgb="FF1256B8"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="6"><xf xfId="0" fontId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" fontId="2" applyFont="1"/><xf xfId="0" fontId="2" applyFont="1" numFmtId="10" applyNumberFormat="1"/><xf xfId="0" numFmtId="10" applyNumberFormat="1"/><xf xfId="0" numFmtId="4" applyNumberFormat="1"/></cellXfs></styleSheet>`;
   const files=[{name:'[Content_Types].xml',data:ct},{name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
     {name:'xl/workbook.xml',data:wb},{name:'xl/_rels/workbook.xml.rels',data:wbRels},{name:'xl/styles.xml',data:styles}];
   sheets.forEach((sheet,si)=>{
@@ -66,13 +67,16 @@ export function xlsxBuild(sheets,{frozen=false}={}){
       const cells=(row||[]).map((c,ci)=>{
         if(c==null||c==='')return '';
         const ref=`${colName(ci)}${ri+1}`,style=typeof c==='object'&&c.style?` s="${c.style}"`:'';
+        if(c.resultText)return `<c r="${ref}" t="str"><f>${xmlEsc(c.f)}</f><v>${xmlEsc(c.resultText)}</v></c>`;
+        if(Number.isFinite(c.number))return `<c r="${ref}"${style}><v>${c.number}</v></c>`;
         if(typeof c==='object'&&c.f!=null)return `<c r="${ref}"${style}><f>${xmlEsc(c.f)}</f><v>${Number.isFinite(+c.v)?+c.v:0}</v></c>`;
         if(typeof c==='number'&&Number.isFinite(c))return `<c r="${ref}"${style}><v>${c}</v></c>`;
-        return `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(c)}</t></is></c>`;
+        return `<c r="${ref}"${style} t="inlineStr"><is><t xml:space="preserve">${xmlEsc(c.text??c)}</t></is></c>`;
       }).join('');
       return `<row r="${ri+1}">${cells}</row>`;
     }).join('');
-    files.push({name:`xl/worksheets/sheet${si+1}.xml`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${body}</sheetData></worksheet>`});
+    const columns=sheet.widths ? "<cols>"+sheet.widths.map((width,i)=>`<col min="${i+1}" max="${i+1}" width="${width}" customWidth="1"/>`).join("")+"</cols>" : "";
+    files.push({name:`xl/worksheets/sheet${si+1}.xml`,data:`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${columns}<sheetData>${body}</sheetData></worksheet>`});
   });
   return zip(files);
 }
@@ -163,6 +167,7 @@ export function analysisWorkbook(a,extra={}){
   if(financing)debt.push([],['Complete supplied financing/operating drivers'],...snapshotPairs(financing.quarters||financing.years||[]));
   const sheets=[{name:'Assumptions',rows:A},{name:'DCF',rows:dcf},{name:'Comps',rows:comps},{name:'Scenarios & Decision',rows:scenarios},{name:'QoE',rows:qoeRows},{name:'Sources',rows:sources},{name:'Process',rows:process},{name:'Linked Statements',rows:statement},{name:'Dated Cash Flows',rows:dated},{name:'Debt Schedule',rows:debt}];
   if(extra.sponsorInput||extra.sponsorResult)sheets.push({name:'Sponsor Snapshot',rows:[['Separate sponsor case — frozen; may be fictional and is not the issuer valuation'],...snapshotPairs(extra.sponsorInput,'Input'),...snapshotPairs(extra.sponsorResult,'Output')]});
+  if(co.ticker==='MSFT')sheets.push(...caseSheets());
   return xlsxBuild(sheets.map(sheet=>({...sheet,rows:sheet.rows.map(row=>row.map(snapshotValue))})),{frozen:true});
 }
 export function analysisDeck(a,extra={}){

@@ -171,7 +171,12 @@ export function panel(hd,body,extra){
 }
 
 /* ---------------- tabs ---------------- */
+import {microsoftPanel} from '../msft.js';
 export function tabHTML(){
+  const show=S.t==='MSFT' && ['overview','dcf','valuation','estimates','review','report'].includes(S.tab);
+  return (show?microsoftPanel():'')+workspaceTab();
+}
+function workspaceTab(){
   switch(S.tab){
     case'review':return tReview();
     case'overview':return tOverview();

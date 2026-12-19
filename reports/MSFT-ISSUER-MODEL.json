@@ -7,7 +7,7 @@
   "houseForecastSha256": "c238732076a975532c22f6df00d75438014760afe4cdd64612e40db535511874",
   "operatingDriverSha256": "14d89cfe0b8d769ae6707b3ba5946a92b845d18854bfb8cdab6aaa1ba514ce39",
   "operatingHelperSha256": "c4477babffd00e05fd075becaca8a788302887efdfa07ebfd3d000251ca84bdb",
-  "generatorSha256": "98c79775c7142aca9a8c2732b5b622b9aba2302052772091b21578474dfbf365",
+  "generatorSha256": "eefe952ca87509969296918eba9249b27bcd3dd02891b6967e8e4a5d387f4f0f",
   "checks": {
     "segmentRevenueResidual": 0,
     "segmentEbitResidual": 0,
@@ -17381,6 +17381,8 @@
     "tvShare": 0.7142434753705877,
     "impliedExitMultiple": 8.088121866824483
   },
+  "committedDelayPrice": 348.6892188453666,
+  "lossBudgetCeiling": 177.92310549554952,
   "entryCeiling": 283.8415757932098,
   "marketPrice": null,
   "independentReview": "NOT PERFORMED",

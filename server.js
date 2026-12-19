@@ -2660,7 +2660,7 @@ const server = http.createServer(async (req, res) => {
     if(file==='/')file='/index.html';
     const target=path.resolve(__dirname,'.'+file);
     const relative=path.relative(__dirname,target).replace(/\\/g,'/');
-    if(relative.startsWith('..')||path.isAbsolute(relative)||!(/^(index\.html|(?:js|css|examples)\/[a-zA-Z0-9_./-]+\.(?:js|css|json))$/.test(relative))){res.writeHead(404);return res.end('not found');}
+    if(relative.startsWith('..')||path.isAbsolute(relative)||relative!=='examples/WD40-editable-LBO.xlsx'&&!(/^(index\.html|(?:js|css|examples)\/[a-zA-Z0-9_./-]+\.(?:js|css|json))$/.test(relative))){res.writeHead(404);return res.end('not found');}
     const mimeTypes = {
       '.html': 'text/html; charset=utf-8',
       '.css':  'text/css; charset=utf-8',

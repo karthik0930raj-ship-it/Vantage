@@ -143,6 +143,12 @@ At 9% hurdle and 3% terminal growth, ROIC 10% / 15% / 20% produces modeled value
 | Unit resource costs +10% | $344.32 | -2.96% | Non-D&A cost rises without a revenue uplift |
 | Capital acquisition costs +20% | $327.98 | -7.56% | Cash investment and subsequent cohort depreciation rise |
 
+**Committed-capacity stress:** retaining all positive base-versus-delayed capex differences as unrecoverable contractual cash payments reduces delayed-delivery value to **$348.69**. This isolates committed spending without a recovery or incremental tax benefit. Contract-level evidence is outstanding.
+
+**Loss-budget alternative:** limiting modeled loss to 30% against the downside yields **$177.92** (= downside / 0.70), below the buffer-based price. Both ceilings use the historical anchor.
+
+**Subsequent evidence:** [FY2027 Q1 issuer release](https://www.microsoft.com/en-us/investor/earnings/fy-2027-q1/press-release-webcast) reports a segment recast. Map the historical segments to the new perimeter before scoring forecast errors. Quarter-end common shares of 7,427m and quarterly weighted diluted shares of 7,446m have different definitions; neither establishes fully diluted transaction-date ownership. No current price ceiling is released.
+
 The entry rule is **P ≤ 0.80 × base modeled value**, conditional on the operating thesis and evidence checks. It is a 20% error buffer, not an expected 20% return. No annualized stock return can be computed without an actual entry quote, a realization horizon and distributions. Rebase the threshold before market use. Above the rebased threshold: pass on initiation; below it: investigate, do not automatically buy.
 
 ## What proves or kills the thesis

@@ -1,3 +1,4 @@
+import {wdPanel} from '../wd40.js';
 import { S } from '../state.js';
 import { byTicker } from '../data.js';
 import { buyout, maximumBid, capacityBid, debtCapacity, sponsorCases, buyoutReadiness } from '../buyout.js';
@@ -17,6 +18,9 @@ export function sponsorDraft(){
     diligence:[{question:'Reconcile normalized EBITDA and recurring cash conversion',owner:'',killCriterion:'Unverified addbacks or cash conversion inconsistent with debt service',status:'OPEN',sourceId:''},{question:'Confirm ownership availability and lender terms',owner:'',killCriterion:'No executable control path or insufficient committed financing',status:'OPEN',sourceId:''}]};
 }
 export function tBuyout(){
+  return panel('WD-40 | FY2026 take-private screen',wdPanel())+tickerUnderwriting();
+}
+function tickerUnderwriting(){
   const co=byTicker(S.t);
   if(/bank|financial|insurance/i.test(co.sector))return panel('Sponsor underwriting unavailable','Financial institutions require a dedicated regulatory-capital acquisition model.');
   const a=sponsorDraft(),r=buyout(a),issues=buyoutReadiness(a),bid=r.errors.length?{value:null}:maximumBid(a);
