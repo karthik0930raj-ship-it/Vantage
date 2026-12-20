@@ -5,6 +5,7 @@ import { fM, fS, fP, fX, fN, provTag, safeDiv, stats6, cagr } from '../utils.js'
 import { precedents } from './tabs-valuation.js';
 import { whyBtn, panel } from './shell.js';
 import { tIntegratedMerger } from './tabs-workbenches.js';
+import { activisionView } from './activision.js';
 
 export function tLbo(){
   const co=byTicker(S.t),b=baseFor(S.t);
@@ -75,6 +76,11 @@ export function matrixHTML(grid,c1s,lab,c2s,f,cls){
 }
 
 export function tMa(){
+  if(S.t==='MSFT')return panel('Microsoft × Activision Blizzard · Accretion / dilution',activisionView())+
+    '<details><summary>Separate workspace merger assumptions</summary>'+workspaceMerger()+'</details>';
+  return workspaceMerger();
+}
+function workspaceMerger(){
   const integrated=tIntegratedMerger(S.review[S.t]?.purchaseAccounting);
   if(integrated)return integrated+panel('Edit the linked purchase accounting',`<p>The acquisition consideration, financing, asset lives, tax basis and annual operating forecasts share one input record in <button class="abtn" data-tab="purchaseAccounting">PPA workbench</button>. Changes there recalculate this merger EPS and combined statements.</p>`);
   const co=byTicker(S.t);

@@ -29,6 +29,23 @@ Three deals date to 2018–19. Using only IBM’s acquisitions of HashiCorp and 
 
 The chart uses a saved Excel sensitivity and trailing vendor financials. The peer figures have not been independently reconciled to each filing.
 
+## Microsoft × Activision Blizzard · M&A case
+
+[Download the editable merger workbook](reports/MSFT-Activision.xlsx) or open **MSFT → M&A → Edit custom case** in VANTAGE. Edits save in the browser. **Export merger Excel** downloads the current assumptions. In Excel, edit Merger B2:B17 using percentage points. Check rows 23, 71 and 72 before using the results.
+
+**All four funding structures dilute first-year EPS.** Against $9.68 standalone, the cash case needs $3.75bn of realized pretax synergies to break even. The model assumes $310m in year one, half of $500m cost savings plus a 40% contribution on $300m incremental revenue. EPS dilution alone cannot establish whether the acquisition created value.
+
+| Financing | Year 1 EPS | Year 1 change | Run-rate change |
+|---|---:|---:|---:|
+| Cash at 4% foregone yield | $9.32 | −3.75% | −2.98% |
+| Debt at 5.5% | $9.20 | −4.99% | −4.21% |
+| Stock issued at $330 | $9.35 | −3.41% | −2.66% |
+| 50% cash / 25% debt / 25% stock | $9.30 | −3.97% | −3.20% |
+
+**Reported transaction.** Microsoft closed on October 13, 2023, primarily in cash. [FY25 Note 7](https://www.microsoft.com/investor/reports/ar25/) allocates $75.408bn of consideration to $24.407bn of net identifiable assets and $51.001bn goodwill. The cash scenario combines [June 2023 Microsoft balances](https://www.microsoft.com/investor/reports/ar23/) with closing fair values, giving $425.017bn of assets and matching liabilities plus equity. This is a hypothetical opening balance sheet.
+
+**Earnings basis.** Activision LTM net income equals [FY22 $1,513m](https://www.sec.gov/Archives/edgar/data/718877/000162828023004842/atvi-20221231.htm) plus [H1 2023 $1,328m less H1 2022 $675m](https://www.sec.gov/Archives/edgar/data/718877/000162828023026269/atvi-20230630.htm). The cash case is $0.23 below Microsoft's disclosed $9.55 FY23 pro forma EPS. The model assumes straight-line class amortization, zero legacy amortization reversal pending verification, 21% tax and $400m integration costs. Financing, synergy and cost assumptions are illustrative. The difference remains unreconciled.
+
 ## Earlier Microsoft models and review history
 
 The [default DCF](reports/MSFT-recast-DCF.xlsx) gives $381.11 per share. [Default assumptions and review items](reports/MSFT-EDITABLE-REVIEW.md)
