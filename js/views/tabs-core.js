@@ -257,7 +257,15 @@ export function tEstimates(){
 
 
 
+import {peerBook,peerView} from '../msft-peers.js';
+import {download as savePeerBook} from './report.js';
+if(typeof document!=='undefined')document.addEventListener('click',event=>{
+  if(event.target.id==='ms-peer-export')savePeerBook('MSFT-Peers.xlsx',peerBook(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+});
 export function tPeers(){
+  return (S.t==='MSFT'?panel('Microsoft • Historical filing comparison',peerView()):'')+discovery();
+}
+function discovery(){
   const co=byTicker(S.t);
   const peers=Object.values(UNIVERSE).filter(c=>c.sector===co.sector&&c.ticker!==co.ticker);
   return`${panel(`PEER DISCOVERY — sector candidates, not approved comparables`,

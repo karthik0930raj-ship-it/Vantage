@@ -13,7 +13,34 @@ ADBE | [FY](https://www.sec.gov/Archives/edgar/data/796343/000079634326000177/ad
 
 All six revenue and liquidity totals match the frozen screen. [Operating income comparison](MSFT-COMPS.md#filing-reconciliation) shows four differences. Oracle remains the median. Holding EV constant, $511,434m / $25,756m replaces $511,434m / $27,437m. Applied to Microsoft, the change adds $26.73 per share. Vendor standardization may explain differences, but no vendor adjustment bridge was available.
 
-**Review boundary.** Closing prices come from market history. Shares, total debt including leases, equity adjustments and quarterly diluted EPS still use vendor data. Oracle confirms 3,139m shares and $4,954m preferred capital. Amazon confirms 10,811m shares. The EV/EBIT indication remains sensitive to lease classification and peer choice.
+## Financing and diluted EPS
+
+Amounts in millions. Use the interim links above, or the FY release for Adobe. Borrowings carry current and long-term balances. Operating and finance lease present values are shown separately. This retains the original lease-inclusive EV convention. Reported EBIT includes operating rent, so use caution comparing lease-intensive issuers.
+
+|Issuer|Common shares|Borrowings|Operating leases|Finance leases|Other financing|Total|Quarterly diluted EPS, oldest first|
+|---|---:|---:|---:|---:|---:|---:|---|
+|MSFT|7427|4391 + 31090|27477|70973|—|133931|5.16 + 4.27 + 4.81 + 4.92|
+|CRM|1084 − 288 treasury|39295|2408|560|—|42263|2.07 + 2.42 + 4.29 + 2.47|
+|ORCL|3139|9924 + 124927|42488|10515|—|187854|1.27 + 1.45 + 1.56 + 1.58|
+|GOOGL|12294|1016 + 125102|20508|3705|—|150331|2.82 + 5.11 + 9.11 + 2.12|
+|AMZN|10811|6827 + 173125 + 380|100288|14495|426 + ~9300|~304841|1.95 + 2.78 + 5.75 + 1.89|
+|ADBE|387 proxy|1349 + 4743|92 + 359|—|—|6543|4.60 + 4.25 + 4.62 + 4.80|
+
+Balance sheets and equity rollforwards supply share counts. Adobe’s release gives the quarterly basic average only. Its diluted average is 388m. No separate finance lease amount was identified. Amazon discloses long-term facility financing to one decimal billion. Oracle adds $4,954m preferred and $478m minority interests. Alphabet adds $18,023m preferred and uses Class A pricing. Dashes indicate no separate adjustment.
+
+**Earlier EPS evidence** in chronological order. The latest filings above supply the remaining quarters, including Amazon Q2 in its [June release](https://www.sec.gov/Archives/edgar/data/1018724/000101872426000024/amzn-20260630xex991.htm) and Adobe Q3 in its FY exhibit. Quarterly EPS sums differ from full-year averages because share counts change. Alphabet Q4 2025 was $2.82 versus $2.81 in the vendor file. The P/E lower quartile falls from $266.14 to $266.00. Median indications are unchanged.
+
+MSFT · [1](https://www.sec.gov/Archives/edgar/data/789019/000119312526027198/msft-ex99_1.htm) · [2](https://www.sec.gov/Archives/edgar/data/789019/000119312526191507/msft-20260331.htm) · [3](https://www.sec.gov/Archives/edgar/data/789019/000119312526323632/msft-ex99_1.htm)
+
+CRM · [1](https://www.sec.gov/Archives/edgar/data/1108524/000110852426000056/crm-q4fy26xexhibit991.htm) · [2](https://www.sec.gov/Archives/edgar/data/1108524/000110852426000125/crm-q1fy27xexhibit991.htm) · [3](https://www.sec.gov/Archives/edgar/data/1108524/000110852426000187/crm-q2fy27xexhibit991.htm)
+
+ORCL · [1](https://www.sec.gov/Archives/edgar/data/1341439/000119312526100148/orcl-ex99_1.htm) · [2](https://www.sec.gov/Archives/edgar/data/1341439/000119312526265848/orcl-ex99_1.htm) · [3](https://www.sec.gov/Archives/edgar/data/1341439/000119312526389274/R4.htm)
+
+GOOGL · [1](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000012/googexhibit991q42025.htm) · [2](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000043/googexhibit991q12026.htm) · [3](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000066/googexhibit991q22026.htm)
+
+AMZN · [1](https://www.sec.gov/Archives/edgar/data/1018724/000101872426000002/amzn-20251231xex991.htm) · [2](https://www.sec.gov/Archives/edgar/data/1018724/000101872426000024/amzn-20260630xex991.htm)
+
+ADBE · [1](https://www.sec.gov/Archives/edgar/data/796343/000079634326000056/adbe10qq126unofficialpdf.pdf#page=19) · [2](https://www.sec.gov/Archives/edgar/data/796343/000079634326000109/adbeex991q226.htm)
 
 ## Activision FY23 earnings reconciliation
 
@@ -21,14 +48,17 @@ All six revenue and liquidity totals match the frozen screen. [Operating income 
 
 |Step|USD m unless indicated|
 |---|---:|
-|Modeled pretax change, 310 − 400 − 3016.32 − 3071.625|−6177.945|
-|Modeled after-tax change at 21%|−4880.577|
-|Model income|69646.423|
-|Implied aggregate adjustment in published income, 71383 − 74527|−3144.000|
-|Income difference, 71383 − 69646.423|1736.577|
-|Modeled EPS using 7472m shares|9.320988|
-|Income effect per share|+0.232411|
-|Share basis and reporting precision, 9.55 − 71383 / 7472|−0.003399|
-|Published EPS|9.550000|
+|Legacy purchase amortization, FY22 + H1 2023 − H1 2022|13 + 4 − 4 = 13|
+|Revised pretax change, 310 − 400 − 3016.32 − 3058.625|−6164.945|
+|Revised net adjustment at 21% tax|−4870.307|
+|Revised model income|69656.693|
+|Implied aggregate adjustment, 71383 − 74527|−3144.000|
+|Income difference|1726.307|
+|Model EPS|9.322363|
+|Income effect per share|+0.231037|
+|Share basis and rounding|−0.003399|
+|Published EPS|9.55|
 
-The $0.229012 difference reconciles arithmetically. The disclosure identifies intangible amortization and describes transaction costs as immaterial. It does not separately quantify every treasury, tax, amortization and integration adjustment. The $1,736.577m income difference remains unattributed by driver. No assumption was calibrated to force a match. See Merger rows 74–81.
+Activision’s segment reconciliations, footnote 5 in both linked filings, isolate legacy purchase amortization. Reversing it avoids charging both the old and new intangibles. This accounts for $10.27m of the prior $1,736.58m gap under the model tax assumption. Capitalized software amortization stays in operating income.
+
+**What remains unknown.** Microsoft describes transaction costs as immaterial. Removing the hypothetical $400m integration expense alone would leave $1,410.31m. Removing only the modeled $3,016.32m lost interest would overshoot published income by $656.59m. Neither sensitivity establishes the accounting used. Note 7 gives no itemized financing, tax or amortization bridge. The residual requires the underlying pro forma entries. See Merger rows 74–86.

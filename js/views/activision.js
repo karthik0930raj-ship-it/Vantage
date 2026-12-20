@@ -1,11 +1,13 @@
 import {cases,fields,defaults,scenario,mergerWorkbook,notes,sources} from '../activision.js';
 import {download} from './report.js';
 
-const key='vantage.activision.1';
+const key='vantage.activision.2';
 const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 function saved(){
   try{
-    const v=JSON.parse(localStorage.getItem(key));
+    const current=localStorage.getItem(key);
+    const v=JSON.parse(current || localStorage.getItem('vantage.activision.1'));
+    if(!current && Array.isArray(v) && v[15]===0)v[15]=13;
     if(Array.isArray(v)){scenario(v);return v;}
   }catch{/* Use the reported case if saved inputs are unavailable. */}
   return defaults;
@@ -21,7 +23,7 @@ function results(v){
     <p>Break-even requires $${fmt(at(57))}m of realized EBIT synergies against $${fmt(at(49))}m modeled. Microsoft reported $9.55 FY23 pro forma EPS.</p>
     ${table([53,54,55,56,57,58,71])}
     <p class="note">50/25/25 denotes cash, debt and stock. Run rate assumes full synergies without the integration charge.</p>
-    ${[[18,23],[24,36],[37,52],[59,72],[73,81]].map(([a,b])=>`<details style="margin:12px 0"><summary style="cursor:pointer">${columns[0][a-1].label}</summary>${table(Array.from({length:b-a},(_,i)=>a+i+1))}</details>`).join('')}`;
+    ${[[18,23],[24,36],[37,52],[59,72],[73,81],[82,86]].map(([a,b])=>`<details style="margin:12px 0"><summary style="cursor:pointer">${columns[0][a-1].label}</summary>${table(Array.from({length:b-a},(_,i)=>a+i+1))}</details>`).join('')}`;
 }
 export function activisionView(){
   const v=saved();

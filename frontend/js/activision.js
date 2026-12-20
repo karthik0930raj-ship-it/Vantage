@@ -7,7 +7,7 @@ export const fields = [
   ['Marginal tax %',21],['Annual cost savings',500],['Incremental sales',300],
   ['Contribution margin %',40],['Year 1 realization %',50],['Year 1 integration costs',400],
   ['Marketing life (years)',24],['Technology life (years)',4],['Customer life (years)',4],
-  ['Legacy annual amortization removed',0]
+  ['Legacy annual amortization removed',13]
 ];
 export const defaults = fields.map(f=>f[1]);
 export const sources = [
@@ -20,9 +20,9 @@ export const notes = [
   'Closed October 13, 2023, primarily cash. All funding mixes are illustrative. Amounts in USD millions except EPS and share price.',
   'June 2023 Microsoft balances plus final acquired fair values. Target book equity is eliminated. Cash includes short-term investments.',
   'Full-year June 2023 earnings held flat. Run rate assumes full synergies and no integration charge during the same amortization period.',
-  'Straight-line amortization by class. Legacy reversal defaults to zero pending verification. Tax effects include deferred taxes, not cash deductions.',
+  'Straight-line amortization by class. Legacy PPA reversal = FY22 13 + H1 2023 4 less H1 2022 4. Tax effects include deferred taxes, not cash deductions.',
   'Funding rates, issue price, savings, sales lift, realization and integration costs are assumptions. No issuance fees or debt repricing.',
-  'Rows 74–81 reconcile to FY23 Note 7 pro forma income (FY25 report). The implied net adjustment is not a disclosed breakdown.',
+  'Rows 74–81 reconcile to FY23 Note 7 pro forma income (FY25 report). Rows 85–86 are separate sensitivities on the residual, not reported adjustments.',
   'Edit blue inputs. Enter percentage points (25 means 25%). Debt plus stock must be at most 100%. Use results only when checks are zero.'
 ];
 export const cases = ['Custom','All cash','All debt','All stock','50/25/25'];
@@ -113,6 +113,11 @@ export function scenario(inputs=defaults,index=0){
   line('Share basis / rounding to disclosure',9.55-71383/7472,'9.55-@74/@39');
   line('Bridged EPS',9.55,'@53+SUM(@77:@79)');
   line('Residual vs disclosed EPS',0,'ROUND(@80-9.55,8)');
+  section('06   Income variance • USD m')
+  line('Legacy PPA benefit after tax',legacy*after,'@17*(1-@8/100)')
+  line('Published less modeled income',71383-income,'@74-@52')
+  line('If integration expense excluded',71383-income-cost*after,'@84-@13*(1-@8/100)')
+  line('If no lost yield instead',71383-income+(-lost)*after,'@84-@47*(1-@8/100)')
   return rows;
 }
 
