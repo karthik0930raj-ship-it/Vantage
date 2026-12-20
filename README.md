@@ -1,6 +1,6 @@
 # VANTAGE — Financial Research & Transaction Modeling
 
-[Microsoft investment banking pitchbook • 16 slides](reports/MSFT-Pitchbook.pdf) · [Filing checks and EPS bridge](reports/MSFT-AUDIT.md)
+[Editable Microsoft master workbook](reports/MSFT-Master.xlsx) · [Microsoft investment banking pitchbook • 17 slides](reports/MSFT-Pitchbook.pdf) · [Filing checks and EPS bridge](reports/MSFT-AUDIT.md)
 
 ## Investment decisions · December 16, 2026
 
@@ -12,6 +12,12 @@
 [Read the two 60-second pitches, investment cases and verification record](reports/INTERVIEW-CASES.md)
 
 The workbooks open directly in Excel. Microsoft uses $180bn FY2028 capex and a five-year equipment life. WD-40 assumes 9% capex, −3% annual downside growth, a 20% base IRR hurdle, 1.00× downside equity recovery and $10m retained cash at exit. The one-turn stress haircut reduces exit EV to zero at the bid ceiling.
+
+## Microsoft master workbook
+
+Open **Decision** for the valuation ranges and model checks. **Base** drives the income statement, cash flow and balance sheet in **Statements**. The first forecast period covers October 2026 through June 2027 using the September 10-Q opening balances. FY28–36 are full fiscal years. Cash flow after financing rolls into liquidity. Unlevered cash flow feeds the base DCF. Downside and Upside use independent assumptions.
+
+The workbook also includes editable peers, acquisition precedents, consensus attribution and the Activision merger. See **Basis** for assumptions including the 30% payout, constant borrowing balances and simplified working capital. The illustrative financing policy does not represent management guidance. Rebuild on Windows with desktop Excel using scripts/msft-master.ps1 from the repository root.
 
 ## Microsoft valuation · December 16, 2026
 

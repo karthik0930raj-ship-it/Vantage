@@ -17,8 +17,53 @@ const pages=[
 ['Pro forma reconciliation','A $1.73bn income gap explains the EPS difference','Microsoft disclosed $71.383bn of FY23 pro forma income versus $69.657bn in the illustrative cash case.','Bridge using 7,472m shares|EPS\nModel|$9.322363\nNet income difference|+$0.231037\nShare basis and reporting precision|−$0.003399\nPublished pro forma|$9.550000','Reversing $13m of legacy amortization explains $10.27m after tax. Removing the assumed integration cost alone leaves $1.41bn unexplained.','Microsoft FY25 Note 7 • assumed July 1, 2022 close • MSFT-Activision.xlsx rows 74–81'],
 ['Decision and diligence','Revisit the pass when the economics change','A higher valuation requires evidence that the incremental return on cloud investment can support the market price.','Priority|Evidence to request\nCloud revenue|Compare remaining growth with the 24% Street scenario\nAsset productivity|Track utilization and replacement spending by cohort\nValuation|Rebuild lease-adjusted EV and diluted share counts\nActivision|Obtain the detailed pro forma journal entries','Until those checks are complete, use $381.54 as the base case and $426.96 as a peer cross-check.','VANTAGE • Historical case study • Supporting evidence in reports/MSFT-AUDIT.md']
 ]
+pages.splice(5,0,['Integrated forecast','Capital spending absorbs most FY28 operating cash','The model generates $227.8bn of operating cash in FY28. After $180bn of investment and $41.9bn of dividends, liquidity rises by $5.8bn.','USD billions|FY27 remaining 9M|FY28|FY29|FY30\nRevenue|290.7|435.2|490.7|548.6\nNet income|90.6|139.8|158.3|179.0\nCash from operations|134.9|227.8|272.8|320.2\nClosing liquidity|44.9|50.7|98.5|180.5','The model assumes a 30% payout and no net new financing. Rising cash in later years makes capital allocation a key sensitivity.','MSFT-Master.xlsx • Statements rows 11–49 • FY27 excludes the September quarter'])
+pages[0][2]='Valuation, reinvestment and acquisition economics'
+pages[0][3]='Public markets advisory     /     December 16, 2026'
+pages[0][4]='Independent portfolio case study   •   Financial analysis in USD'
+const figures={
+ 1:[381.54,426.96,502.64],
+ 2:[40.56,5.36,45.92],
+ 6:[466.08,381.54,321.14],
+ 7:[44,47.1,51.31],
+ 8:[19.64,8.33,17.35,19.86,20.22,27.75],
+ 10:[21.93,10.77,13.18,10.98,9.88],
+ 13:[3.74,4.97,3.40,3.96],
+ 14:[500,120,310,3733]
+}
+function exhibit(i,t){
+ if(!i)return ''
+ if(!t)return '<img src="MSFT-football-field.svg" alt="Valuation ranges">'
+ const data=t.split('\n').map(r=>r.split('|')),v=figures[i]
+ const th={1:'Value',2:'EBIT',6:'Value',7:'Margin',8:'EV / EBIT',10:'EV / sales',13:'Dilution',14:'EBIT'}
+ return '<table>'+data.map((r,j)=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+(v?'<td class="bars">'+(j?'<div><span style="width:'+100*v[j-1]/Math.max(...v)+'%"></span></div>':th[i])+'</td>':'')+'</tr>').join('')+'</table>'
+}
+const design=`
+*{print-color-adjust:exact}section{padding:39px 62px;border-top:7px solid #173654}
+small{display:block;letter-spacing:2px;text-transform:uppercase;font-size:14px}
+h1{font: bold 42px/1.12 Arial;color:#112e4b;letter-spacing:-1.25px;margin:21px 0 12px}
+p{font-size:21px;line-height:1.39;margin-bottom:24px}
+table{font:19px Arial;font-variant-numeric:tabular-nums}
+td{padding:10px 14px;border-color:#d6e0ea}
+tr:first-child{background:#163551;font-weight:bold;font-size:17px}
+tr:nth-child(even){background:#f3f7fa}
+.bars{width:26%;text-align:left}
+.bars div{height:12px;background:#e1e8ed}
+.bars span{display:block;height:100%;background:#427395}
+tr:nth-child(2) span{background:#008576}
+aside{padding:13px 0 0;border-top:2px solid #16776e;font:21px/1.35 Georgia;color:#163551}
+footer{left:62px;right:62px;bottom:22px;font-weight:400}
+section:first-child{border-top:12px solid #35bba1;background:#102c47}
+section:first-child h1{font:112px Georgia;color:white;letter-spacing:-4px;margin:89px 0 5px}
+section:first-child aside{font:20px Arial;margin-top:54px;padding-top:19px}
+section:first-child p{font-size:33px}
+section:nth-child(9) td{padding:7px 12px}
+section:nth-child(12) img{width:940px}
+section:nth-child(12) aside{border:0;margin-top:0}
+section:last-child tr:last-child{font-weight:bold}
+`
 const html=`<!doctype html><meta charset="utf-8"><title>Microsoft | VANTAGE</title><style>
-@page{size:1280px 720px;margin:0}*{box-sizing:border-box}body{margin:0;font:22px/1.35 Arial;color:#132e42;background:#eee}section{position:relative;width:1280px;height:720px;padding:42px 68px;break-after:page;background:white}small,footer{font: bold 16px Arial;letter-spacing:1px;color:#146b63}h1{font:normal 45px Georgia;margin:19px 0 12px}p{margin:0 0 20px;color:#375266}table{width:100%;border-collapse:collapse;font-size:20px;font-variant-numeric:tabular-nums}td{padding:8px 14px;text-align:right;border-bottom:1px solid #cddada}td:first-child{text-align:left}tr:first-child{background:#183950;color:white}tr:nth-child(even){background:#edf5f4}aside{margin-top:20px;color:#11665b;font-size:21px}footer{position:absolute;bottom:26px;left:68px;right:68px;font-size:14px;letter-spacing:0;color:#566b78;border-top:1px solid #bfcecf;padding-top:12px}b{float:right}section:first-child{background:#102c40;color:white;padding-top:104px}section:first-child h1{font-size:110px;margin-top:110px}section:first-child p{color:white;font-size:36px}section:first-child :is(aside,small,footer){color:#96e2d1}img{width:970px;display:block;margin:auto}</style>`+pages.map(([k,h,p,t,a,s],i)=>`<section><small>VANTAGE　 /　 ${k.toUpperCase()}</small><h1>${h}</h1><p>${p}</p>${!i?'':t?'<table>'+t.split('\n').map(r=>'<tr>'+r.split('|').map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</table>':'<img src="MSFT-football-field.svg">'}<aside>${a}</aside><footer><b>${i+1}　 /　16</b>${s}</footer></section>`).join('')
+@page{size:1280px 720px;margin:0}*{box-sizing:border-box}body{margin:0;font:22px/1.35 Arial;color:#132e42;background:#eee}section{position:relative;width:1280px;height:720px;padding:42px 68px;break-after:page;background:white}small,footer{font: bold 16px Arial;letter-spacing:1px;color:#146b63}h1{font:normal 45px Georgia;margin:19px 0 12px}p{margin:0 0 20px;color:#375266}table{width:100%;border-collapse:collapse;font-size:20px;font-variant-numeric:tabular-nums}td{padding:8px 14px;text-align:right;border-bottom:1px solid #cddada}td:first-child{text-align:left}tr:first-child{background:#183950;color:white}tr:nth-child(even){background:#edf5f4}aside{margin-top:20px;color:#11665b;font-size:21px}footer{position:absolute;bottom:26px;left:68px;right:68px;font-size:14px;letter-spacing:0;color:#566b78;border-top:1px solid #bfcecf;padding-top:12px}b{float:right}section:first-child{background:#102c40;color:white;padding-top:104px}section:first-child h1{font-size:110px;margin-top:110px}section:first-child p{color:white;font-size:36px}section:first-child :is(aside,small,footer){color:#96e2d1}img{width:970px;display:block;margin:auto}${design}</style>`+pages.map(([k,h,p,t,a,s],i)=>`<section><small>VANTAGE　 /　 ${k.toUpperCase()}</small><h1>${h}</h1><p>${p}</p>${exhibit(i,t)}<aside>${a}</aside><footer><b>${i+1}　 /　${pages.length}</b>${s}</footer></section>`).join('')
 fs.writeFileSync('reports/MSFT-Pitchbook.html',html)
 ;(async()=>{
  const b=await require('playwright').chromium.launch({channel:'chrome'})
