@@ -22,7 +22,7 @@ export const notes = [
   'Full-year June 2023 earnings held flat. Run rate assumes full synergies and no integration charge during the same amortization period.',
   'Straight-line amortization by class. Legacy reversal defaults to zero pending verification. Tax effects include deferred taxes, not cash deductions.',
   'Funding rates, issue price, savings, sales lift, realization and integration costs are assumptions. No issuance fees or debt repricing.',
-  'Microsoft disclosed $9.55 FY23 pro forma EPS. Differences include funding, amortization, taxes and assumed synergies. No forced reconciliation.',
+  'Rows 74–81 reconcile to FY23 Note 7 pro forma income (FY25 report). The implied net adjustment is not a disclosed breakdown.',
   'Edit blue inputs. Enter percentage points (25 means 25%). Debt plus stock must be at most 100%. Use results only when checks are zero.'
 ];
 export const cases = ['Custom','All cash','All debt','All stock','50/25/25'];
@@ -104,6 +104,15 @@ export function scenario(inputs=defaults,index=0){
   line('Liabilities and equity',total(68,69),'@68+@69');
   line('Balance sheet residual',rows[63].value-rows[69].value,'ROUND(@64-@70,6)');
   line('Invalid inputs (1 = stop)',0,'IF(OR(COUNT(@2:@17)<>16,MIN(@2:@17)<0,@3+@4>100,@5<=0,MAX(@6:@7,@11:@12)>100,@8>=100,MIN(@14:@16)<1,@35<0,@19>111262),1,0)');
+  section('05   FY23 pro forma reconciliation');
+  line('Reported pro forma net income',71383);
+  line('Implied net adjustment vs combined',71383-72361-target,'@74-@38-@43');
+  line('Modeled net adjustment',adj*after,'@50+@51');
+  line('Income delta per modeled share',(71383-income)/shares,'(@75-@76)/@45');
+  line('Reverse modeled dilution at filed NI',71383/7472-71383/shares,'@74/@39-@74/@45');
+  line('Share basis / rounding to disclosure',9.55-71383/7472,'9.55-@74/@39');
+  line('Bridged EPS',9.55,'@53+SUM(@77:@79)');
+  line('Residual vs disclosed EPS',0,'ROUND(@80-9.55,8)');
   return rows;
 }
 

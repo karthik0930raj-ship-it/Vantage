@@ -1,5 +1,7 @@
 # VANTAGE — Financial Research & Transaction Modeling
 
+[Microsoft investment banking pitchbook • 16 slides](reports/MSFT-Pitchbook.pdf) · [Filing checks and EPS bridge](reports/MSFT-AUDIT.md)
+
 ## Investment decisions · December 16, 2026
 
 | Case | Decision | Editable Excel model |
@@ -13,7 +15,7 @@ The workbooks open directly in Excel. Microsoft uses $180bn FY2028 capex and a f
 
 ## Microsoft valuation · December 16, 2026
 
-**The $422.29 close sits inside both the DCF and EV/EBIT ranges.** The saved DCF gives $381.54 at 9% WACC, 9.6% below the close. Applying the five peers’ median 18.64× trailing EBIT gives $400.23, 5.2% below the close. Both support the case’s pass decision, though neither rules out the market price.
+**The $422.29 close sits inside both the DCF and EV/EBIT ranges.** The saved DCF gives $381.54 at 9% WACC, 9.6% below the close. Applying the five peers’ median 19.86× reported trailing operating income gives $426.96, 1.1% above the close. The pass decision rests on the DCF. The trading screen indicates roughly fair value.
 
 ![Microsoft valuation football field comparing DCF, public trading multiples and precedent transactions](reports/MSFT-football-field.svg)
 
@@ -23,11 +25,11 @@ Three deals date to 2018–19. Using only IBM’s acquisitions of HashiCorp and 
 
 [Review all five transactions, announcement sources and revenue calculations](reports/MSFT-COMPS.md#precedent-transactions)
 
-**Peer selection matters.** Oracle, Salesforce and Adobe alone imply $351.17 using median EV/EBIT. Including Amazon and Alphabet captures competing cloud businesses but also introduces retail and advertising exposure. Microsoft’s 47.1% operating margin exceeds the 33.3% peer median, making EV/sales a weak guide to its value.
+**Peer selection matters.** Oracle, Salesforce and Adobe alone imply $371.97 using median EV/EBIT. Including Amazon and Alphabet captures competing cloud businesses but also introduces retail and advertising exposure. Microsoft’s 47.1% operating margin exceeds the 33.1% peer median, making EV/sales a weak guide to its value.
 
 [Peer financials, source links and valuation bridges](reports/MSFT-COMPS.md) · [Saved Excel DCF](reports/MSFT-interview.xlsx) · [Frozen quarterly inputs](examples/MSFT-comps.json)
 
-The chart uses a saved Excel sensitivity and trailing vendor financials. The peer figures have not been independently reconciled to each filing.
+The chart uses a saved Excel sensitivity and trailing vendor financials. Filing checks confirmed sales and liquidity and changed four operating income figures. The revised median adds $26.73 per share. Full debt, lease, share and EPS verification remains open.
 
 ## Microsoft × Activision Blizzard · M&A case
 
@@ -44,7 +46,7 @@ The chart uses a saved Excel sensitivity and trailing vendor financials. The pee
 
 **Reported transaction.** Microsoft closed on October 13, 2023, primarily in cash. [FY25 Note 7](https://www.microsoft.com/investor/reports/ar25/) allocates $75.408bn of consideration to $24.407bn of net identifiable assets and $51.001bn goodwill. The cash scenario combines [June 2023 Microsoft balances](https://www.microsoft.com/investor/reports/ar23/) with closing fair values, giving $425.017bn of assets and matching liabilities plus equity. This is a hypothetical opening balance sheet.
 
-**Earnings basis.** Activision LTM net income equals [FY22 $1,513m](https://www.sec.gov/Archives/edgar/data/718877/000162828023004842/atvi-20221231.htm) plus [H1 2023 $1,328m less H1 2022 $675m](https://www.sec.gov/Archives/edgar/data/718877/000162828023026269/atvi-20230630.htm). The cash case is $0.23 below Microsoft's disclosed $9.55 FY23 pro forma EPS. The model assumes straight-line class amortization, zero legacy amortization reversal pending verification, 21% tax and $400m integration costs. Financing, synergy and cost assumptions are illustrative. The difference remains unreconciled.
+**Earnings basis.** Activision LTM net income equals [FY22 $1,513m](https://www.sec.gov/Archives/edgar/data/718877/000162828023004842/atvi-20221231.htm) plus [H1 2023 $1,328m less H1 2022 $675m](https://www.sec.gov/Archives/edgar/data/718877/000162828023026269/atvi-20230630.htm). The cash case is $0.23 below Microsoft's disclosed $9.55 FY23 pro forma EPS. The model assumes straight-line class amortization, zero legacy amortization reversal pending verification, 21% tax and $400m integration costs. Financing, synergy and cost assumptions are illustrative. Merger rows 74–81 bridge the $0.23 difference through $1,736.58m of net income and share-basis rounding. Microsoft does not disclose enough to allocate that difference among individual drivers.
 
 ## Earlier Microsoft models and review history
 

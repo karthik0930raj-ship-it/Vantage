@@ -8,10 +8,15 @@ const dollars = n => '$'+fmt(n)
 const [ms, ...peers] = input.map(r => {
   assert.deepEqual([r.sales.length,r.ebit.length,r.eps.length],[8,4,4])
   assert([...r.sales,...r.ebit,...r.eps,r.close,r.shares,r.debt,r.cash].every(n=>n>0))
-  const sales = sum(r.sales.slice(0,4)), ebit = sum(r.ebit), eps = sum(r.eps)
+  const sales = sum(r.sales.slice(0,4)), vendorEbit = sum(r.ebit), eps = sum(r.eps)
+  const [revenue,op,liquid]=require('../reports/MSFT-filing-inputs.json')[r.ticker]
+  const trailing=([year,ytd,prior])=>year+ytd-prior
+  assert.equal(trailing(revenue),sales)
+  assert.equal(sum(liquid),r.cash)
+  const ebit=trailing(op)
   const claims = r.debt-r.cash+(r.common===null ? 0 : r.equity-r.common)
   const ev = r.close*r.shares+claims
-  return {...r, sales, ebit, eps, claims, ev, growth:sales/sum(r.sales.slice(4))-1,
+  return {...r, vendorEbit, sales, ebit, eps, claims, ev, growth:sales/sum(r.sales.slice(4))-1,
     margin:ebit/sales, EBIT:ev/ebit, Sales:ev/sales, PE:r.close/eps}
 })
 assert.equal(ms.ticker,'MSFT')
@@ -87,6 +92,14 @@ ${[ms,...peers].map(p=>[p.ticker,p.end,dollars(p.close),p.sales,pct(p.growth),p.
 
 Oracle overlaps in databases and cloud infrastructure but carries substantial borrowings. Salesforce and Adobe benchmark recurring enterprise applications with less infrastructure exposure. Amazon and Alphabet compete in cloud but retail and advertising influence consolidated economics. No standalone AWS or Google Cloud multiple is observable here.
 
+## Filing reconciliation
+
+[SEC evidence and limitations](MSFT-AUDIT.md) · [FY, current YTD, prior YTD and liquidity inputs](MSFT-filing-inputs.json)
+
+| Issuer | Vendor operating income | Filed operating income | Change |
+|---|---:|---:|---:|
+${[ms,...peers].map(p=>[p.ticker,p.vendorEbit,p.ebit,p.ebit-p.vendorEbit].join(" | ")).join("\n")}
+
 ## Audit trail
 
 | Company | Shares (m) | Debt | Cash + ST investments | Other claims proxy | Net claims | Stock Analysis sources |
@@ -99,7 +112,7 @@ ${[ms,...peers].map(p=>{
 - [Frozen inputs](../examples/MSFT-comps.json) captured December 20, 2026, newest quarter first. December 16 unadjusted closes, latest quarter-end common shares and vendor total debt including leases. Alphabet A price proxies all classes. Other claims use reported equity less common equity where separately available, otherwise no adjustment. Debt and other claims use carrying amounts. Lease treatment may differ across issuers.
 - EV = close × shares + net claims. Implied Microsoft price = (peer multiple × Microsoft trailing operating income or sales − ${ms.claims}) / ${ms.shares}. P/E uses the sum of four reported quarterly EPS figures (${dollars(ms.eps)} for Microsoft). Percentiles use inclusive linear interpolation.
 - [Saved DCF](MSFT-interview.xlsx) Base B91/B90/B89 holds operating inputs constant. Its detailed claims and dilution differ from the standardized trading screen. The chart uses a fixed Excel snapshot. Refresh those cells in [the generator](../scripts/msft-comps.cjs) after scenario edits.
-- Vendor data can be revised. No point-in-time archive, full filing tie-out, nonrecurring adjustments or independent review. Rebuild from repository root with node scripts/msft-comps.cjs.
+- Vendor data can be revised. Revenue, operating income and liquidity checked against filings. No point-in-time archive, full debt and dilution tie-out, nonrecurring adjustments or independent review. Rebuild from repository root with node scripts/msft-comps.cjs.
 `
 fs.writeFileSync('reports/MSFT-COMPS.md',report)
 const max = Math.ceil(Math.max(ms.close,...ranges.flat())/100)*100
