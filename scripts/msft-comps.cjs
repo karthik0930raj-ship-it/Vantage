@@ -34,17 +34,48 @@ for(const k of methods) assert(Math.abs(price(k,ms[k])-ms.close)<1e-8)
 const ranges = methods.map(k=>multiples(k).map(m=>price(k,m)))
 // Saved interview workbook Base B91, B90 (= B12), B89. Fixed Excel snapshot.
 ranges.unshift([321.142084926535,381.539986693423,466.077291792939])
-const names = ['DCF',...labels]
+const deals = require('./msft-deals.cjs').map(d=>{
+  const sales = d.fy + (d.ytd ? d.ytd[0]-d.ytd[1] : 0)
+  assert(d.end < d.date && d.date <= '2026-12-16' && sales>0 && d.ev>0)
+  assert.equal(Boolean(d.ytd),Boolean(d.interim))
+  return {...d,sales,Sales:d.ev/sales}
+})
+assert.equal(new Set(deals.map(d=>d.target)).size,5)
+const dealTurns = multiples('Sales',deals)
+const recent = multiples('Sales',deals.filter(d=>d.date>='2024-01-01'))[1]
+const dealPrices = dealTurns.map(m=>price('Sales',m))
+ranges.push(dealPrices)
+const names = ['DCF',...labels,'M&A EV/sales']
+const turns = [null,...methods.map(k=>multiples(k)),dealTurns]
+const transactionReport = `## Precedent transactions
+
+**The median acquisition multiple of ${fmt(dealTurns[1])}× implies ${dollars(dealPrices[1])} per Microsoft share**, ${pct(dealPrices[1]/ms.close-1)} above the close. The two 2024–25 deals alone imply ${fmt(recent)}× or ${dollars(price('Sales',recent))}. Both recent deals share a buyer, so this is a sensitivity with limited independent evidence.
+
+| Announcement | Buyer → target | Microsoft overlap | EV ($m) | LTM end | Revenue bridge ($m) | LTM sales ($m) | EV/sales | Evidence |
+|---|---|---|---:|---|---|---:|---:|---|
+${deals.map(d=>[d.date,d.buyer+' → '+d.target,d.fit,d.ev,d.end,d.fy+(d.ytd?' + '+d.ytd[0]+' − '+d.ytd[1]:''),d.sales.toFixed(3),fmt(d.Sales)+'×','[EV]('+d.release+') · [FY]('+d.annual+')'+(d.interim?' · [YTD]('+d.interim+')':'')].join(' | ')).join('\n')}
+
+**Selection.** Five strategic software acquisitions with disclosed announcement EV and reported trailing sales. The sample covers only two acquirers and includes smaller, faster-growing targets such as MuleSoft. Its ${fmt(deals[0].Sales)}× multiple falls above the upper quartile. Exclude deals disclosed only as equity value unless a reliable net debt bridge is available.
+
+**Basis.** Add current year-to-date sales to the previous fiscal year and subtract the prior comparable period. Red Hat uses retrospective FY18 data and Tableau uses ASC 606. Some annual figures come from later proxy summaries. Announcement values are approximate and stock consideration can change before close. No adjustment for differences in lease treatment or market cycles.
+
+**Application.** Multiply each unrounded quartile by Microsoft LTM revenue of $${ms.sales}m, deduct $${ms.claims}m net claims and divide by ${ms.shares}m common shares. The median implies $${(dealTurns[1]*ms.sales/1e6).toFixed(2)}tn EV. Control and buyer synergies may already be reflected in deal prices. Adding a premium would risk double counting. This range illustrates strategic pricing for software assets. Microsoft’s scale, hardware exposure and data-center investment limit its relevance to standalone value.
+
+[Deal inputs](../scripts/msft-deals.cjs)`
 const core = peers.filter(p=>['ORCL','CRM','ADBE'].includes(p.ticker))
-const report = `# Microsoft | Trading comparables • 16 December 2026
+const report = `# Microsoft | Trading comparables and precedent transactions • 16 December 2026
 
 ![Valuation football field](MSFT-football-field.svg)
 
-| USD per share | Low | Base or median | High | Mid vs close | Peer multiples (25th / 50th / 75th) |
+| USD per share | Low | Base or median | High | Mid vs close | Multiples (25th / 50th / 75th) |
 |---|---:|---:|---:|---:|---|
-${ranges.map((v,i)=>'| '+names[i]+' | '+v.map(dollars).join(' | ')+' | '+pct(v[1]/ms.close-1)+' | '+(i?multiples(methods[i-1]).map(n=>fmt(n)+'×').join(' / '):'10% / 9% / 8% WACC')+' |').join('\n')}
+${ranges.map((v,i)=>'| '+names[i]+' | '+v.map(dollars).join(' | ')+' | '+pct(v[1]/ms.close-1)+' | '+(i?turns[i].map(n=>fmt(n)+'×').join(' / '):'10% / 9% / 8% WACC')+' |').join('\n')}
 
 **Interpretation.** Microsoft earns ${pct(ms.margin)} operating margins versus a ${pct(multiples('margin')[1])} peer median, so a common sales multiple penalizes its profitability. Favor EBIT over sales for the operating comparison. P/E retains investment gains and tax effects. Do not average these signals. Removing Amazon and Alphabet changes the EBIT indication to ${dollars(price('EBIT',multiples('EBIT',core)[1]))}. With only three software names left, selection matters.
+
+
+
+${transactionReport}
 
 ## Trailing results and market values
 
@@ -75,20 +106,20 @@ const max = Math.ceil(Math.max(ms.close,...ranges.flat())/100)*100
 const x = v=>155+585*v/max
 const label = (a,b,t,c='#dce7ee',size=15,anchor='start')=>
   `<text x="${a}" y="${b}" fill="${c}" font-size="${size}" text-anchor="${anchor}">${t}</text>`
-let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 365" font-family="Arial,sans-serif" role="img" aria-label="Microsoft DCF and peer valuation ranges in dollars per share">
-<rect width="1020" height="365" rx="10" fill="#10212e"/>
+let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 420" font-family="Arial,sans-serif" role="img" aria-label="Microsoft DCF peer and acquisition valuation ranges in dollars per share">
+<rect width="1020" height="420" rx="10" fill="#10212e"/>
 ${label(28,39,'Microsoft   /   Valuation per share', '#ffffff',24)}
 ${label(990,38,'16 DEC 2026', '#abc0ce',14,'end')}
 ${label(x(ms.close),76,'Close $422.29','#ffca78',15,'middle')}
 ${label(880,76,'Low     /     Mid     /     High','#abc0ce',14,'middle')}`
 for(let v=0;v<=max;v+=100){
-  svg+=`<path d="M${x(v)} 90v185" stroke="#334753"/>`+label(x(v),298,'$'+v,'#abc0ce',13,'middle')
+  svg+=`<path d="M${x(v)} 90v233" stroke="#334753"/>`+label(x(v),346,'$'+v,'#abc0ce',13,'middle')
 }
 ranges.forEach(([lo,mid,hi],i)=>{
   const y=111+i*48
-  svg+=label(28,y+5,names[i])+label(880,y+5,[lo,mid,hi].map(fmt).join('   /   '),'#edf4f7',15,'middle')+
-    `<path d="M${x(lo)} ${y}H${x(hi)}" stroke="${i?'#74afe1':'#4eccab'}" stroke-width="14"/><circle cx="${x(mid)}" cy="${y}" r="6" fill="white" stroke="#10212e" stroke-width="2"/>`
+  svg+=label(28,y+5,names[i].replace('&','&amp;'))+label(880,y+5,[lo,mid,hi].map(fmt).join('   /   '),'#edf4f7',15,'middle')+
+    `<path d="M${x(lo)} ${y}H${x(hi)}" stroke="${i===4?'#c8a4f9':i?'#74afe1':'#4eccab'}" stroke-width="14"/><circle cx="${x(mid)}" cy="${y}" r="6" fill="white" stroke="#10212e" stroke-width="2"/>`
 })
-svg+=`<path d="M${x(ms.close)} 84v192" stroke="#ffca78" stroke-width="2" stroke-dasharray="4 4"/>`+
-  label(28,340,'DCF shows 10% to 8% WACC with a 9% base. Peer bars show the middle 50% of five companies. Dots mark base or median.','#abc0ce',14)+'</svg>\n'
+svg+=`<path d="M${x(ms.close)} 84v240" stroke="#ffca78" stroke-width="2" stroke-dasharray="4 4"/>`+
+  label(28,389,'DCF shows 10% to 8% WACC with a 9% base. Blue marks five peers, purple five deals (25th–75th). Dots mark base or median.','#abc0ce',14)+'</svg>\n'
 fs.writeFileSync('reports/MSFT-football-field.svg',svg)

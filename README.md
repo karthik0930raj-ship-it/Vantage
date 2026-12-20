@@ -11,11 +11,17 @@
 
 The workbooks open directly in Excel. Microsoft uses $180bn FY2028 capex and a five-year equipment life. WD-40 assumes 9% capex, −3% annual downside growth, a 20% base IRR hurdle, 1.00× downside equity recovery and $10m retained cash at exit. The one-turn stress haircut reduces exit EV to zero at the bid ceiling.
 
-## Microsoft trading comparables · December 16, 2026
+## Microsoft valuation · December 16, 2026
 
 **The $422.29 close sits inside both the DCF and EV/EBIT ranges.** The saved DCF gives $381.54 at 9% WACC, 9.6% below the close. Applying the five peers’ median 18.64× trailing EBIT gives $400.23, 5.2% below the close. Both support the case’s pass decision, though neither rules out the market price.
 
-![Microsoft valuation football field comparing DCF, EV/EBIT, EV/sales and P/E](reports/MSFT-football-field.svg)
+![Microsoft valuation football field comparing DCF, public trading multiples and precedent transactions](reports/MSFT-football-field.svg)
+
+**What would a strategic buyer pay for comparable software assets?** Five acquisitions by IBM and Salesforce imply a 10.77×–13.18× interquartile range on trailing sales. Applying those multiples to Microsoft gives **$493.08–$605.25 per share**, with a 10.98× median of **$502.64**, 19.0% above the close.
+
+Three deals date to 2018–19. Using only IBM’s acquisitions of HashiCorp and Confluent lowers the median indication to $477.12. The deals cover individual software products and platforms at a fraction of Microsoft’s scale. Their prices may include control and synergy value, so the standalone decision still rests on the DCF and trading comparisons.
+
+[Review all five transactions, announcement sources and revenue calculations](reports/MSFT-COMPS.md#precedent-transactions)
 
 **Peer selection matters.** Oracle, Salesforce and Adobe alone imply $351.17 using median EV/EBIT. Including Amazon and Alphabet captures competing cloud businesses but also introduces retail and advertising exposure. Microsoft’s 47.1% operating margin exceeds the 33.3% peer median, making EV/sales a weak guide to its value.
 

@@ -1,15 +1,38 @@
-# Microsoft | Trading comparables • 16 December 2026
+# Microsoft | Trading comparables and precedent transactions • 16 December 2026
 
 ![Valuation football field](MSFT-football-field.svg)
 
-| USD per share | Low | Base or median | High | Mid vs close | Peer multiples (25th / 50th / 75th) |
+| USD per share | Low | Base or median | High | Mid vs close | Multiples (25th / 50th / 75th) |
 |---|---:|---:|---:|---:|---|
 | DCF | $321.14 | $381.54 | $466.08 | -9.6% | 10% / 9% / 8% WACC |
 | EV / EBIT | $351.17 | $400.23 | $434.86 | -5.2% | 16.41× / 18.64× / 20.22× |
 | EV / sales | $155.09 | $160.08 | $297.26 | -62.1% | 3.53× / 3.63× / 6.57× |
 | P / E | $266.14 | $267.00 | $367.57 | -36.8% | 13.89× / 13.94× / 19.18× |
+| M&A EV/sales | $493.08 | $502.64 | $605.25 | 19.0% | 10.77× / 10.98× / 13.18× |
 
 **Interpretation.** Microsoft earns 47.1% operating margins versus a 33.3% peer median, so a common sales multiple penalizes its profitability. Favor EBIT over sales for the operating comparison. P/E retains investment gains and tax effects. Do not average these signals. Removing Amazon and Alphabet changes the EBIT indication to $351.17. With only three software names left, selection matters.
+
+
+
+## Precedent transactions
+
+**The median acquisition multiple of 10.98× implies $502.64 per Microsoft share**, 19.0% above the close. The two 2024–25 deals alone imply 10.43× or $477.12. Both recent deals share a buyer, so this is a sensitivity with limited independent evidence.
+
+| Announcement | Buyer → target | Microsoft overlap | EV ($m) | LTM end | Revenue bridge ($m) | LTM sales ($m) | EV/sales | Evidence |
+|---|---|---|---:|---|---|---:|---:|---|
+2018-03-20 | Salesforce → MuleSoft | API integration • Azure Logic Apps | 6500 | 2017-12-31 | 296.456 | 296.456 | 21.93× | [EV](https://www.salesforce.com/news/press-releases/2018/03/20/salesforce-signs-definitive-agreement-to-acquire-mulesoft/) · [FY](https://www.sec.gov/Archives/edgar/data/1374684/000137468418000006/mule10-k12312017.htm)
+2018-10-28 | IBM → Red Hat | Hybrid cloud • Azure Arc | 34000 | 2018-08-31 | 2920.5 + 1636.277 − 1400.151 | 3156.626 | 10.77× | [EV](https://uk.newsroom.ibm.com/2018-10-28-IBM-To-Acquire-Red-Hat-Completely-Changing-The-Cloud-Landscape-And-Becoming-Worlds-1-Hybrid-Cloud-Provider) · [FY](https://www.sec.gov/Archives/edgar/data/1087423/000119312519181218/d749698ddef14a1.pdf#page=9) · [YTD](https://www.sec.gov/Archives/edgar/data/1087423/000115752318001953/a51869024_ex991.htm)
+2019-06-10 | Salesforce → Tableau | Analytics • Power BI | 15700 | 2019-03-31 | 1155.352 + 282.46 − 246.207 | 1191.605 | 13.18× | [EV](https://www.salesforce.com/news/press-releases/2019/06/10/salesforce-signs-definitive-agreement-to-acquire-tableau/) · [FY](https://www.sec.gov/Archives/edgar/data/1303652/000130365219000007/a10k2018.htm) · [YTD](https://www.sec.gov/Archives/edgar/data/1303652/000130365219000011/a991-01q12019.htm)
+2024-04-24 | IBM → HashiCorp | Infrastructure automation • Azure deployment | 6400 | 2024-01-31 | 583.1 | 583.100 | 10.98× | [EV](https://newsroom.ibm.com/2024-04-24-IBM-to-Acquire-HashiCorp-Inc-Creating-a-Comprehensive-End-to-End-Hybrid-Cloud-Platform) · [FY](https://www.sec.gov/Archives/edgar/data/1720671/000114036124025948/ny20021845x1_def14a.htm)
+2025-12-08 | IBM → Confluent | Event streaming • Azure Event Hubs | 11000 | 2025-09-30 | 963.642 + 851.929 − 702.422 | 1113.149 | 9.88× | [EV](https://newsroom.ibm.com/2025-12-08-ibm-to-acquire-confluent-to-create-smart-data-platform-for-enterprise-generative-ai) · [FY](https://www.sec.gov/Archives/edgar/data/1699838/000095017025057435/2024_ars.pdf#page=170) · [YTD](https://www.sec.gov/Archives/edgar/data/1699838/000169983825000013/cflt-20250930.htm)
+
+**Selection.** Five strategic software acquisitions with disclosed announcement EV and reported trailing sales. The sample covers only two acquirers and includes smaller, faster-growing targets such as MuleSoft. Its 21.93× multiple falls above the upper quartile. Exclude deals disclosed only as equity value unless a reliable net debt bridge is available.
+
+**Basis.** Add current year-to-date sales to the previous fiscal year and subtract the prior comparable period. Red Hat uses retrospective FY18 data and Tableau uses ASC 606. Some annual figures come from later proxy summaries. Announcement values are approximate and stock consideration can change before close. No adjustment for differences in lease treatment or market cycles.
+
+**Application.** Multiply each unrounded quartile by Microsoft LTM revenue of $346445m, deduct $69422m net claims and divide by 7427m common shares. The median implies $3.80tn EV. Control and buyer synergies may already be reflected in deal prices. Adding a premium would risk double counting. This range illustrates strategic pricing for software assets. Microsoft’s scale, hardware exposure and data-center investment limit its relevance to standalone value.
+
+[Deal inputs](../scripts/msft-deals.cjs)
 
 ## Trailing results and market values
 
