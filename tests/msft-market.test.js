@@ -5,7 +5,7 @@ import {calculateMicrosoft,appliedCases} from '../js/msft.js';
 const base=appliedCases()[0],plan=calculateMicrosoft(base),original=structuredClone(base);
 const lines=Array.from({length:11},()=>({unit:'USD',vendor:331839e6,sec:331839e6,status:'Match'}));
 const sample=['MSFT','CRM','ORCL','GOOGL','AMZN','ADBE'].map((symbol,i)=>({
-  capital:{quarters:['2025-09-30','2025-12-31','2026-03-31','2026-06-30'].map((d,i)=>[d,20+i,10+i]),segments:[76795,15484,40558,5357,206455,47711],end:'2026-09-30',fy:2027,annual:false,form:'10-Q',income:1,cfo:2,cfi:-1,cff:-2,accession:'fixture',filed:'2026-10-28',cash:20281,investments:44228,current:4391,long:31090,leases:70973,basic:7426,diluted:7446,assets:779403,equity:470509,liabilities:308894,ppe:346844,revenue:92279,ebit:45915,capex:39367,leaseAdds:5192,depreciation:11100,amort:1000},symbol,asOf:'2026-12-21T03:59:14Z',statements:[{end:'2026-06-30',lines}],
+  capital:{wcRelease:4820,quarters:['2025-09-30','2025-12-31','2026-03-31','2026-06-30'].map((d,i)=>[d,20+i,10+i]),segments:[76795,15484,40558,5357,206455,47711],end:'2026-09-30',fy:2027,annual:false,form:'10-Q',income:1,cfo:2,cfi:-1,cff:-2,accession:'fixture',filed:'2026-10-28',cash:20281,investments:44228,current:4391,long:31090,leases:70973,basic:7426,diluted:7446,assets:779403,equity:470509,liabilities:308894,ppe:346844,revenue:92279,ebit:45915,capex:39367,leaseAdds:5192,depreciation:11100,amort:1000},symbol,asOf:'2026-12-21T03:59:14Z',statements:[{end:'2026-06-30',lines}],
   forward:[396087415520,478369346810].map(mean=>({shares:7426194552,shareDate:'2026-10-22',price:452.15,date:'2026-12-18',eps:{mean:20},sales:{mean,year_ago_revenue:331839e6},pe:10+i}))
 }));
 const snap=normalize(sample);

@@ -3,6 +3,8 @@ import {xlsxBuild} from './office.js';
 
 const inputRows=template[0].flatMap((row,i)=>typeof row[1]==='number'?[i+1]:[]);
 const defaults=Object.fromEntries(inputRows.map(n=>[n,template[0][n-1][1]]));
+// Portfolio stress policy. Existing browser edits remain user-owned.
+Object.assign(defaults,{6:-.03,14:.09});
 const rates=new Set([5,6,7,8,12,13,14,15,16,18,84]);
 const storage='vantage.wd40.fy26.v1';
 let applied={...defaults};
@@ -71,12 +73,13 @@ export function solveWD40(x=defaults){
     const test=debtTest(capacity);
     trials.push(test);
     sizing.push([low,high,trial,...liquidity,baseBid,stressBid,lower,upper,capacity,test.buffer]);
-    if(test.buffer>=0 && Math.min(...test.cash)>=0)lower=capacity;
+    if(test.bid>0 && test.bid+x[49]>x[50] && test.buffer>=0 && Math.min(...test.cash)>=0)lower=capacity;
     else upper=capacity;
     if(Math.min(...liquidity)<0 || baseBid>stressBid || trial>debtShare*uses(baseBid) || discount<=1+5*x[8]*(1-x[13])){
       high=trial;
     }else low=trial;
   }
+  if(worst<=0)throw Error('Nonpositive EBITDA cannot support covenant sizing.');
   const debt=sizing.at(-1)[0];
   const maximum=debtTest(sizing.at(-1)[15]);
   trials.push(maximum);
@@ -178,6 +181,9 @@ function floorTable(x){
 export function wdWorkbook(x=applied){
   const r=solveWD40(x);
   const [main,grid]=structuredClone(template);
+  main[38][1].f=main[38][1].f.replace('AND(','AND(B35>0,B55>0,B60>=B11-1E-8,OR(B33=0,B61>=B19-1E-8),');
+  main[42][0]='Sponsor inputs in rows 5–19, 53 and 84. No financing commitment. Reference shares are weighted averages.';
+  main[44][0]='Read B39 first. The debt ceiling also requires positive seller proceeds and a positive enterprise value.';
   for(const n of inputRows)main[n-1][1]={number:x[n],style:rates.has(n)?3:2};
   function cache(sheet,row,col,value){
     const cell=sheet[row-1][col-1];
@@ -190,6 +196,10 @@ export function wdWorkbook(x=applied){
   if(!r.values[0])main[60][1].resultText='N/A';
   main[38][1].resultText='PASS';
   function populate(grid,r){
+    for(let j=6;j<=46;j++)for(const col of [15,16]){
+      const cell=grid[j-1][col],n=j+44;
+      cell.f=cell.f.replace('AND(', 'AND(MIN(N'+n+':O'+n+')>MAX(0,Underwriting!B50-Underwriting!B49),');
+    }
     cache(grid,1,2,1/(1+x[12])**5);
     cache(grid,1,5,1+x[16]-r.years[4][1]/(x[3]+x[4])*(1-x[18])/(1+x[12])**5);
     cache(grid,1,8,r.years[9][1]/(x[3]+x[4])*(1-x[18]));
@@ -223,7 +233,7 @@ export function wdWorkbook(x=applied){
   const max=r.maximum;
   [r.values[3]/r.metrics[4],max.amount,max.bid,max.bid*(1+x[16])+x[17]-max.amount].forEach((value,i)=>cache(main,80+i,2,value));
   main[79][1].style=4;
-  for(const n of [1,20,48])main[n-1]=main[n-1].map(text=>({text,style:1}));
+  for(const n of [1,20,48])main[n-1]=main[n-1].map(text=>({text:text??"Period",style:1}));
   return xlsxBuild([{name:'Underwriting',rows:main,widths:[50,...Array(10).fill(16)]},
     {name:'Floors',rows:comparison,widths:[18,20,22,32,20,20]},
     sensitivitySheet(grid,r.sensitivity),

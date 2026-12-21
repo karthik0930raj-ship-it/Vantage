@@ -15,12 +15,12 @@ const [ms, ...peers] = input.map(r => {
   assert.equal(sum(liquid),r.cash)
   const ebit=trailing(op)
   const [shares,borrow,operating,finance,other,preferred,quarterly]=require('../js/msft-capital.js').capital[r.ticker]
-  const debt=borrow+operating+finance+other
-  assert.equal(debt,r.debt)
+  const debt=borrow+finance+other
+  assert.equal(debt+operating,r.debt)
   assert.equal(shares,r.shares)
   const claims=debt-r.cash+preferred
   const ev = r.close*r.shares+claims
-  return {...r, vendorEbit, sales, ebit, eps, claims, ev, growth:sales/sum(r.sales.slice(4))-1,
+  return {...r, debt,preferred,vendorEbit, sales, ebit, eps, claims, ev, growth:sales/sum(r.sales.slice(4))-1,
     margin:ebit/sales, EBIT:ev/ebit, Sales:ev/sales, PE:r.close/eps}
 })
 assert.equal(ms.ticker,'MSFT')
@@ -111,10 +111,10 @@ ${[ms,...peers].map(p=>[p.ticker,p.vendorEbit,p.ebit,p.ebit-p.vendorEbit].join("
 |---|---:|---:|---:|---:|---:|---|
 ${[ms,...peers].map(p=>{
   const url='https://stockanalysis.com/stocks/'+p.ticker.toLowerCase()+'/'
-  return [p.ticker,p.shares,p.debt,p.cash,p.common===null?'—':p.equity-p.common,p.claims,'[Close]('+url+'history/) · [Income]('+url+'financials/?p=quarterly) · [Balance]('+url+'financials/balance-sheet/?p=quarterly)'].join(' | ')
+  return [p.ticker,p.shares,p.debt,p.cash,p.preferred,p.claims,'[Close]('+url+'history/) · [Income]('+url+'financials/?p=quarterly) · [Balance]('+url+'financials/balance-sheet/?p=quarterly)'].join(' | ')
 }).join('\n')}
 
-- [Frozen inputs](../examples/MSFT-comps.json) captured December 20, 2026, newest quarter first. December 16 unadjusted closes, period-end shares (Adobe uses basic quarterly average) and reconstructed debt including leases. Alphabet A price proxies all classes. Other claims use reported equity less common equity where separately available, otherwise no adjustment. Debt and other claims use carrying amounts. Lease treatment may differ across issuers.
+- [Frozen inputs](../examples/MSFT-comps.json) captured December 20, 2026, newest quarter first. December 16 unadjusted closes, period-end shares (Adobe uses basic quarterly average) and debt including finance leases. Operating leases are excluded because rent reduces reported EBIT. Alphabet A price proxies all classes. Other claims use reported equity less common equity where separately available, otherwise no adjustment. Debt and other claims use carrying amounts. Lease treatment may differ across issuers.
 - EV = close × shares + net claims. Implied Microsoft price = (peer multiple × Microsoft trailing operating income or sales − ${ms.claims}) / ${ms.shares}. P/E uses the sum of four reported quarterly EPS figures (${dollars(ms.eps)} for Microsoft). Percentiles use inclusive linear interpolation.
 - [Saved DCF](MSFT-interview.xlsx) Base B91/B90/B89 holds operating inputs constant. Its detailed claims and dilution differ from the standardized trading screen. The chart uses a fixed Excel snapshot. Refresh those cells in [the generator](../scripts/msft-comps.cjs) after scenario edits.
 - Vendor data can be revised. Revenue, operating income and liquidity checked against filings. See the capital audit for the Adobe share proxy, rounded Amazon financing obligations and corrected Alphabet EPS. Rebuild from repository root with node scripts/msft-comps.cjs.

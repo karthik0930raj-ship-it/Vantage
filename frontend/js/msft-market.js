@@ -20,6 +20,7 @@ export function normalize(items){
      ![c.cash,c.investments,c.current,c.long,c.leases,c.basic,c.diluted,quote.shares].every(n=>Number.isFinite(n)&&n>=0)||
      !quote.shares||!c.basic||c.diluted<c.basic||quote.shareDate>quote.date)
     throw Error('Capital filing or forecast period unavailable');
+  if(!c.annual&&c.end!=='2026-09-30'&&!Number.isFinite(c.wcRelease))throw Error('Incomplete cash flow bridge');
   const actuals=year.lines.map(l=>[l.vendor,l.sec].map(n=>n/(l.unit==='USD'?1e6:1)));
   const peers=symbols.map((ticker,i)=>{
     const data=items[i], [a,b]=data?.forward||[];
@@ -32,7 +33,11 @@ export function normalize(items){
 }
 try{
   const items=JSON.parse(localStorage.getItem(key));
-  if(items)snapshot=normalize(items);
+  if(items){
+    const saved=normalize(items);
+    // Older sessions could save an intraday tick as a close.
+    if(Date.parse(saved.asOf)>=Date.parse(saved.date+'T20:00:00Z'))snapshot=saved;
+  }
 }catch{/* No valid saved market snapshot. */}
 export function marketSnapshot(){return snapshot;}
 export function median(peers,k,i){
@@ -51,7 +56,7 @@ export function marketPanel(base,calc,table){
       '<p>SEC '+c.form+' through '+c.end+' · Filed '+c.filed+' · Close '+date+' · Retrieved '+asOf+'</p>'+
       '<p>Reported YTD ($m) · Sales '+fmt(c.revenue)+' · EBIT '+fmt(c.ebit)+' · Net income '+fmt(c.income)+' · Operating cash '+fmt(c.cfo)+'</p>'+
       '<p>Opening liquidity '+fmt(c.cash+c.investments)+' · Debt including leases '+fmt(c.current+c.long+c.leases)+' · Estimated diluted shares '+fmt(ms.shares+c.diluted-c.basic)+'m · Base net claims '+fmt(house.claims)+'m.</p>'+
-      '<p>11 annual checks matched. Segment growth and margins apply to unreported sales. Street assigns the sales gap to Agents. Quarter-end forecasts use the last fiscal year’s operating cash and investment patterns.</p>'+
+      '<p>YTD working capital release '+fmt(house.rows[74][1])+'m · Dividend bridge '+fmt(house.rows[75][1].v)+'m. 11 annual checks matched. Segment growth and margins apply to unreported sales. Street assigns the sales gap to Agents. Quarter-end forecasts use the last fiscal year’s operating cash and investment patterns.</p>'+
       table(['Actual quarter','CFO ($m)','Capex incl. leases ($m)'],c.quarters);
     for(const [title,result] of [['Rebased',house],['Street',street]]){
       html+='<details><summary>'+title+' · Rolling statements and DCF</summary>'+table(['USD m',...result.periods.map(r=>'FY'+r[21])],result.rows.slice(21,73).flatMap((row,i)=>i>=33&&i<=34?[]:[[row[0],...result.periods.map(r=>fmt(r[i+22]))]]))+'</details>';

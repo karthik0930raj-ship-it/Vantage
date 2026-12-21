@@ -1,10 +1,10 @@
 from pathlib import Path
 import xlsxwriter as x
-out=Path(__file__).resolve().parents[1]/'reports'/'WD40-editable-LBO.xlsx'
+out=Path(__file__).resolve().parents[1]/'reports'/'WD40-template-build.xlsx'
 w=x.Workbook(out); s=w.add_worksheet('Underwriting')
 blue=w.add_format({'font_color':'blue','num_format':'0.000'}); num=w.add_format({'num_format':'0.000'}); pct=w.add_format({'num_format':'0.00%'}); head=w.add_format({'bold':True,'bg_color':'#214737','font_color':'white'})
 s.set_column('A:A',49);s.set_column('B:K',15);s.freeze_panes(1,1)
-inputs=[('WD-40 | USD millions | FY2026 baseline',None),('Reported revenue',687.993),('Reported operating income',108.937),('Reported depreciation and amortization',10.371),('Base annual growth',.04),('Downside annual growth',-.02),('Downside margin haircut (points)',.035),('Cash interest rate',.08),('Max gross debt / EBITDA',4),('Minimum EBITDA / cash interest',3),('Leverage cushion below covenant (turns)',.5),('Sponsor hurdle',.20),('Cash tax rate',.25),('Capital spending / revenue',.025),('Operating NWC / sales',164.53/687.993),('Deal fees / entry EV',.02),('Funded minimum cash',10),('Exit fee / exit EV',.01)]
+inputs=[('WD-40 | USD millions | FY2026 baseline',None),('Reported revenue',687.993),('Reported operating income',108.937),('Reported depreciation and amortization',10.371),('Base annual growth',.04),('Downside annual growth',-.03),('Downside margin haircut (points)',.035),('Cash interest rate',.08),('Max gross debt / EBITDA',4),('Minimum EBITDA / cash interest',3),('Leverage cushion below covenant (turns)',.5),('Sponsor hurdle',.20),('Cash tax rate',.25),('Capital spending / revenue',.09),('Operating NWC / sales',164.53/687.993),('Deal fees / entry EV',.02),('Funded minimum cash',10),('Exit fee / exit EV',.01)]
 for i,(label,v) in enumerate(inputs):
  s.write(i,0,label,head if not i else None)
  if v!=None:s.write(i,1,v,blue if i in [1,2,3,8,9,10,16] else w.add_format({'num_format':'0.00%','font_color':'blue'}))

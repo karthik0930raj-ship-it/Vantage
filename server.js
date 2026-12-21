@@ -2436,7 +2436,9 @@ async function refreshMicrosoft(){
  if(next.peers.filter(p=>p.price).length<4)throw Error('Insufficient peers');
  if(fs.existsSync(marketFile)){
    const old=normalize(JSON.parse(fs.readFileSync(marketFile)));
-   if(old.date>next.date||old.capital.end>next.capital.end)throw Error('Stale refresh');
+   // A pre-close tick stored by older versions was incorrectly labeled a close.
+   const provisional=Date.parse(old.asOf)<Date.parse(old.date+'T20:00:00Z');
+   if((old.date>next.date&&!provisional)||old.capital.end>next.capital.end)throw Error('Stale refresh');
  }
  fs.mkdirSync(path.dirname(marketFile),{recursive:true});
  const temp=marketFile+'.'+process.pid;

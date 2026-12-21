@@ -4,10 +4,15 @@ export function rolling(base,plan,snap,street=false){
  const end=y=>Date.UTC(y,5,30)/86400000,day=s=>Date.parse(s)/86400000;
  const [w,g,roic,margin,tax]=base.assumptions;
  const cash=c.cash+c.investments,debt=c.current+c.long+c.leases,shares=ms.shares+c.diluted-c.basic;
+ const release=c.annual?0:c.wcRelease??(c.end==='2026-09-30'?4820:NaN);
+ if(!Number.isFinite(release))throw Error('Missing YTD working capital bridge');
  const rows=[],set=(n,label,v,f)=>{rows[n-1]=[label,f?{v,f}:v]};
  set(1,street?'Street • USD m':'Rebased • USD m',c.end);
  set(2,'Accession',c.accession);
  ['Revenue','EBIT','Net income','Operating CF','Investing CF','Financing CF','Economic capex','D&A'].forEach((l,j)=>set(j+3,'Reported YTD '+l,[c.revenue,c.ebit,c.income,c.cfo,c.cfi,c.cff,c.capex+c.leaseAdds,c.depreciation+c.amort][j]));
+ set(75,'YTD operating WC release',release);
+ const dividend=c.end==='2026-09-30'&&snap.date>='2026-11-19'&&snap.date<'2026-12-31'?7279:0;
+ set(76,'Ex-dividend before quarter end',dividend,'IF(AND(OpenBB!B39=DATE(2026,9,30),OpenBB!B3>=DATE(2026,11,19),OpenBB!B3<DATE(2026,12,31)),Base!B77,0)');
  set(11,'Diluted shares',shares,'OpenBB!B49');
  set(13,'Liquidity',cash,'OpenBB!B51');set(14,'Debt incl. leases',debt,'OpenBB!B50');
  set(15,'Assets',c.assets);set(16,'Liabilities',c.liabilities);set(17,'Equity',c.equity);
@@ -49,7 +54,7 @@ export function rolling(base,plan,snap,street=false){
   put(28,-(r[26]+r[27])*tax,'-(@26+@27)*Base!B6');
   put(29,r[26]+r[27]+r[28],'SUM(@26:@28)');
   put(30,Math.max(0,plan.assets.years[k].da-(stub?c.depreciation+c.amort:0)),'MAX(0,Base!F'+n+(stub?'-$B$10':'')+')');
-  put(31,-(r[50]-prev[50])*base.drivers[k][6]*r[22],'-(@50-'+last(50,19)+')*Base!H'+n+'*@22');
+  put(31,-(r[50]-prev[50])*base.drivers[k][6]-(i?0:release),'-(@50-'+last(50,19)+')*Base!H'+n+(i?'':'-B75'));
   put(32,r[29]+r[30]+r[31],'SUM(@29:@31)');
   put(52,base.drivers[k][5],'Base!G'+n);
   put(33,-Math.max(0,r[52]-(stub?c.capex+c.leaseAdds:0)),'-MAX(0,@52'+(stub?'-$B$9':'')+')');
@@ -91,12 +96,12 @@ export function rolling(base,plan,snap,street=false){
   pv+=r[48];elapsed+=r[49];bridge+=r[54];periods.push(r);prev=r;
  }
  const terminal=prev[50]*(1+g)*margin*(1-tax)*(1-g/roic)/(w-g)/(1+w)**(prev[46]/365);
- const claims=debt-cash+4000-elapsed-bridge;
+ const claims=debt-cash+4000+dividend-elapsed-bridge;
  const value=(pv+terminal-claims)/shares;
  set(55,'Terminal PV',terminal,'K50*(1+Base!B3)*Base!B5*(1-Base!B6)*(1-Base!B3/Base!B4)/(Base!B2-Base!B3)/(1+Base!B2)^(K46/365)');
  set(56,'PV explicit',pv,'SUM(B48:K48)');
  set(78,'Elapsed FCFF',elapsed,'SUM(B49:K49)');
- set(79,'Trade net claims',claims,'B14-B13+OpenBB!B57-B78-SUM(B54:K54)');
+ set(79,'Trade net claims',claims,'B14-B13+OpenBB!B57+B76-B78-SUM(B54:K54)');
  set(12,'USD / share',value,'(B55+B56-B79)/B11');
  return {rows,value,claims,periods};
 }

@@ -2,15 +2,15 @@ import {capital} from './msft-capital.js';
 import {screen} from './msft-screen.js';
 import {xlsxBuild} from './office.js';
 
-const labels=['Close ($)','Cash + investments','Reported EBIT','Sales','Common shares','Borrowings','Operating leases','Finance leases','Other financing','Preferred + minority','EPS latest','EPS prior quarter','EPS two quarters ago','EPS three quarters ago','Total debt incl. leases','Net claims','Enterprise value','Trailing EPS','EV / EBIT','EV / sales','P / E'];
-const basis='December 16, 2026 · USD millions except per-share data. Adobe shares use the basic quarterly average. Amazon other financing includes a rounded $9.3bn. Alphabet uses the Class A price for all common shares.';
+const labels=['Close ($)','Cash + investments','Reported EBIT','Sales','Common shares','Borrowings','Operating leases','Finance leases','Other financing','Preferred + minority','EPS latest','EPS prior quarter','EPS two quarters ago','EPS three quarters ago','Debt incl. finance leases','Net claims','Enterprise value','Trailing EPS','EV / EBIT','EV / sales','P / E'];
+const basis='December 16, 2026 · USD millions except per-share data. Operating rents reduce EBIT, so row 8 is informational. Adobe shares use the basic quarterly average. Amazon other financing includes a rounded $9.3bn. Alphabet uses the Class A price for all common shares.';
 const model=screen.map(([ticker,price,cash,ebit,sales],i)=>{
   const [shares,borrow,op,fin,other,pref,eps]=capital[ticker];
-  const debt=borrow+op+fin+other, claims=debt+pref-cash, ev=price*shares+claims;
+  const debt=borrow+fin+other, claims=debt+pref-cash, ev=price*shares+claims;
   const trailing=eps.reduce((a,b)=>a+b);
   const formula=(f,v)=>({f:f.replaceAll('@','BCDEFG'[i]),v,style:5});
   return [price,cash,ebit,sales,shares,borrow,op,fin,other,pref,...eps].map(number=>({number,style:2})).concat([
-    formula('SUM(@7:@10)',debt),formula('@16+@11-@3',claims),formula('@2*@6+@17',ev),
+    formula('@7+@9+@10',debt),formula('@16+@11-@3',claims),formula('@2*@6+@17',ev),
     formula('SUM(@12:@15)',trailing),formula('@18/@4',ev/ebit),formula('@18/@5',ev/sales),formula('@2/@19',price/trailing)
   ]);
 });

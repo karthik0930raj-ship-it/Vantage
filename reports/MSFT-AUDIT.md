@@ -11,11 +11,11 @@ GOOGL | [FY](https://www.sec.gov/Archives/edgar/data/1652044/000165204426000018/
 AMZN | [FY](https://www.sec.gov/Archives/edgar/data/1018724/000110465926041036/tm263815d4_ars.pdf#page=48) · [Interim](https://www.sec.gov/Archives/edgar/data/1018724/000101872426000040/amzn-20260930.htm) | 716924 + 584069 − 503538 | 79975 + 79389 − 54998 | 55783 + 58443
 ADBE | [FY](https://www.sec.gov/Archives/edgar/data/796343/000079634326000177/adbeex991q426.htm) | 26642 | 9428 | 4726 + 1221
 
-All six revenue and liquidity totals match the frozen screen. [Operating income comparison](MSFT-COMPS.md#filing-reconciliation) shows four differences. Oracle remains the median. Holding EV constant, $511,434m / $25,756m replaces $511,434m / $27,437m. Applied to Microsoft, the change adds $26.73 per share. Vendor standardization may explain differences, but no vendor adjustment bridge was available.
+All six revenue and liquidity totals match the frozen screen. [Operating income comparison](MSFT-COMPS.md#filing-reconciliation) shows four differences. Oracle remains the median. Holding EV constant, $468,946m / $25,756m replaces $468,946m / $27,437m. Applied to Microsoft, the change adds $24.51 per share. Vendor standardization may explain differences, but no vendor adjustment bridge was available.
 
 ## Financing and diluted EPS
 
-Amounts in millions. Use the interim links above, or the FY release for Adobe. Borrowings carry current and long-term balances. Operating and finance lease present values are shown separately. This retains the original lease-inclusive EV convention. Reported EBIT includes operating rent, so use caution comparing lease-intensive issuers.
+Amounts in millions. Use the interim links above, or the FY release for Adobe. Borrowings carry current and long-term balances. Operating and finance lease present values are shown separately. Exclude operating lease liabilities from EV because reported EBIT includes rent. The table total includes both lease types for reconciliation only.
 
 |Issuer|Common shares|Borrowings|Operating leases|Finance leases|Other financing|Total|Quarterly diluted EPS, oldest first|
 |---|---:|---:|---:|---:|---:|---:|---|

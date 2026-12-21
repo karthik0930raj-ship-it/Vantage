@@ -2,6 +2,8 @@
 
 [Microsoft · saved case](MSFT-interview.xlsx) · [Microsoft · original settings](MSFT-recast-DCF.xlsx) · [WD-40 · buyout](WD40-equity-floors.xlsx)
 
+[December 18 valuation update](FINANCIAL-AUDIT.md) · [Sponsor decision and exit sensitivity](WD40-IC.md)
+
 ## Banking | Microsoft
 
 **60-second pitch**

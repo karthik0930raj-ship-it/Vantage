@@ -13,6 +13,7 @@ export function publish(snapshot,file){
  for(const [i,v] of [c.assets,c.liabilities,c.equity,c.ppe].entries())cells.push(['Both!B'+(15+i),v]);
  c.segments.forEach((v,i)=>cells.push(['Both!B'+(80+i),v]));
  c.quarters.forEach((q,i)=>q.forEach((v,j)=>cells.push(['Both!'+'ABC'[j]+(87+i),v])));
+ cells.push(['Both!B75',c.annual?0:c.wcRelease??(c.end==='2026-09-30'?4820:NaN)]);
  const csv=cells.map(([key,v])=>{
    if(typeof v==='string'&&!/^\d[\d-]+$/.test(v))throw Error('Invalid filing identifier');
    return key+','+(typeof v==='string'||Number.isFinite(v)?v:'');

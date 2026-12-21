@@ -1,10 +1,10 @@
 # VANTAGE — Financial Research & Transaction Modeling
 
-[Editable Microsoft master workbook](reports/MSFT-Master.xlsx) · [Microsoft investment banking pitchbook • 17 slides](reports/MSFT-Pitchbook.pdf) · [Filing checks and EPS bridge](reports/MSFT-AUDIT.md)
+[Editable Microsoft master workbook](reports/MSFT-Master.xlsx) · [Microsoft investment banking pitchbook • 18 slides](reports/MSFT-Pitchbook.pdf) · [Filing checks and EPS bridge](reports/MSFT-AUDIT.md)
 
 ## Investment decisions
 
-**Microsoft update · December 18 close.** The [rolling master workbook](reports/MSFT-Rolling.xlsx) values Microsoft at $387.68 per share under the house forecast and $434.76 using two years of consensus sales. Both fall below the $452.15 close, by 14.3% and 3.8% respectively. Start with **Rebased!B12** and **Street!B12**. Rows 57–60 show how the segment mix changes earnings. Estimates were retrieved on December 21, so this comparison uses information available after the close.
+**Microsoft update · December 18 close.** The [rolling master workbook](reports/MSFT-Rolling.xlsx) values Microsoft at $386.06 per share under the house forecast and $433.13 using two years of consensus sales. Both fall below the $452.15 close, by 14.6% and 4.2% respectively. Start with **Rebased!B12** and **Street!B12**. Rows 57–60 show how the segment mix changes earnings. Estimates were retrieved on December 21, so this comparison uses information available after the close.
 
 **December 16 case studies** · The pitchbook and interview cases use the earlier valuation date. The rolling workbook also changes cash flow timing and the treatment of the unreported quarters. Keep each valuation paired with its own reference price.
 
@@ -29,21 +29,21 @@ The workbook also includes editable peers, acquisition precedents, consensus att
 
 ## Microsoft valuation · December 16, 2026
 
-**The $422.29 close sits inside both the DCF and EV/EBIT ranges.** The saved DCF gives $381.54 at 9% WACC, 9.6% below the close. Applying the five peers’ median 19.86× reported trailing operating income gives $426.96, 1.1% above the close. The pass decision rests on the DCF. The trading screen indicates roughly fair value.
+**The $422.29 close sits inside both the DCF and EV/EBIT ranges.** The saved DCF gives $381.54 at 9% WACC, 9.6% below the close. Applying the five peers’ median 18.21× reported trailing operating income gives $394.41, 6.6% below the close. Both methods support a pass.
 
 ![Microsoft valuation football field comparing DCF, public trading multiples and precedent transactions](reports/MSFT-football-field.svg)
 
-**What would a strategic buyer pay for comparable software assets?** Five acquisitions by IBM and Salesforce imply a 10.77×–13.18× interquartile range on trailing sales. Applying those multiples to Microsoft gives **$493.08–$605.25 per share**, with a 10.98× median of **$502.64**, 19.0% above the close.
+**What would a strategic buyer pay for comparable software assets?** Five acquisitions by IBM and Salesforce imply a 10.77×–13.18× interquartile range on trailing sales. Applying those multiples to Microsoft gives **$496.78–$608.95 per share**, with a 10.98× median of **$506.34**, 19.9% above the close.
 
-Three deals date to 2018–19. Using only IBM’s acquisitions of HashiCorp and Confluent lowers the median indication to $477.12. The deals cover individual software products and platforms at a fraction of Microsoft’s scale. Their prices may include control and synergy value, so the standalone decision still rests on the DCF and trading comparisons.
+Three deals date to 2018–19. Using only IBM’s acquisitions of HashiCorp and Confluent lowers the median indication to $480.82. The deals cover individual software products and platforms at a fraction of Microsoft’s scale. Their prices may include control and synergy value, so the standalone decision still rests on the DCF and trading comparisons.
 
 [Review all five transactions, announcement sources and revenue calculations](reports/MSFT-COMPS.md#precedent-transactions)
 
-**Peer selection matters.** Oracle, Salesforce and Adobe alone imply $371.97 using median EV/EBIT. Including Amazon and Alphabet captures competing cloud businesses but also introduces retail and advertising exposure. Microsoft’s 47.1% operating margin exceeds the 33.1% peer median, making EV/sales a weak guide to its value.
+**Peer selection matters.** Oracle, Salesforce and Adobe alone imply $369.92 using median EV/EBIT. Including Amazon and Alphabet captures competing cloud businesses but also introduces retail and advertising exposure. Microsoft’s 47.1% operating margin exceeds the 33.1% peer median, making EV/sales a weak guide to its value.
 
 [Peer financials, source links and valuation bridges](reports/MSFT-COMPS.md) · [Saved Excel DCF](reports/MSFT-interview.xlsx) · [Frozen quarterly inputs](examples/MSFT-comps.json)
 
-The chart uses a saved Excel sensitivity and trailing vendor financials. Filing checks confirmed sales and liquidity and changed four operating income figures. The revised median adds $26.73 per share. [Peer Excel](reports/MSFT-Peers.xlsx) and MSFT → Peers show the capital and EPS checks. Adobe uses average basic shares. Amazon financing obligations are rounded. Alphabet LTM EPS rises to $19.16.
+The chart uses a saved Excel sensitivity and trailing vendor financials. Filing checks confirmed sales and liquidity and changed four operating income figures. The revised median adds $24.51 per share. [Peer Excel](reports/MSFT-Peers.xlsx) and MSFT → Peers show the capital and EPS checks. Adobe uses average basic shares. Amazon financing obligations are rounded. Alphabet LTM EPS rises to $19.16.
 
 ## Microsoft × Activision Blizzard · M&A case
 
@@ -95,7 +95,7 @@ Excel reads the decision log every minute while open. Use Data → Refresh All a
 
 **Background refresh on Windows.** With OpenBB and SEC access configured, run `./scripts/install-msft-refresh.ps1` once in PowerShell. Task Scheduler runs `node server.js --refresh-msft` hourly while signed in, including when the app and browser are closed. The PC needs to be online. Check `Get-ScheduledTaskInfo 'VANTAGE Microsoft OpenBB'` for status or use `Unregister-ScheduledTask 'VANTAGE Microsoft OpenBB'` to remove it. The worker replaces tmp/msft-market.json only after validation. Reopen VANTAGE or wait up to one minute for the local snapshot. Browser scenarios remain local. The worker also publishes the validated Excel feed to `tmp/msft-excel.csv`.
 
-[Rolling master workbook](reports/MSFT-Rolling.xlsx) · December 18, 2026 close $452.15, retrieved December 21. Rebased $387.68 and Street $434.76 with FY28 capex of $180bn and five-year equipment life. All 992 rolling formulas matched desktop Excel after recalculation.
+[Rolling master workbook](reports/MSFT-Rolling.xlsx) · December 18, 2026 close $452.15, retrieved December 21. Rebased $386.06 and Street $433.13 with FY28 capex of $180bn and five-year equipment life. See the [financial audit](reports/FINANCIAL-AUDIT.md) and [sponsor memo](reports/WD40-IC.md).
 
 **Read Rebased and Street for current statements and DCF.** Original Statements and saved cases retain their dates. Rows 80–85 use the [September filing](https://www.sec.gov/Archives/edgar/data/789019/000119312526436133/msft-20260930.htm) and FY26 recast revenue of $268,127m Agents and Infra and $63,712m Devices and Consumer. The importer checks segment revenue and EBIT against consolidated YTD figures. Rows 57–61 apply separate growth and margins to unreported sales, allocate the D&A adjustment by forecast revenue and preserve actual EBIT. Street assigns the two-year consensus sales gap to Agents. FY36 drivers repeat thereafter. Changes to SEC tags, missing facts or delayed consensus can hold back the refresh.
 
