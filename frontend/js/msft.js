@@ -287,7 +287,7 @@ if(typeof document!=='undefined'){
     if(panel)panel.innerHTML=marketPanel(cases[0],calculateMicrosoft,table);
   }
   if(typeof window!=='undefined'&&window.setInterval){
-    sync=connectScenarios({cases,baseline,hasSaved:()=>hasSaved,save(next){baseline=next;persist();},render(){
+    sync=connectScenarios({cases,baseline,calculate:calculateMicrosoft,hasSaved:()=>hasSaved,save(next){baseline=next;persist();},render(){
       const section=document.getElementById('msft-editor');
       if(section)section.outerHTML=microsoftPanel(!!section.querySelector('#msft-form')?.closest('details')?.open);
     }});

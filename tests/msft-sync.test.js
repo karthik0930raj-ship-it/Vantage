@@ -1,3 +1,4 @@
+import {mergeInputs} from '../js/msft-sync.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -26,3 +27,16 @@ try{
  assert.deepEqual(fs.readFileSync(path.join(dir,'tmp/msft-before-sync.xlsx')),fs.readFileSync('reports/MSFT-Rolling.xlsx'));
  console.log('PASS Microsoft sync, lock, stale version, validation and competing saves');
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
+
+const base={a:1,b:1,c:1,d:1,e:1},browser={a:2,b:1,c:2,d:2,e:2},excel={a:1,b:3,c:3,d:3,e:2};
+const m=mergeInputs(base,browser,excel);
+assert.deepEqual(m.conflicts,['c','d']);
+assert.deepEqual(m.browser,{...browser,b:3});
+assert.deepEqual(m.workbook,{...excel,a:2});
+const decisions={c:{a:2,b:3,source:'excel'},d:{a:2,b:3,source:'browser'}};
+const resolved=mergeInputs(m.common,m.browser,m.workbook,decisions);
+assert.deepEqual(resolved.browser,{a:2,b:3,c:3,d:2,e:2});
+assert.deepEqual(resolved.browser,resolved.workbook);
+assert.deepEqual(mergeInputs(base,browser,{...excel,c:4},decisions).conflicts,['c']);
+assert.deepEqual(mergeInputs(undefined,browser,excel).conflicts,['a','b','c','d']);
+console.log('PASS independent edits, cell choices, stale choices and unknown baseline');
