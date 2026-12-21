@@ -3,7 +3,7 @@ import {download} from './report.js';
 
 const key='vantage.activision.2';
 const fmt=n=>n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-function saved(){
+export function saved(){
   try{
     const current=localStorage.getItem(key);
     const v=JSON.parse(current || localStorage.getItem('vantage.activision.1'));

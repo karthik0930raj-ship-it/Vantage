@@ -12,7 +12,8 @@ import { byTicker, RAW } from './data.js';
 import { render } from './views/shell.js';
 import { drawPx, doMC } from './views/charts.js';
 import { exportCSV, exportCase, download } from './views/report.js';
-import {formulaSheets} from './msft.js';
+import {saved as savedMerger} from './views/activision.js';
+import {appliedCases,formulaSheets} from './msft.js';
 import { xlsxBuild, analysisWorkbook, analysisDeck } from './office.js';
 import { qoeSchedule } from './diligence.js';
 import { dcf } from './engines.js';
@@ -71,6 +72,20 @@ document.addEventListener('click',e=>{
   if(d.act==='exportsponsorcase')download(`${S.t}-sponsor-case.json`,JSON.stringify(sponsorDraft(),null,2),'application/json');
   if(d.act==='wdexcel'){
     download('WD40-editable-LBO.xlsx',wdWorkbook(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    return;
+  }
+  if(d.act==='msftmaster' && S.t==='MSFT'){
+    const status=document.querySelector('#master-status');
+    const inputs=appliedCases(),merger=savedMerger();
+    t.disabled=true;
+    status.textContent='Preparing applied workbook…';
+    import('./msft-master.js').then(async ({masterBook})=>{
+      const response=await fetch('examples/MSFT-Master.xlsx');
+      if(!response.ok)throw Error('Template unavailable');
+      const bytes=await masterBook(inputs,merger,new Uint8Array(await response.arrayBuffer()));
+      download('MSFT-Master.xlsx',bytes,'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      status.textContent='Exported applied inputs. Open in Excel to recalculate.';
+    }).catch(error=>{status.textContent='Export failed. '+error.message;}).finally(()=>{t.disabled=false;});
     return;
   }
   if(d.act==='msftexcel' && S.t==='MSFT'){

@@ -106,4 +106,6 @@ try{
  $w.SaveAs($out,51)
  $w.Close($false)
  Move-Item -LiteralPath $out -Destination "$root/MSFT-Master.xlsx" -Force
+ Copy-Item "$root/MSFT-Master.xlsx" examples/MSFT-Master.xlsx -Force
+ node scripts/sync-frontend.cjs
 }finally{$e.Quit()}

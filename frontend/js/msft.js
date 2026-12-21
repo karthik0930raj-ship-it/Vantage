@@ -1,3 +1,4 @@
+import {policies,statements,statementsView} from './msft-statements.js';
 import data from './msft-data.js';
 
 import {assetLabels,assetDefaults,schedule,assetRows} from './msft-assets.js';
@@ -15,7 +16,9 @@ const defaults = sources.map(s=>({
   ]),
   weights:weights.slice(0,2).map(row=>row.slice())
 }));
+defaults[0].policy=policies();
 const cases = structuredClone(defaults);
+export const appliedCases=()=>structuredClone(cases);
 let selected=0;
 const total = values=>values.reduce((a,b)=>a+b,0);
 const price = n=>'$'+n.toFixed(2);
@@ -168,7 +171,9 @@ export function microsoftPanel(open=false){
   <p>At the reference close, implied terminal EBIT margin is ${Number.isFinite(r.implied)?(100*r.implied).toFixed(2)+"%":"unavailable"} versus ${(100*input.assumptions[3]).toFixed(2)}% modeled, holding all other inputs fixed.</p>
   <p>FY27 sales $${(sales/1000).toFixed(2)}bn · Consensus less forecast $${((data.street-sales)/1000).toFixed(2)}bn. Agents and Infra explains the gap if consumer estimates match.</p>
   <button class="btn" data-act="msftexcel">Download applied scenarios (.xlsx)</button>
-  <details ${open?'open':''}><summary>Edit forecast and review cash flows</summary>
+  <button class="btn" data-act="msftmaster">Export master Excel</button>
+  <p id="master-status" role="status">Master workbook uses applied scenarios. Statements follow Base.</p>
+  <details ${open?'open':''}><summary>Edit forecast and review cash flows · Three statements</summary>
   <p>Each scenario is independent. Apply edits before switching or exporting. Applied changes are stored in this browser. ${storageNotice} USD millions.</p>
   ${names.map((name,i)=>`<button class="btn" data-scenario="${i}" ${i===selected?'disabled':''}>${name}</button>`).join(' ')}
   <form id="msft-form"><div style="display:flex;flex-wrap:wrap;gap:12px;margin:16px 0">${labels.map((label,i)=>`<label>${label}<br>${field(input.assumptions[i],label,i<5)}</label>`).join('')}</div>
@@ -179,6 +184,7 @@ export function microsoftPanel(open=false){
   ${table(['FY',...headings],input.drivers.map((row,i)=>[2027+i,...row.map((v,j)=>j===4?r.assets.years[i].da.toFixed(1):field(v,(2027+i)+' '+headings[j],j!==4&&j!==5))]))}
   <p>Remaining FY27 allocation · Q4 takes the residual. Q2 includes 15 of 92 days in the DCF.</p>
   ${table(['Period','EBIT','D&A','Capex','NWC'],input.weights.map((row,i)=>['Q'+(i+2),...row.map((v,j)=>field(v,'Q'+(i+2)+' '+['EBIT','D&A','Capex','NWC'][j],true))]))}
+  ${selected===0?statementsView(input,r,table,field):''}
   <button class="btn" type="submit">Apply and recalculate</button> <button class="btn" type="button" data-reset-case>Reset scenario</button><p role="status"></p></form>
   <details><summary>Depreciation by asset vintage and net PP&E</summary>
   ${table(['Asset','Cost','Life',...r.years.map((_,i)=>2027+i)],r.assets.cohorts.map(c=>[c.label,c.cost.toFixed(1),c.life,...c.expense.map(v=>v.toFixed(1))]))}
@@ -222,7 +228,10 @@ if(typeof document!=='undefined'){
             });
           }else item[key]=stored[key];
         }
-        calculateMicrosoft(item);
+        if(i===0){
+          item.policy=stored.policy??policies();
+          statements(item,calculateMicrosoft(item));
+        }else calculateMicrosoft(item);
       });
       cases.splice(0,3,...restored);
       selected=saved.selected;
@@ -235,14 +244,14 @@ if(typeof document!=='undefined'){
     event.preventDefault();
     const fields=Array.from(form.querySelectorAll('input'));
     const draft=structuredClone(cases[selected]);
-    for(const row of [draft.assumptions,draft.assets,...draft.drivers,...draft.weights]){
+    for(const row of [draft.assumptions,draft.assets,...draft.drivers,...draft.weights,...(draft.policy||[])]){
       row.forEach((value,i)=>{
         if(draft.drivers.includes(row)&&i===4)return;
         const field=fields.shift();
         if(field.value!==field.defaultValue)row[i]=field.valueAsNumber/Number(field.dataset.scale);
       });
     }
-    try{calculateMicrosoft(draft);}
+    try{const result=calculateMicrosoft(draft);if(!selected)statements(draft,result);}
     catch(error){form.querySelector('[role=status]').textContent=error.message;return;}
     cases[selected]=draft;
     persist();

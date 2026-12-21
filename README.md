@@ -15,6 +15,8 @@ The workbooks open directly in Excel. Microsoft uses $180bn FY2028 capex and a f
 
 ## Microsoft master workbook
 
+In VANTAGE, open **MSFT → DCF → Edit forecast and review cash flows → Base**. Under **Three statements**, expand **Edit financing and distributions** to set annual rates, payouts, debt, buybacks and net lease financing. Select **Apply and recalculate** to save changes in this browser. **Export master Excel** downloads the applied scenarios, Base statements and saved Activision inputs. Desktop Excel recalculates on open. The standalone DCF download is still available. On a new browser, the DCF starts with its original forecast. To reproduce the portfolio case, set FY28 capex to 180000 and equipment life to 5.
+
 Open **Decision** for the valuation ranges and model checks. **Base** drives the income statement, cash flow and balance sheet in **Statements**. The first forecast period covers October 2026 through June 2027 using the September 10-Q opening balances. FY28–36 are full fiscal years. Cash flow after financing rolls into liquidity. Unlevered cash flow feeds the base DCF. Downside and Upside use independent assumptions.
 
 The workbook also includes editable peers, acquisition precedents, consensus attribution and the Activision merger. See **Basis** for assumptions including the 30% payout, constant borrowing balances and simplified working capital. The illustrative financing policy does not represent management guidance. Rebuild on Windows with desktop Excel using scripts/msft-master.ps1 from the repository root.
