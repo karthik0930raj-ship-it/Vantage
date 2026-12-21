@@ -5,6 +5,25 @@ import {statements} from './msft-statements.js';
 import {calculateMicrosoft,formulaSheets} from './msft.js';
 import {scenario} from './activision.js';
 
+export function marketCells(snapshot){
+    const {actuals,peers,date,asOf}=snapshot;
+    const serial=s=>Date.parse(s)/86400000+25569;
+    const live={B2:serial(asOf),B3:serial(date),B4:serial(snapshot.annualEnd)};
+    actuals.forEach(([vendor,sec],i)=>{
+      live['B'+(17+i)]=vendor;live['C'+(17+i)]=sec;
+    });
+    peers.forEach((p,i)=>{
+      if(!p.price){for(const col of 'BCDEFGL')live[col+(7+i)]=null;return;}
+      [p.price,p.shares,...p.eps,...p.sales,serial(p.shareDate)].forEach((v,j)=>{
+        live['BCDEFGL'[j]+(7+i)]=v;
+      });
+    });
+    const c=snapshot.capital;
+    Object.assign(live,{B39:serial(c.end),B40:serial(c.filed),B41:c.cash,B42:c.investments,
+      B43:c.current,B44:c.long,B45:c.leases,B46:c.basic,B47:c.diluted});
+    return live;
+}
+
 // The local template is the desktop Excel build, with ordinary (non-ZIP64) entries.
 async function unpack(bytes){
   const view=new DataView(bytes.buffer),decoder=new TextDecoder(),files=[];
@@ -59,23 +78,10 @@ export async function masterBook(cases,merger,bytes){
     B7:base.implied,C10:base.value,B16:deal.B44,B17:deal.B53,B18:deal.B54,B19:deal.B84});
   const snapshot=marketSnapshot();
   if(snapshot){
-    const {actuals,peers,date,asOf}=snapshot;
-    const serial=s=>Date.parse(s)/86400000+25569;
-    const live={B2:serial(asOf),B3:serial(date),B4:serial(snapshot.annualEnd)};
-    actuals.forEach(([vendor,sec],i)=>{
-      live['B'+(17+i)]=vendor;live['C'+(17+i)]=sec;
-    });
-    peers.forEach((p,i)=>{
-      if(!p.price)return;
-      [p.price,p.shares,...p.eps,...p.sales,serial(p.shareDate)].forEach((v,j)=>{
-        live['BCDEFGL'[j]+(7+i)]=v;
-      });
-    });
+    const live=marketCells(snapshot);
     const street=rolling(cases[0],base,snapshot,true);
     const rebased=rolling(cases[0],base,snapshot);
-    const c=snapshot.capital;
-    Object.assign(live,{B39:serial(c.end),B40:serial(c.filed),B41:c.cash,B42:c.investments,
-      B43:c.current,B44:c.long,B45:c.leases,B46:c.basic,B47:c.diluted,B60:rebased.value});
+    live.B60=rebased.value;
     live.B29=street.value;
     sheet(13,live);
 

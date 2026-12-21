@@ -80,20 +80,15 @@ export async function refreshMarket(render){
   if(busy)return;
   busy=true;
   try{
-    const items=[];
-    for(const ticker of symbols){
-      message='Refreshing '+ticker+'…';render();
-      const res=await fetch('/api/openbb/'+ticker+'?refresh=1',{cache:'no-store'});
-      if(!res.ok&&ticker==='MSFT')throw Error();
-      const item=res.ok?await res.json():null;
-      items.push(item&&{symbol:item.symbol,capital:item.capital,forward:item.forward,asOf:item.asOf,statements:ticker==='MSFT'?item.statements:[]});
-      if(ticker==='MSFT')normalize(items);
-    }
+    message='Refreshing OpenBB and the Excel feed…';render();
+    const res=await fetch('/api/msft-background',{method:'POST',headers:{'X-Vantage-Refresh':'1'}});
+    if(!res.ok)throw Error();
+    const items=await res.json();
     const next=normalize(items);
     if(next.peers.filter(p=>p.price).length<4)throw Error();
     if(snapshot&&(next.capital.end<snapshot.capital.end||next.date<snapshot.date))throw Error();
     snapshot=next;
-    message='Refreshed. Export master Excel for the OpenBB and Street tabs.';
+    message='Updated the local Excel feed. Connected workbooks refresh within five minutes.';
     try{localStorage.setItem(key,JSON.stringify(items));}catch{message='Refreshed for this session only.';}
   }catch{message='Refresh incomplete. Check SEC, fiscal alignment and provider coverage. Prior data retained.';}
   finally{busy=false;render();}

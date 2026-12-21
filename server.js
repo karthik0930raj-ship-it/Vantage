@@ -2441,8 +2441,10 @@ async function refreshMicrosoft(){
  fs.mkdirSync(path.dirname(marketFile),{recursive:true});
  const temp=marketFile+'.'+process.pid;
  fs.writeFileSync(temp,JSON.stringify(items));
+ const {publish}=await import('./scripts/msft-excel.mjs');
+ publish(next,path.join(__dirname,'tmp','msft-excel.csv'));
  fs.renameSync(temp,marketFile);
- console.log('Saved market',next.asOf,next.capital.end);
+ return items;
 }
 const server = http.createServer(async (req, res) => {
   const cors = {
@@ -2452,6 +2454,14 @@ const server = http.createServer(async (req, res) => {
     'Content-Type': 'application/json'
   };
 
+  if(req.method==='POST'&&req.url==='/api/msft-background'&&req.headers['x-vantage-refresh']==='1'){
+    try{
+      const items=await refreshMicrosoft();
+      res.writeHead(200,cors);return res.end(JSON.stringify(items));
+    }catch{
+      res.writeHead(503,cors);return res.end(JSON.stringify({error:'Market refresh unavailable'}));
+    }
+  }
   if(req.method==='GET'&&req.url==='/api/msft-background'){
     res.writeHead(200,{...cors,'Cache-Control':'no-store'});
     return res.end(fs.existsSync(marketFile)?fs.readFileSync(marketFile):'null');
