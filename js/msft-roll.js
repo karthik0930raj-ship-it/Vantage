@@ -1,0 +1,76 @@
+// Separate cash-flow periods from reported YTD. Browser arithmetic and Excel formulas share row IDs.
+export function rolling(base,plan,snap,street=false){
+ const c=snap.capital,ms=snap.peers[0],fy=c.fy+Number(c.annual);
+ const end=y=>Date.UTC(y,5,30)/86400000,day=s=>Date.parse(s)/86400000;
+ const [w,g,roic,margin,tax]=base.assumptions;
+ const cash=c.cash+c.investments,debt=c.current+c.long+c.leases,shares=ms.shares+c.diluted-c.basic;
+ const rows=[],set=(n,label,v,f)=>{rows[n-1]=[label,f?{v,f}:v]};
+ set(1,street?'Street • USD m':'Rebased • USD m',c.end);
+ set(2,'Accession',c.accession);
+ ['Revenue','EBIT','Net income','Operating CF','Investing CF','Financing CF','Economic capex','D&A'].forEach((l,j)=>set(j+3,'Reported YTD '+l,[c.revenue,c.ebit,c.income,c.cfo,c.cfi,c.cff,c.capex+c.leaseAdds,c.depreciation+c.amort][j]));
+ set(11,'Diluted shares',shares,'OpenBB!B49');
+ set(13,'Liquidity',cash,'OpenBB!B51');set(14,'Debt incl. leases',debt,'OpenBB!B50');
+ set(15,'Assets',c.assets);set(16,'Liabilities',c.liabilities);set(17,'Equity',c.equity);
+ set(18,'Net PP&E',c.ppe);set(19,'Latest FY sales',snap.actuals[0][1],'OpenBB!C17');
+ const labels=['June fiscal year','Fraction remaining','Sales growth','EBIT margin','Revenue','EBIT','Net interest','Tax','Net income','D&A','Working capital cash impact','Operating cash flow','Economic capex','Net funding','Dividends and buybacks','Financing cash flow','Liquidity','Net investment pool','Other assets','Total assets','Debt','Other liabilities','Equity','Balance check','FCFF','Days to end','Future FCFF','PV','Elapsed FCFF','Full year revenue','Full year EBIT','Annual capex','Period days','Elapsed net interest + payout'];
+ labels.forEach((l,i)=>rows[20+i]=[l]);
+ let prev={37:cash,38:c.ppe,39:c.assets-cash-c.ppe,41:debt,42:c.liabilities-debt,43:c.equity,50:snap.actuals[0][1]};
+ let pv=0,elapsed=0,bridge=0;
+ const periods=[];
+ for(let i=0;i<10;i++){
+  const y=fy+i,k=Math.min(9,Math.max(0,y-2027)),n=15+k,col='BCDEFGHIJK'[i],p='ABCDEFGHIJ'[i],s='CDEFGHIJKL'[k];
+  const days=end(y)-(i?end(y-1):day(c.end)),stub=!i&&!c.annual;
+  const [rate,yieldRate,payout,issue,repay,buy,lease]=base.policy[k];
+  const r={},put=(j,v,f)=>{
+    if(!Number.isFinite(v))throw Error('Invalid forecast');
+    r[j]=v;
+    rows[j-1].push(f?{v,f:f.replaceAll('@',col).replaceAll('~',p).replaceAll('#','Statements!'+s)}:v);
+  };
+  const a=plan.years[k],sales=a[0]+a[1],prior=k?plan.years[k-1][0]+plan.years[k-1][1]:331839;
+  const priorF=k?'(Base!I'+(n-1)+'+Base!J'+(n-1)+')':'331839';
+  const salesF='(Base!I'+n+'+Base!J'+n+')',last=(j,b)=>i?'~'+j:'$B$'+b;
+  put(21,y);put(53,days);put(22,days/(end(y)-end(y-1)),'@53/(DATE(@21,6,30)-DATE(@21-1,6,30))');
+  put(23,sales/prior-1,salesF+'/'+priorF+'-1');
+  put(24,(a[2]+a[3])/sales,'(Base!K'+n+'+Base!L'+n+')/'+salesF);
+  const consensus=street&&i<2;
+  put(50,consensus?ms.sales[i]:prev[50]*(1+r[23]),consensus?'OpenBB!'+(i?'G':'F')+'7':last(50,19)+'*(1+@23)');
+  put(25,r[50]-(stub?c.revenue:0),'@50'+(stub?'-$B$3':''));
+  put(51,r[50]*r[24],'@50*@24');
+  put(26,r[51]-(stub?c.ebit:0),'@51'+(stub?'-$B$4':''));
+  put(27,(prev[37]*yieldRate-prev[41]*rate)*r[22],'('+last(37,13)+'*#4-'+last(41,14)+'*#3)*@22');
+  put(28,-(r[26]+r[27])*tax,'-(@26+@27)*Base!B6');
+  put(29,r[26]+r[27]+r[28],'SUM(@26:@28)');
+  put(30,Math.max(0,plan.assets.years[k].da-(stub?c.depreciation+c.amort:0)),'MAX(0,Base!F'+n+(stub?'-$B$10':'')+')');
+  put(31,-(r[50]-prev[50])*base.drivers[k][6]*r[22],'-(@50-'+last(50,19)+')*Base!H'+n+'*@22');
+  put(32,r[29]+r[30]+r[31],'SUM(@29:@31)');
+  put(52,base.drivers[k][5],'Base!G'+n);
+  put(33,-Math.max(0,r[52]-(stub?c.capex+c.leaseAdds:0)),'-MAX(0,@52'+(stub?'-$B$9':'')+')');
+  put(34,(issue-repay+lease)*r[22],'(#6-#7+#9)*@22');
+  put(35,-Math.max(0,r[29])*payout-buy*r[22],'-MAX(0,@29)*#5-#8*@22');
+  put(36,r[34]+r[35],'@34+@35');
+  put(37,prev[37]+r[32]+r[33]+r[36],last(37,13)+'+@32+@33+@36');
+  put(38,prev[38]-r[33]-r[30],last(38,18)+'-@33-@30');
+  put(39,prev[39]-r[31],(i?'~39':'($B$15-$B$13-$B$18)')+'-@31');
+  put(40,r[37]+r[38]+r[39],'SUM(@37:@39)');
+  put(41,prev[41]+r[34],last(41,14)+'+@34');
+  put(42,prev[42],i?'~42':'$B$16-$B$14');
+  put(43,prev[43]+r[29]+r[35],last(43,17)+'+@29+@35');
+  put(44,Math.round((r[40]-r[41]-r[42]-r[43])*1e6)/1e6,'ROUND(@40-SUM(@41:@43),6)');
+  put(45,r[32]+r[33]-r[27]*(1-tax),'@32+@33-@27*(1-Base!B6)');
+  put(46,Math.max(0,end(y)-day(snap.date)),'MAX(0,DATE(@21,6,30)-OpenBB!B3)');
+  put(47,r[45]*Math.min(1,r[46]/days),'@45*MIN(1,@46/@53)');
+  put(48,r[47]/(1+w)**(r[46]/365),'@47/(1+Base!B2)^(@46/365)');
+  put(49,r[45]-r[47],'@45-@47');
+  put(54,(r[27]*(1-tax)+r[35])*(1-Math.min(1,r[46]/days)),'(@27*(1-Base!B6)+@35)*(1-MIN(1,@46/@53))');
+  pv+=r[48];elapsed+=r[49];bridge+=r[54];periods.push(r);prev=r;
+ }
+ const terminal=prev[50]*(1+g)*margin*(1-tax)*(1-g/roic)/(w-g)/(1+w)**(prev[46]/365);
+ const claims=debt-cash+4000-elapsed-bridge;
+ const value=(pv+terminal-claims)/shares;
+ set(55,'Terminal PV',terminal,'K50*(1+Base!B3)*Base!B5*(1-Base!B6)*(1-Base!B3/Base!B4)/(Base!B2-Base!B3)/(1+Base!B2)^(K46/365)');
+ set(56,'PV explicit',pv,'SUM(B48:K48)');
+ set(78,'Elapsed FCFF',elapsed,'SUM(B49:K49)');
+ set(79,'Trade net claims',claims,'B14-B13+OpenBB!B57-B78-SUM(B54:K54)');
+ set(12,'USD / share',value,'(B55+B56-B79)/B11');
+ return {rows,value,claims,periods};
+}

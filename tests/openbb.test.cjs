@@ -26,3 +26,17 @@ const company={...raw,sales:[{...raw.eps[0],mean:1000}]};
 assert.equal(forward(company,Date.parse(end),counts)[1].ps,12);
 counts.facts.dei.EntityCommonStockSharesOutstanding.units.shares[0].filed='2025-07-02';
 assert.equal(forward(company,Date.parse(end),counts)[1].ps,null);
+const {microsoftCapital}=require('../lib/openbb.cjs');
+const facts={};
+for(const tag of 'Assets CashAndCashEquivalentsAtCarryingValue ShortTermInvestments LongTermDebtCurrent LongTermDebtNoncurrent FinanceLeaseLiability PropertyPlantAndEquipmentNet Liabilities StockholdersEquity'.split(' '))
+ facts[tag]=usd({...issued,val:tag==='Assets'?200:100});
+for(const tag of 'RevenueFromContractWithCustomerExcludingAssessedTax OperatingIncomeLoss NetIncomeLoss NetCashProvidedByUsedInOperatingActivities NetCashProvidedByUsedInInvestingActivities NetCashProvidedByUsedInFinancingActivities PaymentsToAcquirePropertyPlantAndEquipment RightOfUseAssetObtainedInExchangeForFinanceLeaseLiability Depreciation AmortizationOfIntangibleAssets'.split(' '))
+ facts[tag]=usd(annual);
+for(const tag of ['WeightedAverageNumberOfSharesOutstandingBasic','WeightedAverageNumberOfDilutedSharesOutstanding'])
+ facts[tag]={units:{shares:[annual]}};
+const filing={facts:{'us-gaap':facts}};
+assert.equal(microsoftCapital(filing,end),null);
+assert.equal(microsoftCapital(filing,issued.filed).fy,2025);
+facts.Assets.units.USD.push({...issued,form:'10-Q',end:'2025-09-30',filed:'2025-10-31',accn:'b'});
+assert.equal(microsoftCapital(filing,'2025-10-30').annual,true);
+assert.equal(microsoftCapital(filing,'2025-10-31'),null);
