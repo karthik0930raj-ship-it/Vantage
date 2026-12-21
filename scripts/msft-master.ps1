@@ -95,6 +95,72 @@ try{
  Put $d A27 'Forecast control'
  Put $d B27 '=IF(B8=0,"PASS","REVIEW")'
  Put $a A15 'Decision B21 uses the rounded Kaplio benchmark. B23 assumes consumer sales in line with house. Edit to test a different split.'
+ # Market overlay is separate from the original three scenarios.
+ $live=$w.Sheets.Add([Type]::Missing,$w.Sheets.Item($w.Sheets.Count));$live.Name='OpenBB'
+ $base.Copy([Type]::Missing,$live);$overlay=$w.Sheets.Item($w.Sheets.Count);$overlay.Name='Street'
+ $live.Columns.Item(1).ColumnWidth=34;$live.Range('B1:L38').ColumnWidth=17
+ Put $live A1 'OpenBB  /  USD m except EPS'
+ Put $live A2 'Retrieved UTC (Excel serial)'
+ Put $live A3 'Close date'
+ Put $live A4 'FY26 end'
+ foreach($r in 2..4){Put $live "B$r" 0}
+ $live.Range('B2').NumberFormat='yyyy-mm-dd hh:mm';$live.Range('B3:B4').NumberFormat='yyyy-mm-dd'
+ $j=65;foreach($label in 'Issuer','Close','Shares (m)','FY0 EPS','FY1 EPS','FY0 sales','FY1 sales','FY0 P/E','FY1 P/E','FY0 P/S','FY1 P/S','Share date'){
+ Put $live "$([char]$j)6" $label;$j++}
+ $r=7
+ foreach($symbol in 'MSFT','CRM','ORCL','GOOGL','AMZN','ADBE'){
+ Put $live "A$r" $symbol
+ foreach($c in 'B','C','D','E','F','G','L'){Put $live "$c$r" 0}
+ foreach($pair in 'HD','IE','JF','KG'){
+ $num=if($pair[0] -in 'J','K'){"B$r*C$r"}else{"B$r"}
+ $den="$($pair[1])$r"
+ Put $live "$($pair[0])$r" "=IF(AND($num>0,$den>0),$num/$den,`"`")"
+ }
+ $r++
+ }
+ $live.Range('B7:K12').NumberFormat='#,##0.00;[Red](#,##0.00);"-"'
+ $live.Range('L7:L12').NumberFormat='yyyy-mm-dd;[Red]yyyy-mm-dd;"-"'
+ Put $live A13 'Peer median (ex MSFT)'
+ foreach($c in 'H','I','J','K'){Put $live "${c}13" "=IF(COUNT(${c}8:${c}12)>=3,MEDIAN(${c}8:${c}12),`"`")"}
+ Put $live A14 'Implied MSFT from P/E'
+ Put $live H14 '=IF(AND(ISNUMBER(H13),D7>0),H13*D7,"")'
+ Put $live I14 '=IF(AND(ISNUMBER(I13),E7>0),I13*E7,"")'
+ $live.Range('H13:K14').NumberFormat='0.00'
+ Put $live A16 'MSFT FY26 actuals';Put $live B16 'Yahoo';Put $live C16 'SEC';Put $live D16 'Difference'
+ $r=17
+ foreach($label in 'Revenue','Operating income','Net income','Diluted EPS','Assets','Common equity','Cash','Operating cash flow','Investing cash flow','Financing cash flow','PP&E purchases'){
+ Put $live "A$r" $label;Put $live "B$r" 0;Put $live "C$r" 0;Put $live "D$r" "=IF(COUNT(B$r:C$r)=2,B$r-C$r,`"`")";$r++
+ }
+ $live.Range('B17:D27').NumberFormat='#,##0.00'
+ Put $live A29 'Street DCF at Dec 16 anchor'
+ Put $live B29 '=IF(B2>0,Street!B12,"Refresh in app")'
+ Put $live A30 'Base vs refreshed price'
+ Put $live B30 '=IF(B7>0,Base!B12/B7-1,"")'
+ Put $live A31 'Street vs refreshed price'
+ Put $live B31 '=IF(B7>0,B29/B7-1,"")'
+ Put $live A32 'FY27 vs house ($m)'
+ Put $live B32 '=IF(F7>0,F7-Base!I15-Base!J15,"")'
+ $live.Range('B30:B31').NumberFormat='0.00%'
+ Put $live A34 'Refresh in VANTAGE, then export. Zero placeholders for missing peer inputs are excluded. FY0 and FY1 differ by issuer.'
+ Put $live A35 'Street applies FY27 and FY28 sales to Agents, holding Base consumer sales fixed. Dec 16 discount dates and claims remain unchanged.'
+ Put $live A36 'Without a refresh Street mirrors Base. The OpenBB snapshot is separate from the historical Peers and Decision benchmarks.'
+ foreach($r in 1,6,16){Band $live "A${r}:L$r"}
+ foreach($r in 2..8){Put $overlay "B$r" "=Base!B$r"}
+ foreach($r in 15..24){foreach($c in 'B','C','D','E','G','H'){Put $overlay "$c$r" "=Base!$c$r"}}
+ foreach($c in 'B','C','D','E','F','G'){Put $overlay "${c}44" "=Base!${c}44"}
+ foreach($r in 28,29){foreach($c in 'E','F','G','H'){Put $overlay "$c$r" "=Base!$c$r"}}
+ foreach($r in 16..24){Put $overlay "N$r" "=(K$r+L$r)*(1-B6)+F$r-G$r-M$r"}
+ Put $overlay B15 '=IF(OpenBB!B2>0,(OpenBB!F7-J15-76795)/206455-1,Base!B15)'
+ Put $overlay B16 '=IF(OpenBB!B2>0,(OpenBB!G7-J16)/I15-1,Base!B16)'
+ Put $overlay M15 '=(I15+J15-IF(OpenBB!B2>0,OpenBB!C17,331839))*H15'
+ Put $overlay B84 '=IF(OpenBB!B2>0,OpenBB!B7,Base!B84)'
+ Put $overlay B41 '=IF(OpenBB!B2>0,OpenBB!F7,396000)-I15-J15'
+ Put $overlay C1 'Linked to Base and OpenBB. Edit assumptions on Base.'
+ Put $d A29 'OpenBB Street DCF'
+ Put $d B29 '=OpenBB!B29'
+ Put $d A30 'Forward FY1 P/E indication'
+ Put $d B30 '=OpenBB!I14'
+ $d.Range('B29:B30').NumberFormat='0.00'
  $d.Activate();$e.CalculateFullRebuild()
  foreach($r in 3,8,10,11,12,13,14,19){"$r "+$d.Range("B$r").Text+' '+$d.Range("C$r").Text}
  if($d.Range('B8').Value2 -ne 0 -or [math]::Abs($d.Range('B3').Value2-381.54) -gt .005){throw 'Base check failed'}

@@ -1,3 +1,4 @@
+import {marketSnapshot,streetCase} from './msft-market.js';
 import {zip} from './office.js';
 import {statements} from './msft-statements.js';
 import {calculateMicrosoft,formulaSheets} from './msft.js';
@@ -55,6 +56,25 @@ export async function masterBook(cases,merger,bytes){
   sheet(11,deal);
   sheet(1,{B3:base.value,B5:calculateMicrosoft(cases[1]).value,B6:calculateMicrosoft(cases[2]).value,
     B7:base.implied,C10:base.value,B16:deal.B44,B17:deal.B53,B18:deal.B54,B19:deal.B84});
+  const snapshot=marketSnapshot();
+  if(snapshot){
+    const {actuals,peers,date,asOf}=snapshot;
+    const serial=s=>Date.parse(s)/86400000+25569;
+    const live={B2:serial(asOf),B3:serial(date),B4:serial('2026-06-30')};
+    actuals.forEach(([vendor,sec],i)=>{
+      live['B'+(17+i)]=vendor;live['C'+(17+i)]=sec;
+    });
+    peers.forEach((p,i)=>{
+      if(!p.price)return;
+      [p.price,p.shares,...p.eps,...p.sales,serial(p.shareDate)].forEach((v,j)=>{
+        live['BCDEFGL'[j]+(7+i)]=v;
+      });
+    });
+    const street=calculateMicrosoft(streetCase(cases[0],snapshot));
+    live.B29=street.value;
+    sheet(13,live);
+    sheet(14,{B12:street.value});
+  }else sheet(14,{B12:base.value});
   const wb=files.find(f=>f.name==='xl/workbook.xml');
   wb.data=new TextDecoder().decode(wb.data).replace(/<calcPr [^>]*\/>/,'<calcPr calcId="0" fullCalcOnLoad="1" calcMode="auto"/>');
   return zip(files);

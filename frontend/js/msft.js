@@ -1,3 +1,4 @@
+import {marketPanel,refreshMarket} from './msft-market.js';
 import {policies,statements,statementsView} from './msft-statements.js';
 import data from './msft-data.js';
 
@@ -36,7 +37,7 @@ export function calculateMicrosoft(input){
     !(wacc>0 && g>=0 && wacc>g && roic>g && shares>0 && margin>=0 && margin<=1 && tax>=0 && tax<=1) ||
     split.flat().some(v=>v<0)) throw Error('Check rates, shares and quarter weights. WACC and ROIC must exceed terminal growth.');
   const assets=schedule(input);
-  let agents=206455, consumer=47711, sales=331839;
+  let agents=206455, consumer=47711, sales=input.actualRevenue??331839;
   const years=drivers.map(([ag,cg,am,cm,priorDa,capex,wc],i)=>{
     const da=assets.years[i].da;
     if(ag<=-1 || cg<=-1 || am>1 || cm>1 || da<(i?0:12100) || capex<(i?0:44559))
@@ -172,6 +173,7 @@ export function microsoftPanel(open=false){
   <p>FY27 sales $${(sales/1000).toFixed(2)}bn · Consensus less forecast $${((data.street-sales)/1000).toFixed(2)}bn. Agents and Infra explains the gap if consumer estimates match.</p>
   <button class="btn" data-act="msftexcel">Download applied scenarios (.xlsx)</button>
   <button class="btn" data-act="msftmaster">Export master Excel</button>
+  <div id="ms-market">${marketPanel(cases[0],calculateMicrosoft,table)}</div>
   <p id="master-status" role="status">Master workbook uses applied scenarios. Statements follow Base.</p>
   <details ${open?'open':''}><summary>Edit forecast and review cash flows · Three statements</summary>
   <p>Each scenario is independent. Apply edits before switching or exporting. Applied changes are stored in this browser. ${storageNotice} USD millions.</p>
@@ -259,6 +261,13 @@ if(typeof document!=='undefined'){
     document.querySelector('#msft-editor').scrollIntoView({block:'start'});
   });
   document.addEventListener('click',event=>{
+    if(event.target.id==='ms-refresh'){
+      refreshMarket(()=>{
+        const panel=document.querySelector('#ms-market');
+        if(panel)panel.innerHTML=marketPanel(cases[0],calculateMicrosoft,table);
+      });
+      return;
+    }
     const button=event.target.closest('#msft-editor [data-scenario], #msft-editor [data-reset-case]');
     if(!button)return;
     if(button.hasAttribute('data-reset-case'))cases[selected]=structuredClone(defaults[selected]);

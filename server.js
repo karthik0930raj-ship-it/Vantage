@@ -2393,9 +2393,9 @@ function buildIndexResponse(liveMap) {
 const obb=require('./lib/openbb.cjs');
 const obbCache=new Map();
 let obbBusy=false;
-async function openbbImport(symbol){
+async function openbbImport(symbol,refresh=false){
  const cached=obbCache.get(symbol);
- if(cached&&Date.now()-cached.at<900000)return cached.result;
+ if(!refresh&&cached&&Date.now()-cached.at<900000)return cached.result;
  if(obbBusy)return {error:'Another import is running. Try again shortly.'};
  obbBusy=true;
  try{
@@ -2427,12 +2427,12 @@ const server = http.createServer(async (req, res) => {
   };
 
   if(req.method==='GET'&&req.url.startsWith('/api/openbb/')){
-    const symbol=req.url.slice('/api/openbb/'.length);
+    const symbol=req.url.slice('/api/openbb/'.length).replace(/\?refresh=1$/,'');
     if(!/^[A-Z]{1,5}$/.test(symbol)){
       res.writeHead(400,cors);return res.end(JSON.stringify({error:'Use a US stock ticker'}));
     }
     try{
-      const result=await openbbImport(symbol);
+      const result=await openbbImport(symbol,req.url.endsWith('?refresh=1'));
       res.writeHead(result.error?429:200,cors);
       return res.end(JSON.stringify(result));
     }catch{

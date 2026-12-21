@@ -58,6 +58,12 @@ The chart uses a saved Excel sensitivity and trailing vendor financials. Filing 
 
 ## OpenBB live research
 
+**MSFT → DCF → Refresh OpenBB** bypasses the 15-minute application cache. Six issuers load sequentially. The latest successful snapshot persists locally alongside the saved scenarios. Apply forecast edits before exporting. **Export master Excel** embeds the snapshot in **OpenBB** and the linked sensitivity in **Street**. Refresh in the app and export again for new market data. The GitHub template starts without a live snapshot.
+
+The sensitivity requires all 11 FY26 lines to match SEC data, FY26 revenue of $331,839m and matching prior-year revenue in the FY27 estimate. It uses reported revenue for the working capital baseline and adjusts FY27 and FY28 Agents growth to meet consensus while preserving Base consumer sales, asset policy and subsequent growth. It retains December 16 discount dates and claims. This is a later-data sensitivity, not a rebased trade-date valuation. Forecast rollovers require a new underwriting anchor.
+
+The peer median excludes Microsoft and requires three observations per multiple on the same close date. The forward P/E indication applies that median to Microsoft EPS. Check the displayed dates before using a saved snapshot. Retrieval time does not establish estimate vintage. Failed refreshes retain the previous snapshot.
+
 **Financials → Import annual statements** retrieves 11 lines across the income statement, balance sheet and cash flow statement for up to three fiscal years. Each line shows the provider figure, matching SEC amount, difference, status and filing link. This separate research view leaves stored models, assumptions and historical price dates intact.
 
 **Peers → Compare forward multiples** accepts up to six US tickers. It shows current and next fiscal year earnings and revenue estimates, analyst coverage, forward P/E and price/sales. Dates vary by issuer. These are provider fiscal periods, not calendarized next-twelve-month estimates. Use only US-listed companies reporting in USD. Coverage can change near a fiscal year rollover.
