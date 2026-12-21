@@ -1613,7 +1613,7 @@ function checkEdgarDate() {
 const edgarTimestamps = [];
 let edgarQueue = Promise.resolve();
 
-async function fetchEdgar(url) {
+async function fetchEdgar(url,html=false) {
   const ua = getSecUserAgent();
   const v = validateSecUserAgent(ua);
   if (!v.configured) {
@@ -1648,7 +1648,7 @@ async function fetchEdgar(url) {
       err.status = res.status;
       throw err;
     }
-    return res.json();
+    return html?res.text():res.json();
   });
 }
 
@@ -2411,13 +2411,38 @@ async function openbbImport(symbol,refresh=false){
    const now=Date.now();
    const result={symbol,asOf:new Date(now).toISOString(),cik:filing.cik,issuer:filing.entityName,
      warnings:[...raw.errors,filing.error].filter(Boolean),statements:obb.reconcile(raw,filing),forward:obb.forward(raw,now,filing)};
-   if(symbol==='MSFT')result.capital=obb.microsoftCapital(filing,result.forward[0]?.date);
+   if(symbol==='MSFT'){
+     const c=obb.microsoftCapital(filing,result.forward[0]?.date);
+     if(c)try{result.capital=await require('./lib/msft-quarterly.cjs').enrich(c,filing,url=>fetchEdgar(url,true));}
+     catch{result.warnings.push('Microsoft segment or quarter reconciliation failed');}
+   }
    if(!result.warnings.length){
      if(obbCache.size>=50)obbCache.delete(obbCache.keys().next().value);
      obbCache.set(symbol,{at:now,result});
    }
    return result;
  }finally{obbBusy=false;}
+}
+const marketFile=path.join(__dirname,'tmp','msft-market.json');
+async function refreshMicrosoft(){
+ const {normalize}=await import('./js/msft-market.js');
+ const items=[];
+ for(const ticker of ['MSFT','CRM','ORCL','GOOGL','AMZN','ADBE']){
+   const {symbol,capital,asOf,forward,statements}=await openbbImport(ticker,true);
+   items.push({symbol,capital,asOf,forward,statements:ticker==='MSFT'?statements:[]});
+   if(ticker==='MSFT')normalize(items);
+ }
+ const next=normalize(items);
+ if(next.peers.filter(p=>p.price).length<4)throw Error('Insufficient peers');
+ if(fs.existsSync(marketFile)){
+   const old=normalize(JSON.parse(fs.readFileSync(marketFile)));
+   if(old.date>next.date||old.capital.end>next.capital.end)throw Error('Stale refresh');
+ }
+ fs.mkdirSync(path.dirname(marketFile),{recursive:true});
+ const temp=marketFile+'.'+process.pid;
+ fs.writeFileSync(temp,JSON.stringify(items));
+ fs.renameSync(temp,marketFile);
+ console.log('Saved market',next.asOf,next.capital.end);
 }
 const server = http.createServer(async (req, res) => {
   const cors = {
@@ -2427,6 +2452,10 @@ const server = http.createServer(async (req, res) => {
     'Content-Type': 'application/json'
   };
 
+  if(req.method==='GET'&&req.url==='/api/msft-background'){
+    res.writeHead(200,{...cors,'Cache-Control':'no-store'});
+    return res.end(fs.existsSync(marketFile)?fs.readFileSync(marketFile):'null');
+  }
   if(req.method==='GET'&&req.url.startsWith('/api/openbb/')){
     const symbol=req.url.slice('/api/openbb/'.length).replace(/\?refresh=1$/,'');
     if(!/^[A-Z]{1,5}$/.test(symbol)){
@@ -2843,5 +2872,6 @@ const server = http.createServer(async (req, res) => {
   res.writeHead(404, cors); res.end('not found');
 });
 
-server.listen(PORT, () =>
+if(process.argv?.[2]==='--refresh-msft')refreshMicrosoft().catch(e=>{console.error(e.message);process.exitCode=1;});
+else server.listen(PORT, () =>
   console.log(`VANTAGE running → http://localhost:${PORT}  (AI models: [${MODELS.join(', ')}] via NVIDIA NIM)`));

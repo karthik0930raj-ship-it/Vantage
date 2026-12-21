@@ -1,4 +1,4 @@
-import {marketPanel,refreshMarket,marketSnapshot} from './msft-market.js';
+import {marketPanel,refreshMarket,loadBackground} from './msft-market.js';
 import {policies,statements,statementsView} from './msft-statements.js';
 import data from './msft-data.js';
 
@@ -266,23 +266,17 @@ if(typeof document!=='undefined'){
     form.closest('section').outerHTML=microsoftPanel(true);
     document.querySelector('#msft-editor').scrollIntoView({block:'start'});
   });
-  function updateMarket(){
-    return refreshMarket(()=>{
-      const panel=document.querySelector('#ms-market');
-      if(panel)panel.innerHTML=marketPanel(cases[0],calculateMicrosoft,table);
-    });
+  function renderMarket(){
+    const panel=document.querySelector('#ms-market');
+    if(panel)panel.innerHTML=marketPanel(cases[0],calculateMicrosoft,table);
   }
-  let lastAttempt=0;
-  if(typeof window!=='undefined' && window.setInterval)window.setInterval(()=>{
-    const last=marketSnapshot();
-    if(!last||document.hidden||Date.now()-Math.max(lastAttempt,Date.parse(last.asOf))<3600000)return;
-    if(!document.querySelector('#ms-market')?.getClientRects().length)return;
-    lastAttempt=Date.now();
-    updateMarket();
-  },60000);
+  if(typeof window!=='undefined'&&window.setInterval){
+    loadBackground(renderMarket);
+    window.setInterval(()=>loadBackground(renderMarket),60000);
+  }
   document.addEventListener('click',event=>{
     if(event.target.id==='ms-refresh'){
-      updateMarket();
+      refreshMarket(renderMarket);
       return;
     }
     const button=event.target.closest('#msft-editor [data-scenario], #msft-editor [data-reset-case]');
