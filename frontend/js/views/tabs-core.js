@@ -1,3 +1,4 @@
+import {importPanel} from '../openbb.js';
 import { S, baseFor } from '../state.js';
 import { byTicker, UNIVERSE } from '../data.js';
 import { cagr, safeDiv, fM, fS, fP, fX, fN, provTag, getProvTag, mulberry, hsh, clamp } from '../utils.js';
@@ -91,7 +92,8 @@ export function tMarkets(){
   </div>`;
 }
 
-export function tFinancials(){
+export function tFinancials(){return panel('OpenBB · Annual filing reconciliation',importPanel(S.t))+historicalStatements();}
+function historicalStatements(){
   const co=byTicker(S.t);
   return`<div class="grid2">
    ${panel('INCOME STATEMENT (FY−4 → FY0)',`<table class="dt">
@@ -263,7 +265,7 @@ if(typeof document!=='undefined')document.addEventListener('click',event=>{
   if(event.target.id==='ms-peer-export')savePeerBook('MSFT-Peers.xlsx',peerBook(),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 });
 export function tPeers(){
-  return (S.t==='MSFT'?panel('Microsoft • Historical filing comparison',peerView()):'')+discovery();
+  return panel('OpenBB · Forward trading comps',importPanel(S.t,true))+(S.t==='MSFT'?panel('Microsoft • Historical filing comparison',peerView()):'')+discovery();
 }
 function discovery(){
   const co=byTicker(S.t);

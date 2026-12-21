@@ -56,6 +56,31 @@ The chart uses a saved Excel sensitivity and trailing vendor financials. Filing 
 
 **Earnings basis.** Activision LTM net income equals [FY22 $1,513m](https://www.sec.gov/Archives/edgar/data/718877/000162828023004842/atvi-20221231.htm) plus [H1 2023 $1,328m less H1 2022 $675m](https://www.sec.gov/Archives/edgar/data/718877/000162828023026269/atvi-20230630.htm). The cash case is $0.23 below Microsoft's disclosed $9.55 FY23 pro forma EPS. The model assumes straight-line class amortization, a $13m legacy amortization reversal, 21% tax and $400m integration costs. Financing, synergy and cost assumptions are illustrative. Merger rows 74–81 bridge the $0.23 difference through $1,726.31m of net income and share-basis rounding. Microsoft does not disclose enough to allocate that difference among individual drivers.
 
+## OpenBB live research
+
+**Financials → Import annual statements** retrieves 11 lines across the income statement, balance sheet and cash flow statement for up to three fiscal years. Each line shows the provider figure, matching SEC amount, difference, status and filing link. This separate research view leaves stored models, assumptions and historical price dates intact.
+
+**Peers → Compare forward multiples** accepts up to six US tickers. It shows current and next fiscal year earnings and revenue estimates, analyst coverage, forward P/E and price/sales. Dates vary by issuer. These are provider fiscal periods, not calendarized next-twelve-month estimates. Use only US-listed companies reporting in USD. Coverage can change near a fiscal year rollover.
+
+### Local setup
+
+Windows PowerShell, tested with Python 3.13 and Node 24. From the project root run
+
+```powershell
+py -3.13 -m venv tmp/obb
+tmp/obb/Scripts/python -m pip install -r requirements-openbb.txt
+npm start
+```
+
+On Linux or macOS use python3 -m venv tmp/obb and tmp/obb/bin/python for pip. Alternatively set OPENBB_PYTHON to the interpreter path. Configure SEC_USER_AGENT in the local .env with your actual organization and email in parentheses. Restart Node after environment changes. Keep .env private. The integration uses the [OpenBB Yahoo Finance provider](https://pypi.org/project/openbb-yfinance/) and [SEC Company Facts](https://www.sec.gov/search-filings/edgar-application-programming-interfaces). No paid key is needed. Provider terms and availability apply. The other models work without Python.
+
+### Verification and limitations
+
+- GET /api/openbb/MSFT runs a local Python worker and independently queries SEC data. One import runs at a time. Successful results cache for 15 minutes. Missing provider values stay unavailable.
+- The comparison uses the most recently filed matching 10-K or amendment, US GAAP tags and 350–380 day flows or closing balances. It compares absolute PP&E purchases and tolerates one dollar or half a cent of EPS difference. Differences require review. This is a current restated view, unsuitable for point-in-time backtests.
+- Forward P/E requires a close within seven days and positive USD earnings consensus with coverage. P/S uses positive USD sales consensus and recent SEC common shares filed by the trade date. Price history uses split-adjusted closes. Analyst estimates may use adjusted earnings. The timestamp indicates retrieval, not the latest analyst revision.
+- December 21, 2026 live check matched 33 of 33 Microsoft annual observations for FY24–26. The six-name peer screen withheld Alphabet P/S without a recent eligible share fact and Adobe current-year P/E without qualifying EPS. Historical valuation workbooks remain dated December 16.
+
 ## Earlier Microsoft models and review history
 
 The [default DCF](reports/MSFT-recast-DCF.xlsx) gives $381.11 per share. [Default assumptions and review items](reports/MSFT-EDITABLE-REVIEW.md)

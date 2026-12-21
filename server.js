@@ -1622,7 +1622,7 @@ async function fetchEdgar(url) {
     throw err;
   }
 
-  return edgarQueue = edgarQueue.then(async () => {
+  return edgarQueue = edgarQueue.catch(()=>{}).then(async () => {
     const now = Date.now();
     while (edgarTimestamps.length > 0 && (now - edgarTimestamps[0] >= 1000)) {
       edgarTimestamps.shift();
@@ -2390,6 +2390,34 @@ function buildIndexResponse(liveMap) {
   return { indices: tiles, asOf: new Date().toISOString() };
 }
 
+const obb=require('./lib/openbb.cjs');
+const obbCache=new Map();
+let obbBusy=false;
+async function openbbImport(symbol){
+ const cached=obbCache.get(symbol);
+ if(cached&&Date.now()-cached.at<900000)return cached.result;
+ if(obbBusy)return {error:'Another import is running. Try again shortly.'};
+ obbBusy=true;
+ try{
+   const [raw,filing]=await Promise.all([obb.worker(symbol),(async()=>{
+     try{
+       const match=(await getTickerCikMap()).get(symbol);
+       if(!match)return {error:'Ticker not found in SEC index'};
+       const data=await fetchEdgar('https://data.sec.gov/api/xbrl/companyfacts/CIK'+match.cik+'.json');
+       if(Number(data.cik)!==Number(match.cik))throw Error('CIK mismatch');
+       return data;
+     }catch(e){return {error:e.message==='EDGAR_NOT_CONFIGURED'?'Configure SEC_USER_AGENT in .env':'SEC facts unavailable'};}
+   })()]);
+   const now=Date.now();
+   const result={symbol,asOf:new Date(now).toISOString(),cik:filing.cik,issuer:filing.entityName,
+     warnings:[...raw.errors,filing.error].filter(Boolean),statements:obb.reconcile(raw,filing),forward:obb.forward(raw,now,filing)};
+   if(!result.warnings.length){
+     if(obbCache.size>=50)obbCache.delete(obbCache.keys().next().value);
+     obbCache.set(symbol,{at:now,result});
+   }
+   return result;
+ }finally{obbBusy=false;}
+}
 const server = http.createServer(async (req, res) => {
   const cors = {
     'Access-Control-Allow-Origin': '*',
@@ -2398,6 +2426,19 @@ const server = http.createServer(async (req, res) => {
     'Content-Type': 'application/json'
   };
 
+  if(req.method==='GET'&&req.url.startsWith('/api/openbb/')){
+    const symbol=req.url.slice('/api/openbb/'.length);
+    if(!/^[A-Z]{1,5}$/.test(symbol)){
+      res.writeHead(400,cors);return res.end(JSON.stringify({error:'Use a US stock ticker'}));
+    }
+    try{
+      const result=await openbbImport(symbol);
+      res.writeHead(result.error?429:200,cors);
+      return res.end(JSON.stringify(result));
+    }catch{
+      res.writeHead(502,cors);return res.end(JSON.stringify({error:'Import failed'}));
+    }
+  }
   if (req.method === 'OPTIONS') {
     res.writeHead(204, cors);
     return res.end();
