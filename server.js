@@ -2454,22 +2454,23 @@ const server = http.createServer(async (req, res) => {
     'Content-Type': 'application/json'
   };
 
-  if(req.url==='/api/msft-scenarios'){
+  if(['/api/msft-scenarios','/api/msft-history'].includes(req.url)){
     const host=req.headers.host;
     const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
     if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||
        !/^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host)||req.headers['x-vantage-sync']!=='1'||
        (req.headers.origin&&req.headers.origin!=='http://'+host)||!['GET','POST'].includes(req.method))return send(403,{});
     try{
-      const {syncBook}=await import('./lib/msft-sync.mjs');
+      const {auditSync,history}=await import('./lib/msft-history.mjs');
+      if(req.url==='/api/msft-history')return send(200,history(__dirname));
       let edit;
       if(req.method==='POST'){
         let body='';
         for await(const chunk of req){body+=chunk;if(body.length>32768)return send(413,{});}
         edit=JSON.parse(body);
-        if(!edit?.version||!edit.values)return send(400,{});
+        if(!edit?.version||(!edit.values&&!edit.restore))return send(400,{});
       }
-      const state=await syncBook(__dirname,edit);
+      const state=await auditSync(__dirname,edit);
       return send(state.conflict?409:200,state);
     }catch{return send(422,{error:'Workbook unavailable or invalid inputs'});}
   }

@@ -54,7 +54,11 @@ function Read-Inputs {
  return $map
 }
 $values=Read-Inputs
+$control=$null
+try{$control=$book.Worksheets.Item('Versions').Range('B5')}catch{}
+$command=if($control){[string]$control.Value2}else{''}
 if($request.patch){
+ if($request.command -and $command -ne $request.command){throw 'Changed restore request'}
  foreach($key in $request.keys){
    if([math]::Abs($values[$key]-[double]$request.expected.$key) -gt 1e-14*[math]::Max(1,[math]::Abs($values[$key]))){throw 'Changed since read'}
  }
@@ -67,4 +71,5 @@ if($request.patch){
  }
  $values=Read-Inputs
 }
-$values | ConvertTo-Json -Compress
+if($request.command -and $control.Value2 -eq $request.command){$control.ClearContents() | Out-Null}
+@{values=$values;command=$command} | ConvertTo-Json -Compress

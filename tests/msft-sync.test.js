@@ -1,3 +1,4 @@
+import {auditSync,history} from '../lib/msft-history.mjs';
 import {mergeInputs} from '../js/msft-sync.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -25,6 +26,18 @@ try{
  await assert.rejects(syncBook(dir,{version:state.version,values:{...state.values,'Base!B2':0}}));
  assert.equal((await syncBook(dir)).version,state.version);
  assert.deepEqual(fs.readFileSync(path.join(dir,'tmp/msft-before-sync.xlsx')),fs.readFileSync('reports/MSFT-Rolling.xlsx'));
+ const v1=await auditSync(dir);
+ const v2=await auditSync(dir,{...v1,values:{...v1.values,'Base!G16':199000}});
+ assert.equal(v2.head,2);
+ assert.equal((await auditSync(dir,{...v1,restore:1})).conflict,true);
+ const v3=await auditSync(dir,{...v2,restore:1});
+ assert.deepEqual(v3.values,v1.values);
+ assert.equal(v3.head,3);
+ assert.equal((await auditSync(dir)).head,3);
+ const log=history(dir);
+ assert.equal(log[2].restore,1);
+ assert.deepEqual(log[2].changes,[{key:'Base!G16',before:199000,after:v1.values['Base!G16']}]);
+ console.log('PASS history snapshots, stale restore, comparison and rollback');
  console.log('PASS Microsoft sync, lock, stale version, validation and competing saves');
 }finally{fs.rmSync(dir,{recursive:true,force:true});}
 

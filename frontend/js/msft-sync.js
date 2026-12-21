@@ -49,6 +49,7 @@ export function connectScenarios({cases,baseline,hasSaved,save,render,calculate}
      const res=await fetch(url,{cache:'no-store',headers});
      if(!res.ok)throw Error();
      let state=await res.json();
+     if(state.invalidCommand)return show('Stale Excel restore. Clear Versions B5 and review the latest version.');
      if(state.locked)return show('Excel session unavailable. Changes retained for retry.');
      if(dirty())return show('Unapplied edits. Apply them before syncing.');
      const values=local(),excel=state.values;
@@ -65,7 +66,7 @@ export function connectScenarios({cases,baseline,hasSaved,save,render,calculate}
        });
      }catch{return show('Combined inputs fail model checks. Review rates, lives and quarter weights. Both copies retained.');}
      if(differences(excel,workbook).length){
-       const reply=await fetch(url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({version:state.version,live:!!state.live,values:workbook})});
+       const reply=await fetch(url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({version:state.version,head:state.head,live:!!state.live,values:workbook})});
        if(reply.status===409)return show('Workbook changed. Checking again.');
        if(!reply.ok)throw Error();
        state=await reply.json();
@@ -83,6 +84,71 @@ export function connectScenarios({cases,baseline,hasSaved,save,render,calculate}
    }catch{show('Sync paused. Check the local server, workbook and numeric inputs. Browser edits retained.');}
    finally{busy=false;}
  }
+ async function versions(panel){
+   const box=panel.querySelector('div');
+   box.textContent='Loading version history…';
+   try{
+     const response=await fetch('/api/msft-history',{headers,cache:'no-store'});
+     if(!response.ok)throw Error();
+     const rows=await response.json(),head=rows.at(-1);
+     if(!head){box.textContent='Waiting for the first successful sync.';return;}
+     box.replaceChildren();
+     const add=(tag,text,parent=box)=>{
+       const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
+     };
+     const select=(label,index)=>{
+       const el=add('select','',add('label',label+' '));
+       for(const row of [...rows].reverse()){
+         const option=add('option','v'+row.id+' · '+row.time.slice(0,19).replace('T',' ')+' UTC · '+row.source+(row.restore?' v'+row.restore:'')+' · '+row.changes.length+' changes',el);
+         option.value=row.id;
+       }
+       el.value=index;el.onchange=compare;return el;
+     };
+     const from=select('Compare',Math.max(1,head.id-1)),to=select('With',head.id);
+     const result=add('div','');
+     function compare(){
+       const a=rows[from.value-1],b=rows[to.value-1];
+       result.replaceChildren();
+       const keys=differences(a.values,b.values);
+       add('p',keys.length+' differing inputs · USD millions, rates as decimals and lives in years.',result);
+       const table=add('table','',result),tr=add('tr','',table);
+       for(const text of ['Cell','v'+a.id,'v'+b.id,'Change'])add('th',text,tr);
+       for(const key of keys){
+         const row=add('tr','',table);
+         for(const v of [key,a.values[key],b.values[key],Number((b.values[key]-a.values[key]).toPrecision(10))])add('td',v,row);
+       }
+       if(a.id===head.id||!differences(a.values,head.values).length)return;
+       const button=add('button','Restore v'+a.id+' over v'+head.id,result);
+       button.className='btn';
+       button.disabled=b.id!==head.id;
+       if(button.disabled)add('p','Select the latest version on the right to review before restoring.',result);
+       button.onclick=async()=>{
+         if(busy||dirty()||differences(local(),head.values).length){
+           add('p','Finish syncing edits and reopen history before restoring.',result);return;
+         }
+         if(!window.confirm('Restore all scenario inputs from v'+a.id+' as a new version?'))return;
+         busy=true;button.disabled=true;
+         try{
+           const reply=await fetch(url,{method:'POST',headers:{...headers,'Content-Type':'application/json'},body:JSON.stringify({restore:a.id,head:head.id,version:head.version,live:!!baseline?.live})});
+           if(!reply.ok)throw Error();
+           const next=await reply.json();
+           if(next.locked||next.invalidCommand||next.head<=head.id)throw Error();
+           if(!dirty()&&!differences(local(),head.values).length){
+             cases.splice(0,3,...applyInputs(cases,next.values));
+             baseline={version:next.version,values:next.values,live:!!next.live};
+             save(baseline);render();
+             show('Restored v'+a.id+' as v'+next.head+(next.live?'. Save in Excel to keep changes.':'.'));
+           }else show('Restored in Excel. Review pending edits.');
+         }catch{add('p','Restore unavailable. Reopen history and check the latest version.',result);}
+         finally{busy=false;}
+       };
+     }
+     compare();
+   }catch{box.textContent='Version history unavailable.';}
+ }
+ document.addEventListener('toggle',e=>{
+   if(e.target.id==='ms-versions'&&e.target.open)versions(e.target);
+ },true);
  window.setInterval(tick,5000);
  tick();
  return {tick,status:()=>message};

@@ -181,6 +181,7 @@ export function microsoftPanel(open=false){
   <button class="btn" data-act="msftexcel">Download applied scenarios (.xlsx)</button>
   <button class="btn" data-act="msftmaster">Export master Excel</button>
   <div id="ms-sync" role="status">${sync?.status()??""}</div>
+  <details id="ms-versions"><summary>Scenario history · compare and restore</summary><div></div></details>
   <div id="ms-market">${marketPanel(cases[0],calculateMicrosoft,table)}</div>
   <p id="master-status" role="status">Master workbook uses applied scenarios. Statements follow Base.</p>
   <details ${open?'open':''}><summary>Edit forecast and review cash flows · Three statements</summary>

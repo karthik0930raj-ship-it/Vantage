@@ -53,6 +53,13 @@ try {
    foreach($name in $names){$book.Worksheets.Item($name).Range($address).Formula="=IF(MarketFeed!A$line=""$field"",$expr,NA())"}
  }
  $book.Worksheets.Item('OpenBB').Range('B32').Formula='=F7-Rebased!B50'
+ . "$PSScriptRoot/msft-history.ps1"
+ $history=Join-Path (Get-Location) '.vantage/microsoft/versions.csv'
+ if(!(Test-Path $history)){
+   New-Item -ItemType Directory -Force (Split-Path $history) | Out-Null
+   node --input-type=module -e "import {assumptions} from './js/msft-inputs.js';import {appliedCases} from './js/msft.js';import fs from 'node:fs';fs.writeFileSync('.vantage/microsoft/versions.csv',['Version','UTC','Source','Changes','Restored from',...Object.keys(assumptions(appliedCases()))].join(','),{flag:'wx'})"
+ }
+ Add-ScenarioHistory $book $history
  $book.Worksheets.Item('Decision').Activate()
  $excel.Calculation=-4105
  $excel.CalculateFullRebuild()
