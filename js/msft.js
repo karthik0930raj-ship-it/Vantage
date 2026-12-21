@@ -1,3 +1,4 @@
+import {connectScenarios} from './msft-sync.js';
 import {marketPanel,refreshMarket,loadBackground} from './msft-market.js';
 import {policies,statements,statementsView} from './msft-statements.js';
 import data from './msft-data.js';
@@ -179,6 +180,7 @@ export function microsoftPanel(open=false){
   <p>FY27 sales $${(sales/1000).toFixed(2)}bn · Consensus less forecast $${((data.street-sales)/1000).toFixed(2)}bn. Agents and Infra explains the gap if consumer estimates match.</p>
   <button class="btn" data-act="msftexcel">Download applied scenarios (.xlsx)</button>
   <button class="btn" data-act="msftmaster">Export master Excel</button>
+  <div id="ms-sync" role="status">${sync?.status()??""}</div>
   <div id="ms-market">${marketPanel(cases[0],calculateMicrosoft,table)}</div>
   <p id="master-status" role="status">Master workbook uses applied scenarios. Statements follow Base.</p>
   <details ${open?'open':''}><summary>Edit forecast and review cash flows · Three statements</summary>
@@ -208,10 +210,20 @@ export function microsoftPanel(open=false){
   <p class="note">The general workspace below uses separate assumptions and ratings.</p></div></section>`;
 }
 const storageKey='vantage.msft.2026-12-16.assets.v1';
-let storageNotice='';
+let storageNotice='',sync,baseline,hasSaved=false,lastStored;
 function persist(){
   try{
-    localStorage.setItem(storageKey,JSON.stringify({cases,selected}));
+    hasSaved=true;
+    const current=localStorage.getItem(storageKey);
+    const payload=JSON.stringify({cases,selected,baseline});
+    if(current!==lastStored&&current!==null){
+      sessionStorage.setItem(storageKey+'.pending',payload);
+      storageNotice='Another tab saved edits. This draft is retained in this tab.';
+      return;
+    }
+    localStorage.setItem(storageKey,payload);
+    lastStored=payload;
+    sessionStorage.removeItem(storageKey+'.pending');
     storageNotice='Saved on this browser.';
   }catch{
     storageNotice='Browser storage unavailable. Export to keep edits.';
@@ -219,7 +231,8 @@ function persist(){
 }
 if(typeof document!=='undefined'){
   try{
-    const saved=JSON.parse(localStorage.getItem(storageKey));
+    lastStored=localStorage.getItem(storageKey);
+    const saved=JSON.parse(sessionStorage.getItem(storageKey+'.pending')||lastStored);
     if(saved){
       if(!Number.isInteger(saved.selected)||!defaults[saved.selected]||saved.cases.length!==3)throw Error();
       const restored=structuredClone(defaults);
@@ -243,6 +256,8 @@ if(typeof document!=='undefined'){
       });
       cases.splice(0,3,...restored);
       selected=saved.selected;
+      hasSaved=true;
+      baseline=saved.baseline;
       storageNotice='Saved scenarios restored.';
     }
   }catch{storageNotice='Could not restore saved inputs. Showing defaults.';}
@@ -264,6 +279,7 @@ if(typeof document!=='undefined'){
     cases[selected]=draft;
     persist();
     form.closest('section').outerHTML=microsoftPanel(true);
+    sync?.tick();
     document.querySelector('#msft-editor').scrollIntoView({block:'start'});
   });
   function renderMarket(){
@@ -271,6 +287,10 @@ if(typeof document!=='undefined'){
     if(panel)panel.innerHTML=marketPanel(cases[0],calculateMicrosoft,table);
   }
   if(typeof window!=='undefined'&&window.setInterval){
+    sync=connectScenarios({cases,baseline,hasSaved:()=>hasSaved,save(next){baseline=next;persist();},render(){
+      const section=document.getElementById('msft-editor');
+      if(section)section.outerHTML=microsoftPanel(!!section.querySelector('#msft-form')?.closest('details')?.open);
+    }});
     loadBackground(renderMarket);
     window.setInterval(()=>loadBackground(renderMarket),60000);
   }
@@ -285,5 +305,6 @@ if(typeof document!=='undefined'){
     else selected=Number(button.dataset.scenario);
     persist();
     button.closest('section').outerHTML=microsoftPanel(true);
+    sync?.tick();
   });
 }

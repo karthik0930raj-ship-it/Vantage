@@ -7,8 +7,8 @@ try{
  $w=$e.Workbooks.Open((Resolve-Path MSFT-Live.xlsx).Path,0,$true)
  $q=$w.Sheets.Item('MarketFeed').QueryTables.Item(1)
  if(!$q.RefreshOnFileOpen -or $q.RefreshPeriod -ne 5){throw 'Refresh configuration mismatch'}
- foreach($capex in 180000,190000){
-  $w.Sheets.Item('Base').Range('G16').Value2=[double]$capex
+ foreach($capex in "saved",180000,190000){
+  if($capex -ne 'saved'){$w.Sheets.Item('Base').Range('G16').Value2=[double]$capex}
   $w.RefreshAll()
   $e.CalculateFullRebuild()
   $data=@{}

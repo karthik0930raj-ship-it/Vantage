@@ -25,7 +25,7 @@ export function marketCells(snapshot){
 }
 
 // The local template is the desktop Excel build, with ordinary (non-ZIP64) entries.
-async function unpack(bytes){
+export async function unpack(bytes){
   const view=new DataView(bytes.buffer),decoder=new TextDecoder(),files=[];
   const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true);
   const end=bytes.length-22;

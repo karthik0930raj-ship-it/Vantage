@@ -1,11 +1,14 @@
+import {syncBook} from '../lib/msft-sync.mjs';
+import {applyInputs} from '../js/msft-inputs.js';
 import fs from 'node:fs';
 import {normalize} from '../js/msft-market.js';
 import {appliedCases,calculateMicrosoft} from '../js/msft.js';
 import {rolling} from '../js/msft-roll.js';
 const snap=normalize(JSON.parse(fs.readFileSync('tmp/msft-market.json')));
-for(const capex of [180000,190000]){
- const base=appliedCases()[0];
- base.assets[1]=5;base.drivers[1][5]=capex;
+const saved=await syncBook('.');
+const base=applyInputs(appliedCases(),saved.values)[0];
+for(const capex of ['saved',180000,190000]){
+ if(capex!=='saved')base.drivers[1][5]=capex;
  const expected=[];
  for(const street of [true,false]){
   const model=rolling(base,calculateMicrosoft(base),snap,street);
