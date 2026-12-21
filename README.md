@@ -2,7 +2,11 @@
 
 [Editable Microsoft master workbook](reports/MSFT-Master.xlsx) · [Microsoft investment banking pitchbook • 17 slides](reports/MSFT-Pitchbook.pdf) · [Filing checks and EPS bridge](reports/MSFT-AUDIT.md)
 
-## Investment decisions · December 16, 2026
+## Investment decisions
+
+**Microsoft update · December 18 close.** The [rolling master workbook](reports/MSFT-Rolling.xlsx) values Microsoft at $387.68 per share under the house forecast and $434.76 using two years of consensus sales. Both fall below the $452.15 close, by 14.3% and 3.8% respectively. Start with **Rebased!B12** and **Street!B12**. Rows 57–60 show how the segment mix changes earnings. Estimates were retrieved on December 21, so this comparison uses information available after the close.
+
+**December 16 case studies** · The pitchbook and interview cases use the earlier valuation date. The rolling workbook also changes cash flow timing and the treatment of the unreported quarters. Keep each valuation paired with its own reference price.
 
 | Case | Decision | Editable Excel model |
 |---|---|---|
@@ -12,6 +16,8 @@
 [Read the two 60-second pitches, investment cases and verification record](reports/INTERVIEW-CASES.md)
 
 The workbooks open directly in Excel. Microsoft uses $180bn FY2028 capex and a five-year equipment life. WD-40 assumes 9% capex, −3% annual downside growth, a 20% base IRR hurdle, 1.00× downside equity recovery and $10m retained cash at exit. The one-turn stress haircut reduces exit EV to zero at the bid ceiling.
+
+[Run locally](#run) · [OpenBB and Excel setup](#openbb-live-research) · [Approval workflow](#microsoft-review-and-approval)
 
 ## Microsoft master workbook
 
@@ -170,13 +176,13 @@ documented review workflow. It is a software project, not investment advice — 
 Node.js 22.7 or later (tested on Node 24).
 
 ```sh
-node server.js
+npm ci
+npm start
 ```
 
 Open http://localhost:3000. `PORT` selects another port. Provider credentials belong in the
 root `.env` or environment variables; see `.env.example`. Financial tools run without an AI
-key; the optional AI endpoint returns unavailable when none is configured. No required npm
-dependencies. The root `index.html`, `js/`, `css/`, and `server.js` are canonical;
+key; the optional AI endpoint returns unavailable when none is configured. The AWS SDK dependencies support optional archive verification and the test suite. The root `index.html`, `js/`, `css/`, and `server.js` are canonical;
 `backend/server.js` forwards to the root server. After editing client files, run
 `node scripts/sync-frontend.cjs` to update the standalone frontend mirror; tests detect drift.
 

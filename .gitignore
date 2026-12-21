@@ -31,3 +31,10 @@ build/
 .mimosa/
 /MSFT-Live.xlsx
 /.vantage/
+
+# Generated captures and intermediate WD-40 exports. Published cases stay tracked.
+/snapshots/*/
+/reports/WD40-equity-floor.xlsx
+/reports/WD40-protected.xlsx
+/reports/WD40-repayment.xlsx
+/reports/WD40-sensitivity.xlsx
