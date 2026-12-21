@@ -15,5 +15,9 @@
     "capture:research": "node scripts/capture-research.cjs --live",
     "test:ui": "node tests/ui.test.cjs && node tests/explorer-ui.test.cjs && node tests/remediation-ui.test.cjs && node tests/major-review-ui.test.cjs && node tests/linked-controls-ui.test.cjs",
     "test:coverage": "node scripts/test-coverage.cjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1194.0",
+    "@aws-sdk/client-sts": "3.1194.0"
   }
 }
