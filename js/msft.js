@@ -173,7 +173,7 @@ export function microsoftPanel(open=false){
   const input=cases[selected];
   const r=calculateMicrosoft(input);
   const sales=r.years[0][0]+r.years[0][1];
-  return `<section class="panel" id="msft-editor"><div class="hd">Microsoft · ${data.trade} · Review pending</div>
+  return `<section class="panel" id="msft-editor"><div class="hd">Microsoft · ${data.trade} · Scenario review</div>
   <div class="bd"><h3>${names[selected]} · ${price(r.value)} per share · ${(100*(r.value/data.quote-1)).toFixed(2)}% vs ${price(data.quote)}</h3>
   <p>${cases.map((c,i)=>names[i]+' '+price(calculateMicrosoft(c).value)).join(' · ')} · Terminal PV / EV ${r.ev?(100*r.pv/r.ev).toFixed(1)+'%':'unavailable'}</p>
   <p>At the reference close, implied terminal EBIT margin is ${Number.isFinite(r.implied)?(100*r.implied).toFixed(2)+"%":"unavailable"} versus ${(100*input.assumptions[3]).toFixed(2)}% modeled, holding all other inputs fixed.</p>
@@ -181,6 +181,7 @@ export function microsoftPanel(open=false){
   <button class="btn" data-act="msftexcel">Download applied scenarios (.xlsx)</button>
   <button class="btn" data-act="msftmaster">Export master Excel</button>
   <div id="ms-sync" role="status">${sync?.status()??""}</div>
+  <details id="ms-review"><summary>Review and approval · <span id="ms-review-status">Checking record</span></summary><div></div></details>
   <details id="ms-versions"><summary>Scenario history · compare and restore</summary><div></div></details>
   <div id="ms-market">${marketPanel(cases[0],calculateMicrosoft,table)}</div>
   <p id="master-status" role="status">Master workbook uses applied scenarios. Statements follow Base.</p>

@@ -2454,7 +2454,7 @@ const server = http.createServer(async (req, res) => {
     'Content-Type': 'application/json'
   };
 
-  if(['/api/msft-scenarios','/api/msft-history'].includes(req.url)){
+  if(['/api/msft-scenarios','/api/msft-history','/api/msft-review'].includes(req.url)){
     const host=req.headers.host;
     const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
     if(!['127.0.0.1','::1','::ffff:127.0.0.1'].includes(req.socket.remoteAddress)||
@@ -2463,12 +2463,17 @@ const server = http.createServer(async (req, res) => {
     try{
       const {auditSync,history}=await import('./lib/msft-history.mjs');
       if(req.url==='/api/msft-history')return send(200,history(__dirname));
+      if(req.url==='/api/msft-review'&&req.method==='GET'){
+        const {ledger}=await import('./lib/msft-review.mjs');
+        return send(200,ledger(__dirname,history(__dirname)).events);
+      }
       let edit;
       if(req.method==='POST'){
         let body='';
         for await(const chunk of req){body+=chunk;if(body.length>32768)return send(413,{});}
         edit=JSON.parse(body);
-        if(!edit?.version||(!edit.values&&!edit.restore))return send(400,{});
+        edit.review=req.url==='/api/msft-review';
+        if(!edit?.version||(!edit.review&&!edit.values&&!edit.restore))return send(400,{});
       }
       const state=await auditSync(__dirname,edit);
       return send(state.conflict?409:200,state);

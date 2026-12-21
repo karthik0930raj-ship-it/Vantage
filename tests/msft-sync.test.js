@@ -6,6 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 import {syncBook} from '../lib/msft-sync.mjs';
 const dir=fs.mkdtempSync(path.join(os.tmpdir(),'vantage-sync-'));
+process.env.USERPROFILE=process.env.HOME=dir;
+delete process.env.VANTAGE_WORM_BUCKET;
 const book=path.join(dir,'MSFT-Live.xlsx'),lock=path.join(dir,'~$MSFT-Live.xlsx');
 try{
  fs.copyFileSync('reports/MSFT-Rolling.xlsx',book);

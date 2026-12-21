@@ -68,7 +68,24 @@ The 313 shared inputs cover Base, Downside, Upside and Statements financing. Kee
 
 **Scenario history.** Keep VANTAGE running in a browser. Under MSFT → DCF → Scenario history, compare any two versions. Select the current version on the right to restore the left one. In the connected workbook use Data → Refresh All, then enter version numbers in Versions B2 and B3. Filter column D to Changed. To restore B2, type the instruction shown in C5 into B5 and press Enter. Wait for B5 to clear, save in Excel and refresh. VersionData lists UTC timestamps, source, change counts, restore references and every input. A stale request is rejected. Clear B5 and compare again.
 
-The local log starts at installation and records distinct validated workbook states observed by sync. Multiple edits between polls can share a version. Unapplied drafts, unsynced conflicts, market data and merger inputs are excluded. Restore uses current market data. The source identifies the application, not an authenticated person. Back up .vantage/microsoft alongside the workbook. These files are private to this installation and can be modified locally.
+The local log starts at installation and records distinct validated workbook states observed by sync. Multiple edits between polls can share a version. Unapplied drafts, unsynced conflicts, market data and merger inputs are excluded. Restore uses current market data. Drafts identify the source application. Submission and decision events record the authenticated local account. Back up .vantage/microsoft alongside the workbook. These files are private to this installation and can be modified locally.
+
+### Microsoft review and approval
+
+Start the updated server on port 3195, or set Approvals B5 to its local URL. The operator provisions separate accounts in a private terminal, once per person. Replace the example names with the actual account names. Each command displays a random credential once. Deliver it privately to its owner and keep it out of spreadsheets, Git and chat.
+
+```powershell
+node scripts/msft-account.mjs analyst.name preparer
+node scripts/msft-account.mjs reviewer.name reviewer
+```
+
+Open MSFT → DCF → Review and approval, or use Approvals A6 in the connected workbook. Review the assumptions and version history. Enter your own account, credential and reason for each action. A preparer submits a Draft. A different reviewer approves or requests changes. The preparer can resubmit after addressing comments. Any new scenario version or restore starts in Draft. Approval applies only to the 313 synced inputs. Market data, forecasts calculated from those inputs and deal terms require separate review.
+
+Excel reads the decision log every minute while open. Use Data → Refresh All after changes. The cached status checks the current inputs against VersionData. Confirm the verified status in VANTAGE before use. Excel cells cannot grant approval. Open the review panel again if another user changes the decision.
+
+**Trust boundary.** Existing history is sealed on first import with unknown historical authors. HMAC-linked events bind snapshots, UTC times, actors and reasons. A separate key and latest digest under the server user's home directory (`.vantage-review`) detect modified or missing entries. Restrict access to this directory and back it up securely. Credential hashes are stored there per workspace. Remove the relevant user account file to revoke access. The server operator controls account provisioning and the key. Local administrators can replace both stores. This is a local review control with no independent identity proofing.
+
+**Optional immutable retention.** Use a separately administered S3 Object Lock bucket with versioning, restricted AWS CLI access and an approved retention period. Set `VANTAGE_WORM_BUCKET` and `VANTAGE_WORM_DAYS` in the terminal and server environment. For an existing log, stop the server, run `node scripts/msft-account.mjs --enable-archive` from that terminal, then restart with the same settings. This sends the full history and subsequent scenario snapshots and notes to that bucket. Compliance retention cannot be shortened during the selected period. Enable only with authorization. The server checks object version, SHA-256 checksum, compliance mode and retention before committing decisions. Archive failures block decisions. Preserve the independent bucket and local backups. Recovery and reconciliation after storage failures require operator review.
 
 **Background refresh on Windows.** With OpenBB and SEC access configured, run `./scripts/install-msft-refresh.ps1` once in PowerShell. Task Scheduler runs `node server.js --refresh-msft` hourly while signed in, including when the app and browser are closed. The PC needs to be online. Check `Get-ScheduledTaskInfo 'VANTAGE Microsoft OpenBB'` for status or use `Unregister-ScheduledTask 'VANTAGE Microsoft OpenBB'` to remove it. The worker replaces tmp/msft-market.json only after validation. Reopen VANTAGE or wait up to one minute for the local snapshot. Browser scenarios remain local. The worker also publishes the validated Excel feed to `tmp/msft-excel.csv`.
 

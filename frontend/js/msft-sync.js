@@ -1,3 +1,4 @@
+import {reviewPanel} from './msft-review.js';
 import {assumptions,applyInputs,differences} from './msft-inputs.js';
 import {statements} from './msft-statements.js';
 
@@ -49,6 +50,7 @@ export function connectScenarios({cases,baseline,hasSaved,save,render,calculate}
      const res=await fetch(url,{cache:'no-store',headers});
      if(!res.ok)throw Error();
      let state=await res.json();
+     reviewStatus(state);
      if(state.invalidCommand)return show('Stale Excel restore. Clear Versions B5 and review the latest version.');
      if(state.locked)return show('Excel session unavailable. Changes retained for retry.');
      if(dirty())return show('Unapplied edits. Apply them before syncing.');
@@ -79,11 +81,17 @@ export function connectScenarios({cases,baseline,hasSaved,save,render,calculate}
        baseline={version:state.version,values:common,live:!!state.live};
        save(baseline);
      }
+     reviewStatus(state);
      if(conflicts.length)return show('Choose a value for each differing cell. Other edits have synced.',conflicts,browser,workbook);
      show(state.live?'Synced with open Excel. Save in Excel to keep changes.':'Synced with MSFT-Live.xlsx');
-   }catch{show('Sync paused. Check the local server, workbook and numeric inputs. Browser edits retained.');}
+    }catch{reviewStatus(null);show('Sync paused. Check the local server, workbook and numeric inputs. Browser edits retained.');}
    finally{busy=false;}
  }
+ function reviewStatus(state){
+   const el=document.getElementById('ms-review-status');
+   if(el)el.textContent=state?.review&&!dirty()&&!differences(local(),state.values).length?'v'+state.head+' · '+state.review.status+' · '+state.review.actor:'Unverified or pending edits';
+ }
+ document.addEventListener('input',e=>{if(e.target.closest('#msft-form'))reviewStatus(null);});
  async function versions(panel){
    const box=panel.querySelector('div');
    box.textContent='Loading version history…';
@@ -147,8 +155,21 @@ export function connectScenarios({cases,baseline,hasSaved,save,render,calculate}
    }catch{box.textContent='Version history unavailable.';}
  }
  document.addEventListener('toggle',e=>{
+   if(e.target.id==='ms-review'&&e.target.open)reviewPanel(e.target,local,dirty,reviewStatus);
    if(e.target.id==='ms-versions'&&e.target.open)versions(e.target);
  },true);
+ if(location.hash==='#ms-review'){
+   let opened=false;
+   const timer=window.setInterval(()=>{
+     if(!opened&&document.querySelector('[data-open="MSFT"]')){
+       document.querySelector('[data-open="MSFT"]').click();opened=true;return;
+     }
+     if(!document.getElementById('ms-review'))document.querySelector('[data-tab="dcf"]')?.click();
+     const panel=document.getElementById('ms-review');
+     if(panel){window.clearInterval(timer);panel.open=true;panel.scrollIntoView();}
+   },1000);
+   window.setTimeout(()=>window.clearInterval(timer),60000);
+ }
  window.setInterval(tick,5000);
  tick();
  return {tick,status:()=>message};

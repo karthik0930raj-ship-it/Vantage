@@ -60,6 +60,8 @@ try {
    node --input-type=module -e "import {assumptions} from './js/msft-inputs.js';import {appliedCases} from './js/msft.js';import fs from 'node:fs';fs.writeFileSync('.vantage/microsoft/versions.csv',['Version','UTC','Source','Changes','Restored from',...Object.keys(assumptions(appliedCases()))].join(','),{flag:'wx'})"
  }
  Add-ScenarioHistory $book $history
+ . "$PSScriptRoot/msft-approvals.ps1"
+ Add-ScenarioReview $book (Join-Path (Split-Path $history) 'reviews.csv')
  $book.Worksheets.Item('Decision').Activate()
  $excel.Calculation=-4105
  $excel.CalculateFullRebuild()
