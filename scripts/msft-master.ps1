@@ -156,6 +156,74 @@ try{
  Put $overlay B84 '=IF(OpenBB!B2>0,OpenBB!B7,Base!B84)'
  Put $overlay B41 '=IF(OpenBB!B2>0,OpenBB!F7,396000)-I15-J15'
  Put $overlay C1 'Linked to Base and OpenBB. Edit assumptions on Base.'
+ $overlay.Copy([Type]::Missing,$overlay)
+ $house=$w.Sheets.Item($w.Sheets.Count);$house.Name='Rebased'
+ Put $house B15 '=Base!B15'
+ Put $house B16 '=Base!B16'
+ Put $live A35 'Street and Rebased use the refreshed trade date. Street holds consumer sales fixed and fits FY27–28 Agents to consensus.'
+ Put $live B30 '=IF(B7>0,Rebased!B12/B7-1,"")'
+ Put $live A38 'SEC capital / USD m'
+ Band $live A38:D38
+ $r=39
+ foreach($label in 'Period end','Filed','Cash','Short investments','Current borrowings','Long borrowings','Finance leases','Basic weighted (m)','Diluted weighted (m)'){
+   Put $live "A$r" $label;Put $live "B$r" 0;$r++
+ }
+ $live.Range('B39:B40').NumberFormat='yyyy-mm-dd'
+ $r=48
+ foreach($label in 'Days since filing period','Diluted proxy (m)','Opening debt','Opening liquidity','Net interest after tax','Debt and lease movement','Buybacks','Dividend paid','Ex-dividend payable','Operating reserve','Estimated debt','Liquidity before FCFF','Rebased Base DCF','Base liquidity','Street liquidity','Base net claims','Street net claims'){
+   Put $live "A$r" $label;$r++
+ }
+ Put $live B48 '=B3-B39'
+ Put $live B49 '=C7+B47-B46'
+ Put $live B50 '=SUM(B43:B45)'
+ Put $live B51 '=B41+B42'
+ Put $live B52 '=(B51*Statements!C4-B50*Statements!C3)*(1-Base!B6)*B48/365'
+ Put $live B53 '=(Statements!C6-Statements!C7+Statements!C9)*B48/273'
+ Put $live B54 '=Statements!C8*B48/273'
+ Put $live B55 '=IF(B3>=DATE(2026,12,10),C7*0.98,0)'
+ Put $live B56 '=IF(AND(B3>=DATE(2026,11,19),B3<DATE(2026,12,10)),C7*0.98,0)'
+ Put $live B57 4000
+ Put $live B58 '=B50+B53'
+ Put $live B59 '=B51+B52+B53-B54-B55'
+ Put $live B60 '=IF(B2>0,Rebased!B12,"Refresh in app")'
+ Put $live B61 '=IF(B2>0,B59+Rebased!B78,"")'
+ Put $live B62 '=IF(B2>0,B59+Street!B78,"")'
+ Put $live B63 '=IF(B2>0,Rebased!B79,"")'
+ Put $live B64 '=IF(B2>0,Street!B79,"")'
+ $live.Range('B41:B64').NumberFormat='#,##0.00'
+ Put $live A66 'Estimate only. Latest SEC common shares plus weighted dilution. Financing spread evenly through June. Dividend estimated at $0.98 per share.'
+ Put $live A67 'Only the known November ex-date and December payment are modeled. No later corporate actions inferred.'
+ foreach($case in @($house,$overlay)){
+   Put $case A1 'Trade date'
+   Put $case B1 '=IF(OpenBB!B2>0,OpenBB!B3,DATE(2026,12,16))'
+   $case.Range('B1').NumberFormat='yyyy-mm-dd'
+   Put $case A7 'Claims before payable / FCFF'
+   Put $case B7 '=IF(OpenBB!B2>0,OpenBB!B58+OpenBB!B57-OpenBB!B59,Base!B7)'
+   Put $case B8 '=IF(OpenBB!B2>0,OpenBB!B49,Base!B8)'
+   Put $case A76 'Pre-FCFF claims'
+   Put $case A77 'Unpaid ex-dividend claim'
+   Put $case B77 '=IF(OpenBB!B2>0,OpenBB!B56,7279)'
+   Put $case A79 'Trade-date claims'
+   Put $case A80 'Estimated balances. See OpenBB rows 39–67.'
+   Put $case A84 'Reference close'
+   Put $case C26 'Actual days'
+   Put $case I27 'Full FCFF'
+   foreach($n in 28..39){
+     $dt=if($n -eq 28){'DATE(2026,12,31)'}elseif($n -eq 29){'DATE(2027,3,31)'}else{"DATE($($n+1997),6,30)"}
+     Put $case "B$n" "=MAX(0,$dt-B1)"
+     if($n -le 30){
+       $days=@(92,90,91)[$n-28]
+       Put $case "I$n" "=((K15+L15-45915)*(1-B6)*E$n+(F15-12100)*F$n-(G15-44559)*G$n-(M15+4820)*H$n)"
+       Put $case "C$n" "=I$n*MIN(1,B$n/$days)"
+     }
+   }
+   Put $case B78 '=SUM(I28:I30)-SUM(C28:C30)'
+ }
+ Put $d A31 'OpenBB rebased Base'
+ Put $d B31 '=OpenBB!B60'
+ Put $d A32 'OpenBB trade date'
+ Put $d B32 '=IF(OpenBB!B2>0,OpenBB!B3,"")'
+ $d.Range('B32').NumberFormat='yyyy-mm-dd'
  Put $d A29 'OpenBB Street DCF'
  Put $d B29 '=OpenBB!B29'
  Put $d A30 'Forward FY1 P/E indication'

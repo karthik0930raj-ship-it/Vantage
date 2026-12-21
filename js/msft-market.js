@@ -9,6 +9,11 @@ export function normalize(items){
     year.lines[0].sec!==331839000000||quote.sales?.year_ago_revenue!==year.lines[0].sec||
     !quote.pe||!ms.forward[1]?.sales?.mean||!Number.isFinite(Date.parse(ms.asOf)))
     throw Error('Need reconciled FY26 financials, a fresh MSFT quote and aligned FY27–28 estimates.');
+  const c=ms.capital;
+  if(c?.end!=='2026-09-30'||c.filed>quote.date||quote.date>'2027-06-30'||quote.date<c.end||
+     ![c.cash,c.investments,c.current,c.long,c.leases,c.basic,c.diluted,quote.shares].every(n=>Number.isFinite(n)&&n>=0)||
+     !quote.shares||!c.basic||c.diluted<c.basic||quote.shareDate>quote.date)
+    throw Error('Capital filing or forecast period unavailable');
   const actuals=year.lines.map(l=>[l.vendor,l.sec].map(n=>n/(l.unit==='USD'?1e6:1)));
   const peers=symbols.map((ticker,i)=>{
     const data=items[i], [a,b]=data?.forward||[];
@@ -17,15 +22,34 @@ export function normalize(items){
       eps:[a.eps?.mean,b.eps?.mean],sales:[a.sales?.mean/1e6,b.sales?.mean/1e6],
       pe:[a.pe,b.pe],ps:[a.ps,b.ps]};
   });
-  return {actuals,peers,date:quote.date,asOf:new Date(ms.asOf).toISOString()};
+  return {capital:c,actuals,peers,date:quote.date,asOf:new Date(ms.asOf).toISOString()};
 }
 try{
   const items=JSON.parse(localStorage.getItem(key));
   if(items)snapshot=normalize(items);
 }catch{/* No valid saved market snapshot. */}
 export function marketSnapshot(){return snapshot;}
-export function streetCase(base,snap){
+export function rebase(base,snap){
   const input=structuredClone(base);
+  const {capital:c,date,peers:[ms]}=snap;
+  const elapsed=(Date.parse(date)-Date.parse(c.end))/86400000;
+  const [rate,yieldRate,,issue,repay,buybacks,leases]=input.policy[0];
+  const debt=c.current+c.long+c.leases;
+  const liquid=c.cash+c.investments;
+  const interest=(liquid*yieldRate-debt*rate)*(1-input.assumptions[4])*elapsed/365;
+  const ratio=elapsed/273;
+  const dividend=ms.shares*.98;
+  const cashBeforeFCFF=liquid+interest+(issue-repay+leases-buybacks)*ratio-(date>='2026-12-10'?dividend:0);
+  const payable=date>='2026-11-19'&&date<'2026-12-10'?dividend:0;
+  const grossDebt=debt+(issue-repay+leases)*ratio;
+  const diluted=ms.shares+c.diluted-c.basic;
+  input.trade={date,quote:ms.price,grossDebt,cashBeforeFCFF,payable,interest,diluted};
+  input.assumptions[5]=grossDebt+4000+payable-cashBeforeFCFF;
+  input.assumptions[6]=diluted;
+  return input;
+}
+export function streetCase(base,snap){
+  const input=rebase(base,snap);
   const [fy27,fy28]=snap.peers[0].sales;
   const consumer=15484+47711*(1+input.drivers[0][1]);
   const agents=fy27-consumer;
@@ -43,10 +67,12 @@ export function marketPanel(base,calc,table){
   if(!snapshot)return html+'<p>Compare saved Base with a separate FY27–28 consensus DCF and five peers. Refresh does not change your scenarios.</p>';
   const {actuals,peers,date,asOf}=snapshot,ms=peers[0];
   try{
-    const street=calc(streetCase(base,snapshot)),house=calc(base);
+    const street=calc(streetCase(base,snapshot)),live=rebase(base,snapshot),house=calc(live),t=live.trade;
     const pe=median(peers,'pe',1);
-    html+='<h3>Street DCF $'+fmt(street.value)+' · Base $'+fmt(house.value)+' · Close $'+fmt(ms.price)+'</h3>'+
-      '<p>Close '+date+' · Retrieved '+asOf+' · Street vs close '+fmt(100*(street.value/ms.price-1))+'%. Both DCFs retain December 16 discount dates and claims. Only Agents growth changes to meet consolidated sales. This is a sensitivity using later data.</p>'+
+    html+='<h3>Street DCF $'+fmt(street.value)+' · Rebased Base $'+fmt(house.value)+' · Close $'+fmt(ms.price)+'</h3>'+
+      '<p>Close '+date+' · Retrieved '+asOf+' · Street vs close '+fmt(100*(street.value/ms.price-1))+'%. ACT/365 · First three discount periods '+house.flows.slice(0,3).map(f=>f.days).join(' / ')+' days.</p>'+
+      '<p>Estimated at close ($m) · Liquidity '+fmt(t.cashBeforeFCFF+house.preTradeCash)+' · Debt incl. finance leases '+fmt(t.grossDebt)+' · Base claims '+fmt(house.tradeClaims)+' · Street claims '+fmt(street.tradeClaims)+' · Diluted shares '+fmt(t.diluted)+'m.</p>'+
+      '<p>SEC '+snapshot.capital.end+' balances rolled with scenario FCFF, net interest, financing and the $0.98 dividend. $4bn operating reserve. Common shares at '+ms.shareDate+' plus quarterly dilution. Trade-date estimates, not reported balances.</p>'+
       '<p>FY26 revenue $'+fmt(actuals[0][1]/1000)+'bn · Operating income $'+fmt(actuals[1][1]/1000)+'bn · 11/11 annual checks matched. FY27 / FY28 consensus $'+ms.sales.map(n=>fmt(n/1000)).join('bn / $')+'bn.</p>'+
       '<p>Next fiscal year peer median P/E '+fmt(pe)+'× · Implied MSFT '+(pe&&ms.eps[1]?'$'+fmt(pe*ms.eps[1]):'unavailable')+'. Fiscal years vary. Medians require three peers. Missing values excluded.</p>'+
       table(['Issuer','FY0 P/E','FY1 P/E','FY0 P/S','FY1 P/S'],peers.map(p=>[p.ticker,...['pe','ps'].flatMap(k=>[0,1].map(i=>fmt(p[k]?.[i])))]));
@@ -63,7 +89,7 @@ export async function refreshMarket(render){
       const res=await fetch('/api/openbb/'+ticker+'?refresh=1',{cache:'no-store'});
       if(!res.ok&&ticker==='MSFT')throw Error();
       const item=res.ok?await res.json():null;
-      items.push(item&&{symbol:item.symbol,forward:item.forward,asOf:item.asOf,statements:ticker==='MSFT'?item.statements:[]});
+      items.push(item&&{symbol:item.symbol,capital:item.capital,forward:item.forward,asOf:item.asOf,statements:ticker==='MSFT'?item.statements:[]});
       if(ticker==='MSFT')normalize(items);
     }
     const next=normalize(items);

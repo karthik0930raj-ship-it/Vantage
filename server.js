@@ -2411,6 +2411,7 @@ async function openbbImport(symbol,refresh=false){
    const now=Date.now();
    const result={symbol,asOf:new Date(now).toISOString(),cik:filing.cik,issuer:filing.entityName,
      warnings:[...raw.errors,filing.error].filter(Boolean),statements:obb.reconcile(raw,filing),forward:obb.forward(raw,now,filing)};
+   if(symbol==='MSFT')result.capital=obb.microsoftCapital(filing,result.forward[0]?.date);
    if(!result.warnings.length){
      if(obbCache.size>=50)obbCache.delete(obbCache.keys().next().value);
      obbCache.set(symbol,{at:now,result});

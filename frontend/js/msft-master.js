@@ -1,4 +1,4 @@
-import {marketSnapshot,streetCase} from './msft-market.js';
+import {marketSnapshot,streetCase,rebase} from './msft-market.js';
 import {zip} from './office.js';
 import {statements} from './msft-statements.js';
 import {calculateMicrosoft,formulaSheets} from './msft.js';
@@ -71,10 +71,15 @@ export async function masterBook(cases,merger,bytes){
       });
     });
     const street=calculateMicrosoft(streetCase(cases[0],snapshot));
+    const rebased=calculateMicrosoft(rebase(cases[0],snapshot));
+    const c=snapshot.capital;
+    Object.assign(live,{B39:serial(c.end),B40:serial(c.filed),B41:c.cash,B42:c.investments,
+      B43:c.current,B44:c.long,B45:c.leases,B46:c.basic,B47:c.diluted,B60:rebased.value});
     live.B29=street.value;
     sheet(13,live);
     sheet(14,{B12:street.value});
-  }else sheet(14,{B12:base.value});
+    sheet(15,{B12:rebased.value});
+  }else for(const n of [14,15])sheet(n,{B12:base.value});
   const wb=files.find(f=>f.name==='xl/workbook.xml');
   wb.data=new TextDecoder().decode(wb.data).replace(/<calcPr [^>]*\/>/,'<calcPr calcId="0" fullCalcOnLoad="1" calcMode="auto"/>');
   return zip(files);

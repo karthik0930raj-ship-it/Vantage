@@ -55,20 +55,26 @@ export function calculateMicrosoft(input){
   });
   const first=years[0];
   const remaining=[(first[2]+first[3]-45915)*(1-tax),assets.years[0].da-12100,44559-drivers[0][5],-4820-first[4]];
+  const trade=input.trade?.date??data.trade;
+  let preTradeCash=0;
   const flows=data.base.flows.map(({end},i)=>{
-    const days=(Date.parse(end)-Date.parse(data.trade))/86400000;
-    const cash=i<3?total(remaining.map((v,j)=>v*split[i][j]))*(i?1:15/92):years[i-2][5];
+    const days=Math.max(0,(Date.parse(end)-Date.parse(trade))/86400000);
+    const start=i?data.base.flows[i-1].end:'2026-09-30';
+    const span=(Date.parse(end)-Date.parse(start))/86400000;
+    const full=i<3?total(remaining.map((v,j)=>v*split[i][j])):years[i-2][5];
+    const cash=full*Math.min(1,days/span);
+    preTradeCash+=full-cash;
     return {end,days,cash,pv:cash/(1+wacc)**(days/365)};
   });
   const revenue=years[9][0]+years[9][1];
   const terminal=revenue*(1+g)*margin*(1-tax)*(1-g/roic)/(wacc-g);
   const pv=terminal/(1+wacc)**(flows.at(-1).days/365);
   const ev=total(flows.map(r=>r.pv))+pv;
-  const preTradeCash=flows[0].cash*77/15;
-  const tradeClaims=claims+7279-preTradeCash;
+
+  const tradeClaims=claims+(input.trade?0:7279)-preTradeCash;
   const value=(ev-tradeClaims)/shares;
   if(!Number.isFinite(value))throw Error('Forecast exceeds the supported range.');
-  const implied=(data.quote*shares+tradeClaims-total(flows.map(p=>p.pv)))*(1+wacc)**(flows.at(-1).days/365)*(wacc-g)/(revenue*(1+g)*(1-tax)*(1-g/roic));
+  const implied=((input.trade?.quote??data.quote)*shares+tradeClaims-total(flows.map(p=>p.pv)))*(1+wacc)**(flows.at(-1).days/365)*(wacc-g)/(revenue*(1+g)*(1-tax)*(1-g/roic));
   return {implied,preTradeCash,tradeClaims,assets,years,flows,revenue,terminal,pv,ev,value,split};
 }
 
